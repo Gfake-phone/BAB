@@ -88,7 +88,7 @@ function figV2(L,cols,pose,view,num,name){L=normLook(L);const front=view==='fron
   return o};
  const neckS=`<path d="M${100-7.5} ${56+dy} L${100-8} ${shY-6} Q100 ${shY+2} ${100+8} ${shY-6} L${100+7.5} ${56+dy}Z" fill="${grad([92,70],[108,70],8,[[0,sd],[.3,sk],[.5,sl],[1,sd]])}"/>`+
   `<path d="M${100-7.5} ${64+dy} Q100 ${70+dy} ${100+7.5} ${64+dy}" stroke="${sd}" stroke-width="2.2" fill="none" opacity=".45"/>`+tatG(T.neck,L,`translate(${100-6} ${64+dy}) scale(.6 .45)`);
- const hd=headSVG(L,cols,front),hg=x=>x?`<g transform="translate(100 ${51+dy}) scale(.7) translate(-50 -42)">${x}</g>`:'';
+ const hd=headSVG(L,cols,front),hg=x=>x?`<g transform="translate(100 ${49+dy}) scale(.84) translate(-50 -44)">${x}</g>`:'';
  const armsUp=J.R.h[1]<shY+4||J.L.h[1]<shY+4;
  defs+=`<pattern id="${id}mesh" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".55" fill="#000" opacity=".25"/></pattern>`;
  let body=leg('R')+leg('L')+shorts();const head=neckS+hg(hd.B)+hg(hd.H);
