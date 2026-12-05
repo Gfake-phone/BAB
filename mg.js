@@ -21,7 +21,7 @@ ${leg(-4,Lg[0])}${leg(4,Lg[1])}${hasAcc(L,'knee')?`<circle cx="${(-4+Lg[0][0])/2
 <rect x="-9.5" y="-37" width="19" height="14" rx="2" fill="${c1}" style="filter:brightness(.82)"/>
 <line x1="-6" y1="-53" x2="${A[1][0]}" y2="${A[1][1]}" stroke="${sk}" stroke-width="4.5" stroke-linecap="round"/>
 <rect x="-9" y="-58" width="18" height="24" rx="4" fill="${c1}"/><text x="0" y="-42" text-anchor="middle" font-size="9" font-weight="800" fill="${c2}"${o.flip?' transform="scale(-1 1)"':''} font-family="system-ui,sans-serif">${L.num}</text>
-<line x1="6" y1="-53" x2="${A[0][0]}" y2="${A[0][1]}" stroke="${sleeve?c2:sk}" stroke-width="${sleeve?5.5:4.5}" stroke-linecap="round"/>${wrist}
+<line x1="6" y1="-53" x2="${A[0][0]}" y2="${A[0][1]}" stroke="${sleeve?c2:sk}" stroke-width="${sleeve?5.5:4.5}" stroke-linecap="round"/>${L.tat&&(L.tat.la!=='none')?`<line x1="6" y1="-52" x2="${6+(A[0][0]-6)*.45}" y2="${-52+(A[0][1]+52)*.45}" stroke="${TINK[L.tc]||TINK[0]}" stroke-width="${sleeve?0:2.6}" opacity=".55" stroke-linecap="round"/>`:''}${wrist}
 <rect x="-2.5" y="-61" width="5" height="5" fill="${sk}"/><circle cx="0" cy="-66" r="8.3" fill="${sk}"/>${hair}${beard}<circle cx="4.2" cy="-66.5" r="1.2" fill="#1a1410"/>
 ${hasAcc(L,'goggles')?`<rect x="1" y="-69" width="7" height="5" rx="2" fill="#bfe6ff88" stroke="#222" stroke-width="1"/>`:''}${hasAcc(L,'earring')?`<circle cx="-1.5" cy="-61.5" r="1.1" fill="#ffd56a"/>`:''}
 ${band?`<rect x="-8.6" y="-71" width="17.2" height="3.2" rx="1" fill="${band}"/>`:''}</g>`}
@@ -44,12 +44,19 @@ const MGI={tpc:'mgTpcI',dunk:'mgDunkI',shot:'mgShotI',drive:'mgDriveI',read:'mgR
 function mgOpen(spec,cb){spec=Object.assign({},spec,{q:clamp(spec.q,0,1)});
  if(P.mg==='off'){const p=clamp(.3+.6*spec.q,.12,.92),ok=R()<p;cb({ok,score:ok?.62+R()*.38:R()*.55});return}
  if(P.mg==='simple'&&spec.k!=='shot'&&!spec.contest)spec=Object.assign(spec,{k:'shot',spot:'mid',shots:1,def:1});
- MG.spec=spec;MG.cb=cb;MG.res=null;MG.oL=randLook();MG.oc=oppCols(spec.opp);MG.oN=ri(0,55);MG.me=myLook();MG.mc=jc();
+ MG.spec=spec;MG.cb=cb;MG.res=null;MG.started=0;MG.oL=randLook();MG.oc=oppCols(spec.opp);MG.oN=ri(0,55);MG.me=myLook();MG.mc=jc();
  $mg.hidden=false;document.body.classList.add('mgon');
  const ins=spec.k==='timing'?(spec.kind==='reb'?'mgRebI':'mgBlockI'):spec.k==='mash'?(spec.mode==='jump'?'mgJumpI':'mgMashI'):MGI[spec.k];
  $mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc,'',{expr:'focused'})}</div><div class="mgk">${esc(spec.kicker||t('kmT'))}</div><h2>${esc(spec.title)}</h2>${spec.desc?`<p class="mute">${esc(spec.desc)}</p>`:''}<p class="mgi">${t(ins)}</p><button class="btn pri big" id="mgGo" onclick="mgRun()">${t('mgStart')}</button></div>`}
-function mgRun(){const k=MG.spec.k,f3=(P.mg==='adv'||MG.spec.contest)&&typeof mgShot3==='function'?{shot:mgShot3,tpc:mgShot3,drive:mgDrive3,read:mgRead3,pass:mgPass3,timing:mgTiming3,mash:mgMash3,dunk:mgDunk3}[k]:null;if(f3){f3();return}({shot:mgShot,drive:mgDrive,read:mgRead,pass:mgPass,timing:mgTiming,mash:mgMash})[MG.spec.k]()}
+function mgRun(){MG.started=1;const k=MG.spec.k,f3=(P.mg==='adv'||MG.spec.contest)&&typeof mgShot3==='function'?{shot:mgShot3,tpc:mgShot3,drive:mgDrive3,read:mgRead3,pass:mgPass3,timing:mgTiming3,mash:mgMash3,dunk:mgDunk3}[k]:null;if(f3){f3();return}({shot:mgShot,drive:mgDrive,read:mgRead,pass:mgPass,timing:mgTiming,mash:mgMash})[MG.spec.k]()}
 function mgEnd(res){mgClear();MG.res=res;$mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc,'',{expr:res.ok?'grin':'serious'})}</div><div class="mgres ${res.ok?'ok':'ko'}">${res.ok?t('mgOk'):t('mgFail')}</div>${res.pts!=null?`<div class="mgsc">${res.pts}<small> ${t('ptsL')}</small></div>`:MG.spec.showScore?`<div class="mgsc">${Math.round(res.score*100)}<small>/100</small></div>`:''}<button class="btn pri big" id="mgDone" onclick="mgClose()">${t('cont')}</button></div>`}
+/* home during a minigame: tap twice. Quitting mid-game counts as a miss; quitting before starting changes nothing */
+function mgHome(){const b=document.getElementById('mghome'),lb=b&&b.querySelector('span');
+ if(!MG.arm){MG.arm=1;if(b)b.classList.add('arm');if(lb)lb.textContent=t('quitQ');clearTimeout(MG.armT);MG.armT=setTimeout(()=>{MG.arm=0;if(b)b.classList.remove('arm');if(lb)lb.textContent=''},2600);return}
+ MG.arm=0;clearTimeout(MG.armT);if(b)b.classList.remove('arm');if(lb)lb.textContent='';
+ if(MG.res)mgClose();else if(MG.started){mgClear();MG.res={ok:false,score:0,pts:0,quit:1};mgClose()}
+ else{mgClear();$mg.hidden=true;$mg.innerHTML='';document.body.classList.remove('mgon');MG.cb=null}
+ if($mg.hidden)goHome()}
 function mgClose(){$mg.hidden=true;$mg.innerHTML='';document.body.classList.remove('mgon');const cb=MG.cb;MG.cb=null;if(cb)cb(MG.res)}
 const fb=(k,ok)=>{const e=document.getElementById('fb');if(e){e.textContent=t(k);e.className='mgfb '+(ok?'ok':'ko')}};
 const frame=(kick,mid,bottom)=>`<div class="mgp wide"><div class="mgk">${kick}</div><div id="scn" class="scn"></div>${mid||''}<div class="mgfb" id="fb">&nbsp;</div>${bottom||''}</div>`;

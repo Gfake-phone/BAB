@@ -29,22 +29,27 @@ const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
 const ARMS={stand:[[23,128],[24,152]],guard:[[38,112],[50,94]],shoot:[[19,74],[9,46]],jump:[[22,72],[24,42]],catch:[[24,120],[9,114]],run:[[27,120],[20,136]]};
 function figV(L,cols,pose,view,num,name){L=normLook(L);const sk=SKIN[L.skin]||SKIN[3],hc=HAIRC[L.hc]||HAIRC[0],c1=cols[0],c2=cols[1],sh=L.shoe===5?c2:SHOES[L.shoe]||'#fff',band=bandC(L,c2),front=view==='front';
  const tuck=pose==='jump'||pose==='dunk',wide=pose==='guard';
- const leg=s=>{const hx=60+s*9,ky=tuck?212:220,kx=60+s*(tuck?16:wide?18:10),ax=60+s*(tuck?9:wide?20:11),ay=tuck?236:247;
-  return`<polyline points="${hx},188 ${kx},${ky} ${ax},${ay}" fill="none" stroke="${sk}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="${ax+s*2}" cy="${ay+5}" rx="9" ry="5.5" fill="${sh}" stroke="#0004"/>`+(hasAcc(L,'knee')?`<circle cx="${kx}" cy="${ky}" r="7.5" fill="#15181e"/>`:'')};
+ const dk=shade(sk,-.25),T=L.tat||noTat(),side=s=>front?(s<0?'r':'l'):(s<0?'l':'r');
+ const limb=(pts,w)=>`<polyline points="${pts}" fill="none" stroke="${dk}" stroke-width="${w+1.6}" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${sk}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const leg=s=>{const hx=60+s*9,ky=tuck?212:220,kx=60+s*(tuck?16:wide?18:10),ax=60+s*(tuck?9:wide?20:11),ay=tuck?236:247,td=T[side(s)+'l'];
+  return limb(`${hx},188 ${kx},${ky} ${ax},${ay}`,11)+`<line x1="${kx-s*2.2}" y1="${ky+3}" x2="${ax-s*1.6}" y2="${ay-8}" stroke="#fff" stroke-width="1.6" opacity=".13" stroke-linecap="round"/>`+
+   (td==='sleeve'?tatSeg(td,L,hx,192,kx,ky,10,.9):'')+tatSeg(td,L,kx,ky+2,ax,ay-7,10,.8)+
+   `<line x1="${ax}" y1="${ay-7}" x2="${ax}" y2="${ay+1}" stroke="#f4f4f2" stroke-width="11.6" stroke-linecap="round"/><line x1="${ax-5.5}" y1="${ay-5}" x2="${ax+5.5}" y2="${ay-5}" stroke="${c2}" stroke-width="1.4" opacity=".8"/>`+
+   `<ellipse cx="${ax+s*2}" cy="${ay+5}" rx="9" ry="5.5" fill="${sh}" stroke="#0004"/><path d="M${ax+s*2-8.5} ${ay+7} Q${ax+s*2} ${ay+11.5} ${ax+s*2+8.5} ${ay+7}" stroke="#f2f2f2" stroke-width="2" fill="none"/><path d="M${ax+s*2-5} ${ay+3} l${s*4} 2.4 l${s*4} -2" stroke="${sh===c2?c1:c2}" stroke-width="1.4" fill="none" opacity=".85"/>`+
+   (hasAcc(L,'knee')?`<circle cx="${kx}" cy="${ky}" r="7.5" fill="#15181e"/>`:'')};
  const arm=s=>{let a=ARMS[pose]||ARMS.stand;if(pose==='dunk')a=s>0?[[21,68],[22,34]]:[[30,122],[34,140]];if(pose==='dribble')a=s>0?[[28,124],[34,146]]:[[24,126],[26,150]];
-  const sx=60+s*19,e=[60+s*a[0][0],a[0][1]],h=[60+s*a[1][0],a[1][1]];
-  return`<polyline points="${sx},100 ${e[0]},${e[1]} ${h[0]},${h[1]}" fill="none" stroke="${sk}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`+
+  const sx=60+s*19,e=[60+s*a[0][0],a[0][1]],h=[60+s*a[1][0],a[1][1]],td=T[side(s)+'a'];
+  return limb(`${sx},100 ${e[0]},${e[1]} ${h[0]},${h[1]}`,9)+tatSeg(td,L,sx,101,e[0],e[1],8.4,.86)+(td==='sleeve'?tatSeg(td,L,e[0],e[1],h[0],h[1],8,.8):'')+
    (hasAcc(L,'sleeve')&&s>0?`<line x1="${sx}" y1="100" x2="${e[0]}" y2="${e[1]}" stroke="${c2}" stroke-width="10" stroke-linecap="round"/>`:'')+
-   (hasAcc(L,'tattoo')&&s<0?`<path d="M${(sx+e[0])/2-3} ${(100+e[1])/2-4} l6 3 l-6 3 l6 3" stroke="#1d2a3a" stroke-width="1.6" fill="none" opacity=".75"/>`:'')+
-   (hasAcc(L,'wrist')?`<line x1="${e[0]+(h[0]-e[0])*.62}" y1="${e[1]+(h[1]-e[1])*.62}" x2="${e[0]+(h[0]-e[0])*.82}" y2="${e[1]+(h[1]-e[1])*.82}" stroke="${c2}" stroke-width="10.5"/>`:'')+`<circle cx="${h[0]}" cy="${h[1]}" r="5.2" fill="${sk}"/>`};
+   (hasAcc(L,'wrist')?`<line x1="${e[0]+(h[0]-e[0])*.62}" y1="${e[1]+(h[1]-e[1])*.62}" x2="${e[0]+(h[0]-e[0])*.82}" y2="${e[1]+(h[1]-e[1])*.82}" stroke="${c2}" stroke-width="10.5"/>`:'')+`<circle cx="${h[0]}" cy="${h[1]}" r="5.4" fill="${dk}"/><circle cx="${h[0]}" cy="${h[1]}" r="4.6" fill="${sk}"/>`};
  const hd=headSVG(L,cols,front),hg=x=>x?`<g transform="translate(60 70) scale(.8) translate(-50 -42)">${x}</g>`:'';
  const jers=`<path d="M42 96 Q60 ${front?92:90} 78 96 L80 158 H40 Z" fill="${c1}"/>`+(front?`<path d="M52 93 L60 104 L68 93" stroke="${c2}" stroke-width="2.5" fill="none"/>`:`<path d="M50 93 Q60 98 70 93" stroke="${c2}" stroke-width="2.5" fill="none"/>`)+
-  `<path d="M42 96 L44 110 M78 96 L76 110" stroke="${c2}" stroke-width="2"/>`+
+  `<path d="M42 96 L44 110 M78 96 L76 110" stroke="${c2}" stroke-width="2"/><path d="M42 97 L40 158 H47 Q45 128 46 104Z M78 97 L80 158 H73 Q75 128 74 104Z" fill="#000" opacity=".12"/><path d="M50 140 Q56 146 54 156 M70 138 Q65 146 67 156" stroke="#000" stroke-width="1" opacity=".1" fill="none"/>`+
   (front?`<text x="60" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="900" fill="${c2}">${num}</text>`:
    `${name?`<text x="60" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${name.length>8?7:8.5}" font-weight="800" fill="${c2}" letter-spacing=".4">${esc(name)}</text>`:''}<text x="60" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="27" font-weight="900" fill="${c2}">${num}</text>`);
- const shorts=`<path d="M38 154 H82 L85 200 H64 L60 189 L56 200 H35 Z" fill="${c1}"/><path d="M38 156 L35 200 M82 156 L85 200" stroke="${c2}" stroke-width="2.5"/><rect x="38" y="152" width="44" height="5" fill="${c2}" opacity=".85"/>`;
+ const shorts=`<path d="M38 154 H82 L85 200 H64 L60 189 L56 200 H35 Z" fill="${c1}"/><path d="M38 156 L35 200 M82 156 L85 200" stroke="${c2}" stroke-width="2.5"/><rect x="38" y="152" width="44" height="5" fill="${c2}" opacity=".85"/><path d="M38 157 L35 200 H42 Q40 178 42 158Z M82 157 L85 200 H78 Q80 178 78 158Z" fill="#000" opacity=".12"/><path d="M48 170 Q52 182 50 196 M72 170 Q68 182 70 196" stroke="#000" stroke-width="1" opacity=".1" fill="none"/>`;
  const armsUp=['shoot','jump','dunk','guard'].includes(pose);
- const body=leg(-1)+leg(1)+shorts+(armsUp?'':arm(-1)+arm(1))+jers+`<rect x="54" y="80" width="12" height="17" fill="${sk}"/>`+(hasAcc(L,'chain')&&front?`<path d="M53 92 Q60 102 67 92" stroke="#ffd56a" stroke-width="1.8" fill="none"/>`:'')+hg(hd.B)+hg(hd.H)+(armsUp?arm(-1)+arm(1):'');
+ const body=leg(-1)+leg(1)+shorts+(armsUp?'':arm(-1)+arm(1))+jers+`<rect x="54" y="80" width="12" height="17" fill="${sk}"/><rect x="54" y="80" width="12" height="7" fill="${shade(sk,-.4)}" opacity=".35"/>`+tatG(T.neck,L,'translate(55 86.5) scale(.5 .32)')+(hasAcc(L,'chain')&&front?`<path d="M53 92 Q60 102 67 92" stroke="#ffd56a" stroke-width="1.8" fill="none"/>`:'')+hg(hd.B)+hg(hd.H)+(armsUp?arm(-1)+arm(1):'');
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 260" width="120" height="260">${body}</svg>`}
 function sprite(o){const k=[o.view,o.pose,JSON.stringify(o.look),o.cols[0],o.cols[1],o.num,o.name||''].join('|');
  let im=G3.img[k];if(!im){im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(figV(o.look,o.cols,o.pose,o.view,o.num,o.name));G3.img[k]=im}return im}

@@ -423,7 +423,12 @@ function card(opt={}){const r=C.cur,p=C.pot,upOn=opt.up&&C.dp>0;
 const tiles=s=>`<div class="tiles">${[['st_pts',f1(s.ppg)],['st_reb',f1(s.rpg)],['st_ast',f1(s.apg)],['st_stl',f1(s.spg)],['st_blk',f1(s.bpg)],['st_fg',pct(s.fg)]].map(x=>`<div class="tile"><b>${x[1]}</b><small>${t(x[0])}</small></div>`).join('')}</div>`;
 const awl=a=>t('aw')[a]||a;
 const awards=a=>a&&a.length?`<div class="chips">${a.map(x=>`<span class="chip gold">🏆 ${esc(awl(x))}</span>`).join('')}</div>`:'';
-const hdr=(title,back=true)=>`<div class="top">${back?`<button class="back" onclick="go('home')">‹ ${t('menu')}</button>`:''}<h2>${title}</h2></div>`;
+const hdr=title=>`<div class="top"><h2>${title}</h2></div>`;
+function goHome(){ui.dlg=null;ui.xfer=null;go('home')}
+const HOMEI=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.5h4.5v-5.5h3v5.5H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+/* restart the attribute draft from scratch (only before the career starts) */
+function askRebuild(){ui.dlg={t:t('rebuildQ'),ok:'rebuild'};render()}
+function rebuild(){if(!C||!['build','built'].includes(C.phase))return;Object.assign(C,{slots:Array(10).fill(null),resp:{team:1,player:1},spin:null,spec:[]});delete C.pot;delete C.cur;ui.od=null;phase('build')}
 const newsBox=()=>C.news?`<div class="note">${esc(t(C.news.k,C.news.v))}</div>`:'';
 function histTable(){if(!C.hist.length)return'';return`<div class="sec"><h3>${t('careerT')}</h3><div class="tw"><table><tr><th>${t('h_season')}</th><th>${t('h_team')}</th><th>${t('h_age')}</th><th>OVR</th><th>${t('h_pts')}</th><th>${t('h_reb')}</th><th>${t('h_ast')}</th><th>${t('h_wl')}</th><th>${t('h_aw')}</th></tr>${C.hist.map(h=>`<tr><td>${h.label}</td><td>${esc(h.t)}${h.k==='col'?' <span class="mute">NCAA</span>':''}</td><td>${h.age}</td><td>${h.ovr}</td><td>${f1(h.ppg)}</td><td>${f1(h.rpg)}</td><td>${f1(h.apg)}</td><td>${h.w}-${h.l}</td><td>${h.aw.length?h.aw.length+' 🏆':''}</td></tr>`).join('')}</table></div></div>`}
 function trophyCase(){const k=Object.keys(C.aw);if(!k.length)return'';return`<div class="sec"><h3>${t('trophyT')}</h3><div class="chips">${k.map(x=>`<span class="chip gold">${C.aw[x]>1?C.aw[x]+'× ':''}${esc(awl(x))}</span>`).join('')}</div></div>`}
@@ -453,9 +458,10 @@ const HR={E:[183,206],L:[203,224]};
 function setLook(k,v){if(k==='num')v=clamp(parseInt(v)||0,0,99);if(k==='height'){C.height=+v;save();const e=document.getElementById('hv');if(e)e.textContent=v+' '+t('cm');return}C.look[k]=v;save();render()}
 function setAcc(a){const s=C.look.accs||(C.look.accs=[]),i=s.indexOf(a);if(i<0)s.push(a);else s.splice(i,1);save();render()}
 function lookDone(){if(C.phase==='look')phase('build');else go(C.phase)}
-const LTABS=['body','face','eyes','feat','hair','gear'];
+const LTABS=['body','face','eyes','feat','hair','tat','gear'];
+function setTat(z,d){C.look.tat[z]=d;ui.lv=['rl','ll'].includes(z)||['ra','la'].includes(z)?(ui.lv||'front'):ui.lv;save();render()}
 function scLook(){C.look=normLook(C.look);const L=C.look,cr=C.phase==='look',jc_=jc(),tab=LTABS.includes(ui.lt)?ui.lt:'body';
- const sw=(k,arr,col)=>`<div class="sws">${arr.map((v,i)=>{const num=['skin','hc','shoe','ec'].includes(k),val=num?i:v,on=L[k]===val;return`<button class="swb ${on?'on':''}" aria-label="${k} ${i}" style="${col(v,i)}" onclick="setLook('${k}',${num?val:`'${val}'`})"></button>`}).join('')}</div>`;
+ const sw=(k,arr,col)=>`<div class="sws">${arr.map((v,i)=>{const num=['skin','hc','shoe','ec','tc'].includes(k),val=num?i:v,on=L[k]===val;return`<button class="swb ${on?'on':''}" aria-label="${k} ${i}" style="${col(v,i)}" onclick="setLook('${k}',${num?val:`'${val}'`})"></button>`}).join('')}</div>`;
  const thumbs=(k,arr,names,vb,extra={})=>`<div class="lths">${arr.map((v,i)=>{const Lv=Object.assign({},L,extra,{[k]:v});return`<button class="lth ${L[k]===v?'on':''}" onclick="setLook('${k}','${v}')">${portrait(Lv,jc_,'th',{vb,bg:false,expr:k==='expr'?v:extra.expr})}<small>${esc(names[i])}</small></button>`}).join('')}</div>`;
  const bandBg=v=>v==='none'?'background:repeating-linear-gradient(45deg,var(--sf2) 0 6px,var(--ln) 6px 8px)':v==='team'?`background:${jc_[1]};outline:2px dashed ${jc_[0]};outline-offset:-5px`:`background:${v}`;
  const F=(lab,body)=>`<div class="field"><label>${lab}</label>${body}</div>`;
@@ -466,9 +472,13 @@ function scLook(){C.look=normLook(C.look);const L=C.look,cr=C.phase==='look',jc_
   eyes:F(t('lk_eyes'),thumbs('eyes',EYES,t('eyesN'),VBE,{accs:[]}))+F(t('lk_ec'),sw('ec',EYEC,v=>`background:radial-gradient(circle,#0d0a08 0 22%,${v} 24% 62%,#fbf8f2 64%)`))+F(t('lk_brows'),thumbs('brows',BROWS,t('browsN'),VBE,{accs:[]})),
   feat:F(t('lk_expr'),thumbs('expr',EXPRS,t('exprN'),VBF))+F(t('lk_nose'),thumbs('nose',NOSES,t('noseN'),VBN))+F(t('lk_mouth'),thumbs('mouth',MOUTHS,t('mouthN'),VBN,{beard:'none'})),
   hair:F(t('lk_hair'),thumbs('hair',HAIRS,t('hairN'),VBH,{band:'none'}))+F(t('lk_hc'),sw('hc',HAIRC,v=>`background:${v}`))+F(t('lk_beard'),thumbs('beard',BEARDS,t('beardN'),VBF)),
+  tat:(()=>{const z=TZ.includes(ui.tz)?ui.tz:'ra',sk=SKIN[L.skin]||SKIN[3],ink=TINK[L.tc]||TINK[0];
+   return F(t('lk_tz'),`<div class="lchips">${TZ.map(k=>`<button class="lchip ${k===z?'on':''}${L.tat[k]!=='none'?' has':''}" onclick="ui.tz='${k}';render()">${esc(t('tzN')[k])}${L.tat[k]!=='none'?' ✓':''}</button>`).join('')}</div>`)+
+    F(t('lk_tat'),`<div class="lths">${TATZ[z].map(d=>`<button class="lth ${L.tat[z]===d?'on':''}" onclick="setTat('${z}','${d}')"><svg class="av th" viewBox="-5 -3 30 36" aria-hidden="true"><rect x="-5" y="-3" width="30" height="36" rx="7" fill="${sk}"/>${d==='none'?`<path d="M2 8 L18 24 M18 8 L2 24" stroke="${shade(sk,-.3)}" stroke-width="1.6"/>`:`<g opacity=".85">${tatD(d,ink,L.num)}</g>`}</svg><small>${esc(t('tatN')[d])}</small></button>`).join('')}</div>`)+
+    F(t('lk_tink'),sw('tc',TINK,v=>`background:${v}`))})(),
   gear:F(t('lk_band'),sw('band',BANDS,bandBg))+F(t('lk_acc'),`<div class="lchips">${ACCS.map((a,i)=>`<button class="lchip ${hasAcc(L,a)?'on':''}" onclick="setAcc('${a}')">${esc(t('accN')[i])}</button>`).join('')}</div>`)+F(t('lk_shoe'),sw('shoe',SHOES,(v,i)=>bandBg(v)))};
  return`${hdr(t('lookT'),!cr)}
- <section class="card lookprev"><div class="lp1">${portrait(L,jc_,'big')}</div><svg class="lp2" viewBox="-40 -100 80 110" aria-hidden="true">${fig(0,0,L,jc_,'stand',{sh:1})}</svg></section>
+ <section class="card lookprev"><div class="lp1">${portrait(L,jc_,'big')}</div><button class="lp2b" onclick="ui.lv=ui.lv==='back'?'front':'back';render()" aria-label="${t('flip')}">${figV(L,jc_,'stand',ui.lv==='back'?'back':'front',L.num,surname()).replace('<svg ','<svg class="lp3" ')}<small>↻ ${t('flip')}</small></button></section>
  <div class="ltabs" role="tablist">${LTABS.map(k=>`<button role="tab" class="ltab ${k===tab?'on':''}" onclick="ui.lt='${k}';render()">${t('lt_'+k)}</button>`).join('')}</div>
  <section class="card">${P[tab]}</section>
  ${actions(`<button class="btn sm" onclick="C.look=randLook();save();render()">🎲 ${t('random')}</button><button class="btn pri full" id="lookDone" onclick="lookDone()">${cr?t('toWheels'):t('save')}</button>`)}`}
@@ -485,13 +495,13 @@ function scBuild(){const sp=C.spin,n=C.slots.filter(Boolean).length,busy=ui.busy
  :`<p class="mute small">${t('spinHint',{n:left.length})}</p>`}</section>
  <section class="card mybuild"><div class="row2"><h3>${t('yourBuild')}</h3><span class="povr ${od>0?'gup':od<0?'gdn':''}"><small>OVR</small><b>${cur==null?'—':cur}</b>${od?`<em>${od>0?'▲ +':'▼ '}${od}</em>`:''}</span><span class="pill">${n}/10</span></div>
  ${picked.length?`<div class="tl">${byCat(picked.map(x=>x.i)).map(([cg,ix])=>catH(cg)+ix.map(i=>{const sl=C.slots[i];return`<div class="trow done" style="--cc:${CATC[cg]}"><span>${trn(i)}</span><small>${esc(sl.n)}</small><b class="g ${gcls(sl.v)}">${GR[sl.v]}</b></div>`}).join('')).join('')}</div>`:`<p class="mute small">${t('buildEmpty')}</p>`}
- <div class="slots">${C.slots.map(s=>`<i class="${s?'f':''}"></i>`).join('')}</div></section>
+ <div class="slots">${C.slots.map(s=>`<i class="${s?'f':''}"></i>`).join('')}</div>${n?`<button class="btn sm ghost rebtn" id="rebuildBtn" onclick="askRebuild()">↺ ${t('rebuild')}</button>`:''}</section>
  <p class="mute small pad1">${t('scale')}</p>
  ${sp?'':actions(`<button class="btn pri full" id="spinBtn" ${busy?'disabled':''} onclick="spin()">${busy?t('spinning'):t('spin')}</button>`)}`}
 function scBuilt(){const sh=ui.specNew;ui.specNew=0;return`${hdr(t('builtT'))}${C.spec&&C.spec.length?`<section class="card specb${sh?' new':''}"><div class="kick">✦ ${t(C.spec.length>1?'specT2':'specT')}</div><h3>${C.spec.map(i=>esc(trn(i))).join(' · ')}</h3><p class="mute small">${t('specD')}</p></section>`:''}${card({shine:true})}
  <section class="card"><h3>${t('fromWho')}</h3><div class="src">${C.slots.map((s,i)=>`<div><span>${trn(i)}${specM(i)}</span><small>${esc(s.n)} · ${esc(tname(s.t))}</small><b class="g ${gcls(s.v)}">${GR[s.v]}</b></div>`).join('')}</div></section>
  <p class="mute small pad1">${t(C.start==='col'?'builtNoteCol':'builtNoteNba')}</p>
- ${actions(C.start==='col'?`<button class="btn pri full" onclick="toRecruit(false)">${t('toRecruit')}</button>`:`<button class="btn pri full" onclick="toCombine()">${t('toCombine')}</button>`)}`}
+ ${actions(`<button class="btn sm" id="rebuildBtn" onclick="askRebuild()">↺ ${t('rebuild')}</button>`+(C.start==='col'?`<button class="btn pri full" onclick="toRecruit(false)">${t('toRecruit')}</button>`:`<button class="btn pri full" onclick="toCombine()">${t('toCombine')}</button>`))}`}
 function scRecruit(){const y=C.transfer?C.cyear+1:1;return`${hdr(t(C.transfer?'portalT':'offersT'))}<p class="mute pad1">${t(C.transfer?'portalD':'offersD')}</p>
  <div class="stack">${C.offers.map(n=>{const c=COL[n],m=colMin(c.p,oCv(),y);return`<button class="offer" style="--oc:${c.c}" data-n="${esc(n)}" onclick="chooseCollege(this.dataset.n)"><span class="sw"></span><span class="oi"><b>${esc(n)}</b><small>${esc(c.cf)} · ${stars(c.p)}</small></span><span class="or"><b>${t(roleK(m))}</b><small>${t('mins',{n:m})}</small></span></button>`}).join('')}</div>`}
 function devBox(){return C.dp>0?`<section class="card devb"><div class="row2"><h3>${t('devT')}</h3><span class="pill">${t('dpHave',{n:C.dp})}</span></div><p class="mute small">${t('devD')}</p></section>`:''}
@@ -577,6 +587,6 @@ function render(){if(!C&&!['home','setup','albo'].includes(ui.screen))ui.screen=
  const SC={look:scLook,home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,ready:scReady,season:scSeason,sdone:scSDone,combine:scCombine,draft:scDraft,fa:scFA,retired:scRetired,albo:scAlbo};
  const th=theme();document.body.dataset.theme=th;const sc=C&&C.col&&COL[C.col]?COL[C.col].c:'#2f5d50';document.body.style.setProperty('--sc',sc);
  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#f6f1e6';
- $app.innerHTML=(SC[ui.screen]||scHome)()+(ui.dlg?dlg():'')+(ui.xfer?xferDlg():'')}
+ $app.innerHTML=(ui.screen!=='home'?`<button class="homefab" id="homeFab" onclick="goHome()" aria-label="Home">${HOMEI}</button>`:'')+(SC[ui.screen]||scHome)()+(ui.dlg?dlg():'')+(ui.xfer?xferDlg():'')}
 render();
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
