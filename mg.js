@@ -1,4 +1,4 @@
-/* Leggenda — your player (avatar), court scenes and minigames */
+/* Hoop Builder — your player (avatar), court scenes and minigames */
 const SKIN=['#f3d2b3','#e0b58f','#c68e63','#a46a43','#7b4a2c','#4f2f1d'];
 const HAIRC=['#1b1410','#4a2d1a','#8a5a2b','#d8b25a','#a8442a','#9a9a9a'];
 const HAIRS=['bald','buzz','short','afro','flat','braids','dreads','mohawk'];
@@ -67,17 +67,17 @@ function resetBar(ms){const b=document.getElementById('tb');if(!b)return;b.style
 /* ---------- framework ---------- */
 const MG={tm:[],raf:0,tap:null};
 const later=(f,ms)=>{const id=setTimeout(f,ms);MG.tm.push(id);return id};
-function mgClear(){MG.tm.forEach(clearTimeout);MG.tm=[];cancelAnimationFrame(MG.raf);MG.raf=0;MG.tap=null}
-const MGI={shot:'mgShotI',drive:'mgDriveI',read:'mgReadI',pass:'mgPassI',timing:'mgTimeI',mash:'mgMashI'};
+function mgClear(){MG.tm.forEach(clearTimeout);MG.tm=[];cancelAnimationFrame(MG.raf);MG.raf=0;MG.tap=null;MG.pad=null;if(typeof g3stop==='function')g3stop()}
+const MGI={tpc:'mgTpcI',dunk:'mgDunkI',shot:'mgShotI',drive:'mgDriveI',read:'mgReadI',pass:'mgPassI',timing:'mgTimeI',mash:'mgMashI'};
 function mgOpen(spec,cb){spec=Object.assign({},spec,{q:clamp(spec.q,0,1)});
  if(P.mg==='off'){const p=clamp(.3+.6*spec.q,.12,.92),ok=R()<p;cb({ok,score:ok?.62+R()*.38:R()*.55});return}
- if(P.mg==='simple'&&spec.k!=='shot')spec=Object.assign(spec,{k:'shot',spot:'mid',shots:1,def:1});
- MG.spec=spec;MG.cb=cb;MG.res=null;MG.oL=randLook();MG.oc=oppCols(spec.opp);MG.me=myLook();MG.mc=jc();
+ if(P.mg==='simple'&&spec.k!=='shot'&&!spec.contest)spec=Object.assign(spec,{k:'shot',spot:'mid',shots:1,def:1});
+ MG.spec=spec;MG.cb=cb;MG.res=null;MG.oL=randLook();MG.oc=oppCols(spec.opp);MG.oN=ri(0,55);MG.me=myLook();MG.mc=jc();
  $mg.hidden=false;document.body.classList.add('mgon');
  const ins=spec.k==='timing'?(spec.kind==='reb'?'mgRebI':'mgBlockI'):spec.k==='mash'?(spec.mode==='jump'?'mgJumpI':'mgMashI'):MGI[spec.k];
  $mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc)}</div><div class="mgk">${esc(spec.kicker||t('kmT'))}</div><h2>${esc(spec.title)}</h2>${spec.desc?`<p class="mute">${esc(spec.desc)}</p>`:''}<p class="mgi">${t(ins)}</p><button class="btn pri big" id="mgGo" onclick="mgRun()">${t('mgStart')}</button></div>`}
-function mgRun(){({shot:mgShot,drive:mgDrive,read:mgRead,pass:mgPass,timing:mgTiming,mash:mgMash})[MG.spec.k]()}
-function mgEnd(res){mgClear();MG.res=res;$mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc)}</div><div class="mgres ${res.ok?'ok':'ko'}">${res.ok?t('mgOk'):t('mgFail')}</div>${MG.spec.showScore?`<div class="mgsc">${Math.round(res.score*100)}<small>/100</small></div>`:''}<button class="btn pri big" id="mgDone" onclick="mgClose()">${t('cont')}</button></div>`}
+function mgRun(){const k=MG.spec.k,f3=(P.mg==='adv'||MG.spec.contest)&&typeof mgShot3==='function'?{shot:mgShot3,tpc:mgShot3,drive:mgDrive3,read:mgRead3,pass:mgPass3,timing:mgTiming3,mash:mgMash3,dunk:mgDunk3}[k]:null;if(f3){f3();return}({shot:mgShot,drive:mgDrive,read:mgRead,pass:mgPass,timing:mgTiming,mash:mgMash})[MG.spec.k]()}
+function mgEnd(res){mgClear();MG.res=res;$mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc)}</div><div class="mgres ${res.ok?'ok':'ko'}">${res.ok?t('mgOk'):t('mgFail')}</div>${res.pts!=null?`<div class="mgsc">${res.pts}<small> ${t('ptsL')}</small></div>`:MG.spec.showScore?`<div class="mgsc">${Math.round(res.score*100)}<small>/100</small></div>`:''}<button class="btn pri big" id="mgDone" onclick="mgClose()">${t('cont')}</button></div>`}
 function mgClose(){$mg.hidden=true;$mg.innerHTML='';document.body.classList.remove('mgon');const cb=MG.cb;MG.cb=null;if(cb)cb(MG.res)}
 const fb=(k,ok)=>{const e=document.getElementById('fb');if(e){e.textContent=t(k);e.className='mgfb '+(ok?'ok':'ko')}};
 const frame=(kick,mid,bottom)=>`<div class="mgp wide"><div class="mgk">${kick}</div><div id="scn" class="scn"></div>${mid||''}<div class="mgfb" id="fb">&nbsp;</div>${bottom||''}</div>`;
