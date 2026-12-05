@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leggenda — Dal college alla Hall of Fame</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Leggenda">
+<meta name="theme-color" content="#0c0f14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* Arena notturna: fondo antracite, accento arancio pallone, oro per i premi. Titoli condensati, corpo di sistema. */
+:root{--bg:#0c0f14;--panel:#151a22;--panel2:#1c2330;--line:#2a3342;--ink:#f3efe6;--mute:#8e98a8;--acc:#ff7a1a;--acc2:#ffb066;--gold:#f2c14e;--good:#3ccf8e;--bad:#ff5a5a;--r:14px;--hd:"Avenir Next Condensed","Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;--bd:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--bd);-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh}
+#app{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+h1,h2,h3,.hd{font-family:var(--hd);font-weight:800;letter-spacing:.01em;text-transform:uppercase;line-height:1.02}
+button,select,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:0;background:none}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px 16px;border-radius:var(--r);background:var(--panel2);border:1px solid var(--line);font-family:var(--hd);font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:.03em;margin-top:10px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0d02}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.35}
+.btn:active{transform:scale(.985)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:14px}
+.lbl{font-family:var(--hd);font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.08em;color:var(--mute);margin:22px 0 8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.top h2{font-size:28px}
+.back{font-size:14px;color:var(--mute);padding:6px 0}
+.g{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:22px;padding:0 5px;border-radius:6px;font:800 13px/1 var(--hd);color:#0c0f14}
+.gs{background:var(--gold)}.ga{background:#3ccf8e}.gb{background:#4cc9f0}.gc{background:#e9d758}.gd{background:#ff9f43}.gf{background:#ff5a5a}.gh{background:var(--line);color:var(--mute)}
+.stars{color:var(--gold);letter-spacing:1px}
+</style>
+<div id="app">
+  <div style="padding-top:30vh;text-align:center" class="mute">Caricamento…</div>
+</div>
+
+<style>
+.hero{padding:28px 0 8px;text-align:left}
+.hero svg{width:64px;height:64px;margin-bottom:14px}
+.hero h1{font-size:64px;letter-spacing:.02em}
+.hero h1 span{color:var(--acc)}
+.hero p{color:var(--mute);margin-top:8px;max-width:32em}
+.pos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.posc{border:2px solid var(--line);background:var(--panel);border-radius:var(--r);padding:14px;text-align:left}
+.posc.on{border-color:var(--acc);background:#22170f}
+.posc b{display:block;font:800 24px/1 var(--hd);text-transform:uppercase}
+.posc small{color:var(--mute);display:block;margin-top:6px;font-size:12.5px;line-height:1.35}
+.inp{width:100%;min-height:50px;padding:10px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);font-size:17px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin-top:10px;width:100%;text-align:left}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:left .15s}
+.sw.on{background:var(--acc)}.sw.on::after{left:21px}
+</style>
+
+<style>
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.slot{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:7px 9px;min-height:54px}
+.slot.on{border-left-color:var(--tc)}
+.slot .sk{display:block;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.slot .sv{display:flex;align-items:center;gap:6px;font:800 17px/1.2 var(--hd);margin-top:2px}
+.slot .sp{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reels{display:grid;grid-template-columns:1fr;gap:8px;margin-top:16px}
+.reel{height:58px;border-radius:var(--r);background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:800 24px/1 var(--hd);text-transform:uppercase;text-align:center;padding:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.reel.land{animation:pop .3s}
+.reel .rl{font-size:11px;color:var(--mute);letter-spacing:.1em;margin-right:10px}
+@keyframes pop{0%{transform:scale(1.06)}100%{transform:scale(1)}}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.chip{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--tc);text-align:left;min-height:50px}
+.chip span{font-size:13px;line-height:1.15}
+.chip em{font-style:normal;font:800 20px/1 var(--hd);margin-left:4px}
+.chip:active{background:var(--panel2)}
+.hint{font-size:13px;color:var(--mute);margin-top:12px;text-align:center}
+</style>
+
+<style>
+.pc{background:linear-gradient(160deg,#1f2735,#141922 60%);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;position:relative;overflow:hidden}
+.pc::before{content:"";position:absolute;inset:0 0 auto auto;width:140px;height:140px;border-radius:50%;background:var(--tc,var(--acc));opacity:.12;transform:translate(40px,-50px)}
+.pch{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;position:relative}
+.pcn{font-size:30px}
+.ovr{text-align:center;background:var(--acc);color:#1a0d02;border-radius:12px;padding:6px 10px;min-width:64px}
+.ovr b{display:block;font:800 34px/1 var(--hd)}.ovr small{font:800 11px/1 var(--hd);letter-spacing:.1em}
+.potl{font-size:13px;color:var(--mute);margin-top:6px;position:relative}.potl b{color:var(--acc2)}
+.bars{margin-top:12px;display:grid;gap:7px;position:relative}
+.bar{display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:8px;font-size:13px}
+.bar i{position:relative;height:8px;border-radius:4px;background:#0c0f14;overflow:visible}
+.bar u{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
+.bar s{position:absolute;top:-3px;width:2px;height:14px;background:var(--acc2);margin-left:-1px;border-radius:1px}
+.legend{font-size:12px;color:var(--mute);margin-top:10px;position:relative}
+.legend i{display:inline-block;width:2px;height:10px;background:var(--acc2);margin:0 4px 0 2px;vertical-align:-1px}
+</style>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.tile b{display:block;font:800 26px/1 var(--hd)}
+.tile small{color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.aw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.awc{background:#2a2210;border:1px solid #5a4614;color:var(--gold);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600}
+.path{margin-top:8px;display:grid;gap:6px}
+.pr{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px}
+.pr.w b{color:var(--good)}.pr.l b{color:var(--bad)}
+.head{border-radius:18px;padding:18px 16px;background:var(--tc,var(--panel2));color:#fff;margin-top:12px;position:relative;overflow:hidden}
+.head::after{content:"";position:absolute;right:-30px;bottom:-60px;width:160px;height:160px;border-radius:50%;border:14px solid var(--tc2,rgba(255,255,255,.2));opacity:.35}
+.head small{display:block;opacity:.85;font-size:13px}
+.head h2{font-size:30px;margin-top:4px;position:relative}
+.head .big{font:800 44px/1 var(--hd);margin-top:6px;position:relative}
+.offer{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:var(--r);padding:12px 14px;margin-top:10px}
+.offer b{font:800 22px/1.1 var(--hd);text-transform:uppercase;display:block}
+.offer .ol{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;color:var(--mute)}
+.tw{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:8px 9px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:11.5px;text-transform:uppercase;background:var(--panel)}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+tr:last-child td{border-bottom:0}
+.sel{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px;margin-top:8px}
+.news{margin-top:12px;padding:12px 14px;border-radius:12px;background:#132219;border:1px solid #1f4a33;font-size:14px}
+.dev{display:flex;align-items:center;gap:10px;font:800 22px/1 var(--hd)}
+.dev .up{color:var(--good)}.dev .dn{color:var(--bad)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));z-index:9}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:520px;width:100%}
+.dlg p{margin-bottom:6px}
+.draft{text-align:center;padding:26px 8px}
+.draft .pk{font:800 92px/1 var(--hd);color:var(--acc)}
+.foot{margin-top:26px;font-size:12px;color:var(--mute);text-align:center}
+.alb{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-top:8px}
+.alb b{font:800 18px/1.1 var(--hd);text-transform:uppercase}
+.hof{color:var(--gold);font-weight:700}
+</style>
+
+<script>
+/* ===== Dati: leggende per franchigia. Valutazioni 0-11 assegnate a stima (cifre in base 12: A=10, B=11). =====
+   Esterni: TRE MED PAL PAS VEL ATL DIF FIN FRE QI
+   Lunghi : POS RIM STO DIF ATL FIS TIR PAS MAN QI */
+const TEAMS=[
+["ATL","Atlanta Hawks","E","#E03A3E","#C1D32F","Dominique Wilkins:58648B5B87|Trae Young:98AA852799|Joe Johnson:8876676797|Lenny Wilkens:478A768689","Bob Pettit:9A57788598|Dikembe Mutombo:4ABB681357|Al Horford:6768578879|Josh Smith:5797973666"],
+["BOS","Boston Celtics","E","#007A33","#BA9653","Larry Bird:9A7A5678BB|Paul Pierce:89766668A8|Jayson Tatum:8987788888|Bob Cousy:46AB865689","Bill Russell:5BBB97175B|Kevin McHale:B777575598|Dave Cowens:7A68886779|Robert Parish:7977686587"],
+["BKN","Brooklyn Nets","E","#111111","#9a9a9a","Jason Kidd:549B87967A|Drazen Petrovic:9976654688|Deron Williams:8899875888|Mikal Bridges:8765778677","Buck Williams:6957784477|Brook Lopez:8687484487|Derrick Coleman:7966786676"],
+["CHA","Charlotte Hornets","E","#1D1160","#00788C","LaMelo Ball:8699774688|Kemba Walker:8898964798|Muggsy Bogues:4489946368|Dell Curry:9855654577","Alonzo Mourning:78A9795477|Larry Johnson:7846896677|Emeka Okafor:5888682366"],
+["CHI","Chicago Bulls","E","#CE1141","#111111","Michael Jordan:6B98ABBBBB|Scottie Pippen:67899AB88A|Derrick Rose:5798BB5A87|Zach LaVine:98869B4977","Dennis Rodman:2B6A881549|Joakim Noah:4979772858|Artis Gilmore:8A986A3487|Horace Grant:5868775578"],
+["CLE","Cleveland Cavaliers","E","#860038","#FDBB30","LeBron James:789B9B9B9B|Kyrie Irving:9AB8875AA9|Mark Price:9989755699|Donovan Mitchell:9887895898","Zydrunas Ilgauskas:6866737477|Brad Daugherty:8846685788|Evan Mobley:689A876778|Kevin Love:7A35488878"],
+["DAL","Dallas Mavericks","W","#00538C","#B8C4CA","Luka Doncic:8AAB6659AB|Rolando Blackman:5966776787|Michael Finley:8876786777|Derek Harper:7788768678","Dirk Nowitzki:884557B699|Tyson Chandler:3989881488|Shawn Bradley:37A6364355"],
+["DEN","Denver Nuggets","W","#0E2240","#FEC524","Alex English:3A77775988|Jamal Murray:99877658A8|Carmelo Anthony:7A85675997|David Thompson:38759B5B86","Nikola Jokic:AA46499BBB|Dan Issel:8845587587|Marcus Camby:49A9765567|Kenyon Martin:5878974566"],
+["DET","Detroit Pistons","E","#C8102E","#1D42BA","Isiah Thomas:68BA9768BA|Joe Dumars:887776A699|Cade Cunningham:789A676899|Grant Hill:48999A7A79","Ben Wallace:2BAB8A0438|Bill Laimbeer:6948388669|Bob Lanier:9966597698|Rasheed Wallace:8789787678"],
+["GSW","Golden State Warriors","W","#1D428A","#FFC72C","Stephen Curry:BBA98669BB|Klay Thompson:B9556686A8|Rick Barry:6A7977689A|Chris Mullin:8967666798","Wilt Chamberlain:ABA9BB4898|Draymond Green:387B784A4B|Nate Thurmond:7A9A794668"],
+["HOU","Houston Rockets","W","#CE1141","#C4CED4","James Harden:98AA78599A|Calvin Murphy:6987965697|Steve Francis:68989A5987|Jalen Green:77759A4865","Hakeem Olajuwon:BABB99779A|Yao Ming:9987399698|Moses Malone:9B677A5498|Alperen Sengun:9866585989"],
+["IND","Indiana Pacers","E","#002D62","#FDBB30","Reggie Miller:A9667655B9|Tyrese Haliburton:978B8666AA|Paul George:9887889788","Jermaine O'Neal:8888686577|Mel Daniels:7A67685477|Rik Smits:8665378487|Myles Turner:57A9678467"],
+["LAC","Los Angeles Clippers","W","#C8102E","#1D428A","Kawhi Leonard:9A8779B9A9|Randy Smith:6777986777|Lou Williams:7886753797","Blake Griffin:8956A96877|DeAndre Jordan:2A98990396|Elton Brand:8987785587|Bob McAdoo:8966779597"],
+["LAL","Los Angeles Lakers","W","#552583","#FDB927","Magic Johnson:57AB8869AB|Kobe Bryant:8BA79A9ABA|Jerry West:8A998898BA|Elgin Baylor:39878A6A88","Kareem Abdul-Jabbar:B9A98887AA|Shaquille O'Neal:BA989B16A8|Pau Gasol:9877577989|George Mikan:AA77493598"],
+["MEM","Memphis Grizzlies","W","#5D76A9","#12173F","Ja Morant:5799AB4B97|Mike Conley:8888758689|Desmond Bane:9866666687|Tony Allen:355477B667","Marc Gasol:888A49797A|Zach Randolph:9A34496597|Jaren Jackson Jr.:66AA778467"],
+["MIA","Miami Heat","E","#98002E","#F9A01B","Dwyane Wade:48989A8BA9|Jimmy Butler:58787898A9|Tim Hardaway:88A9866798|Tyler Herro:9986654687","Bam Adebayo:588A985868|Chris Bosh:7878779678|Udonis Haslem:4847586468"],
+["MIL","Milwaukee Bucks","E","#00471B","#EEE1C6","Oscar Robertson:5A9B7979AB|Ray Allen:AA767767A8|Sidney Moncrief:577788A888|Michael Redd:9965664687","Giannis Antetokounmpo:8A8ABB49A9|Marques Johnson:7858885688|Andrew Bogut:7988482768|Bob Dandridge:6757776587"],
+["MIN","Minnesota Timberwolves","W","#0C2340","#78BE20","Anthony Edwards:98879B7A98|Stephon Marbury:7899874887|Wally Szczerbiak:8955665677","Kevin Garnett:798A877779|Karl-Anthony Towns:896668A788|Rudy Gobert:3AAB790498"],
+["NOP","New Orleans Pelicans","W","#0C2340","#C8102E","Chris Paul:8AAB7697AB|Jrue Holiday:888877A799|Brandon Ingram:7987675787","Anthony Davis:79AA987688|Zion Williamson:98559B37A6|David West:7756588678"],
+["NYK","New York Knicks","E","#006BB6","#F58426","Walt Frazier:589987B7AA|Jalen Brunson:8A987549B9|Bernard King:3965885A87|Earl Monroe:49A8775898","Patrick Ewing:99A9797588|Willis Reed:8968696689|Charles Oakley:49486A5658"],
+["OKC","Oklahoma City Thunder","W","#007AC1","#EF3B24","Shai Gilgeous-Alexander:8BA8988AAA|Russell Westbrook:5899BB6A87|Gary Payton:698988B89A|Kevin Durant:AB87798AAA","Shawn Kemp:6988A95486|Jack Sikma:7967488788|Chet Holmgren:58AA758668"],
+["ORL","Orlando Magic","E","#0077C0","#C4CED4","Penny Hardaway:789A997989|Tracy McGrady:8A888A6998|Franz Wagner:7887777888","Dwight Howard:6BAAAA1386|Paolo Banchero:8846797898|Nikola Vucevic:8955388788"],
+["PHI","Philadelphia 76ers","E","#006BB6","#ED174C","Allen Iverson:69B7B979A7|Julius Erving:38779B7B98|Hal Greer:5987886788|Maurice Cheeks:4689869679","Joel Embiid:AA896A86A9|Charles Barkley:9B469A5798|Dolph Schayes:7946678788"],
+["PHX","Phoenix Suns","W","#1D1160","#E56020","Steve Nash:AAAB75379B|Devin Booker:9A987758A9|Kevin Johnson:489AA86988|Walter Davis:5A76885787","Amar'e Stoudemire:7865A974A6|Shawn Marion:5968996578|Deandre Ayton:7966686486"],
+["POR","Portland Trail Blazers","W","#E03A3E","#111111","Damian Lillard:A9998748B9|Clyde Drexler:68889A7A88|Terry Porter:8878766688|Brandon Roy:79886668A9","Bill Walton:8A9A685A7A|LaMarcus Aldridge:9866589588|Arvydas Sabonis:88662A8A8A|Maurice Lucas:79576A6577"],
+["SAC","Sacramento Kings","W","#5A2D81","#63727A","De'Aaron Fox:6898B969A7|Tiny Archibald:58ABA75889|Mike Bibby:88887656A8|Peja Stojakovic:A955665597","Chris Webber:8977886A78|Domantas Sabonis:8A35595A89|Vlade Divac:7866487979|Jerry Lucas:7B56688678"],
+["SAS","San Antonio Spurs","W","#8A949C","#111111","George Gervin:4B76785A98|Manu Ginobili:87897778AA|Tony Parker:4898A75A89","Tim Duncan:AA9B69789B|David Robinson:8AAAA96698|Victor Wembanyama:7ABB968678"],
+["TOR","Toronto Raptors","E","#CE1141","#111111","Vince Carter:88768B6A97|Kyle Lowry:878976869A|DeMar DeRozan:4A87785898","Pascal Siakam:8747876788|Jonas Valanciunas:8A46395487|Serge Ibaka:68A8888377"],
+["UTA","Utah Jazz","W","#002B5C","#F9A01B","John Stockton:899B8697AB|Pete Maravich:79BA864888|Adrian Dantley:2A65674A98|Jeff Hornacek:9978656699","Karl Malone:A9589B77A9|Mark Eaton:29BA290346|Lauri Markkanen:6755679587"],
+["WAS","Washington Wizards","E","#002B5C","#E31837","Gilbert Arenas:99988748B7|Bradley Beal:8987775887|John Wall:57AAB97988","Wes Unseld:6B594B3A6A|Elvin Hayes:9A98887487|Gus Johnson:7968995577"]
+];
+const COLLEGES=[["Duke","ACC",5,"#003087"],["North Carolina","ACC",5,"#4B9CD3"],["Kentucky","SEC",5,"#0033A0"],["Kansas","Big 12",5,"#0051BA"],["UConn","Big East",5,"#1F3A6E"],["UCLA","Big Ten",4,"#2D68C4"],["Gonzaga","WCC",4,"#2A4A7A"],["Villanova","Big East",4,"#13B5EA"],["Michigan State","Big Ten",4,"#18453B"],["Arizona","Big 12",4,"#CC0033"],["Houston","Big 12",4,"#C8102E"],["Florida","SEC",4,"#0021A5"],["Purdue","Big Ten",4,"#9D8B5A"],["Auburn","SEC",4,"#E87722"],["Indiana","Big Ten",3,"#990000"],["Syracuse","ACC",3,"#F76900"],["Louisville","ACC",3,"#AD0000"],["Baylor","Big 12",3,"#154734"],["Texas","SEC",3,"#BF5700"],["Memphis","AAC",3,"#3A6EB5"],["Creighton","Big East",3,"#005CA9"],["Saint Mary's","WCC",2,"#D80024"],["Dayton","A-10",2,"#CE1141"],["Butler","Big East",2,"#13294B"],["Davidson","A-10",2,"#D42121"],["VCU","A-10",2,"#C99700"]];
+</script>
+
+<script>
+/* ===== Motore ===== */
+const $app=document.getElementById('app');
+const LS='leggenda_v1',ALBO='leggenda_albo_v1';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
+const pct=x=>(x*100).toFixed(1).replace('.',',')+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+
+const GR=['F','D','C-','C','C+','B-','B','B+','A-','A','A+','S'];
+const gcls=v=>v>=11?'gs':v>=8?'ga':v>=5?'gb':v>=2?'gc':v>=1?'gd':'gf';
+const TR={
+ E:[['TRE','Tiro da 3',1.3],['MED','Media distanza',1.1],['PAL','Palleggio',1.1],['PAS','Passaggio',1.0],['VEL','Velocità',.9],['ATL','Atletismo',.9],['DIF','Difesa',1.0],['FIN','Al ferro',1.1],['FRE','Freddezza',.8],['QI','QI cestistico',1.0]],
+ L:[['POS','Gioco in post',1.1],['RIM','Rimbalzo',1.2],['STO','Stoppate',1.0],['DIF','Difesa',1.2],['ATL','Atletismo',.9],['FIS','Fisico',1.0],['TIR','Tiro',.9],['PAS','Passaggio',.8],['MAN','Mani e finalizzazione',1.0],['QI','QI cestistico',1.0]]
+};
+const ARCH={
+ E:{n:['Cecchino','Tiratore dalla media','Mago del palleggio','Regista','Fulmine','Atleta','Mastino','Attaccante del ferro','Uomo dei finali','Professore'],a:['dal tiro lungo','dalla media','funambolo','altruista','esplosivo','atletico','difensivo','verticale','glaciale','cerebrale']},
+ L:{n:['Dominatore del post','Re dei rimbalzi','Stoppatore','Ancora difensiva','Lungo atletico','Colosso','Lungo tiratore','Lungo playmaker','Finalizzatore','Lungo cerebrale'],a:['di post','da rimbalzo','protettore del ferro','difensivo','atletico','fisico','tiratore','passatore','dalle mani d\'oro','cerebrale']}
+};
+const dec=s=>[...s].map(c=>parseInt(c,12));
+const T={};TEAMS.forEach(t=>{const p=s=>s.split('|').map(x=>{const[n,r]=x.split(':');return{n,r:dec(r)}});T[t[0]]={id:t[0],name:t[1],conf:t[2],c1:t[3],c2:t[4],E:p(t[5]),L:p(t[6])}});
+const TIDS=Object.keys(T);
+const COL={};COLLEGES.forEach(c=>COL[c[0]]={n:c[0],cf:c[1],p:c[2],c:c[3]});
+const YR=['Freshman','Sophomore','Junior','Senior'];
+const YRI=['primo anno','secondo anno','terzo anno','quarto anno'];
+
+function ovr(pos,r){let w=0,t=0;TR[pos].forEach((x,i)=>{w+=x[2];t+=x[2]*(r[i]||0)});return Math.min(99,Math.round(35+64*(t/w)/11))}
+const oC=()=>ovr(C.pos,C.cur),oP=()=>ovr(C.pos,C.pot);
+function arch(){const idx=C.pot.map((v,i)=>[v,TR[C.pos][i][2],i]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);const A=ARCH[C.pos];return A.n[idx[0][2]]+' '+A.a[idx[1][2]]}
+const sLabel=si=>`${2026+si}-${String(27+si).slice(-2)}`;
+const stars=n=>'★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span>';
+const tStars=t=>clamp(Math.round((C.str[t]-.27)/.09),1,5);
+
+let C=store.get(LS);
+const ui={screen:'home',busy:false,dlg:null,setup:{name:'',pos:'E',hide:false}};
+function save(){store.set(LS,C)}
+function go(s){ui.screen=s;render();window.scrollTo(0,0)}
+function phase(p){C.phase=p;save();go(p)}
+
+/* --- statistiche --- */
+function rates(pos,r){const n=i=>(r[i]||0)/11;
+ if(pos==='E'){const sc=.3*n(0)+.25*n(1)+.25*n(7)+.1*n(2)+.1*n(5);
+  return{pts:6+26*sc,ast:1+9*(.6*n(3)+.2*n(2)+.2*n(9)),reb:2.5+4*(.6*n(5)+.4*n(6)),stl:.4+1.8*n(6),blk:.1+.7*n(5)*n(6),fg:.40+.10*(.5*n(7)+.5*n(1)),tp:.27+.16*n(0)}}
+ const sc=.35*n(0)+.25*n(8)+.2*n(6)+.1*n(5)+.1*n(4);
+ return{pts:5+24*sc,reb:5+9*n(1),ast:.8+6*n(7),blk:.3+3*n(2),stl:.3+1*n(3),fg:.46+.14*(.6*n(8)+.4*n(0)),tp:.22+.17*n(6)}}
+function gline(rt,min,mult){const f=min/36*mult,c=x=>Math.max(0,Math.round(x*f*Math.exp(gauss()*.3)));return{pts:c(rt.pts),reb:c(rt.reb),ast:c(rt.ast),stl:c(rt.stl),blk:c(rt.blk)}}
+function agg(L,rt){const g=L.length||1,s=k=>L.reduce((a,x)=>a+x[k],0)/g;return{gp:L.length,ppg:s('pts'),rpg:s('reb'),apg:s('ast'),spg:s('stl'),bpg:s('blk'),fg:clamp(rt.fg+gauss()*.015,.3,.7),tp:clamp(rt.tp+gauss()*.02,.15,.5),hi:Math.max(0,...L.map(x=>x.pts))}}
+const score=(s,wp,k)=>s.ppg+1.1*s.rpg+1.6*s.apg+2*s.spg+1.5*s.bpg+k*wp;
+
+/* --- sviluppo --- */
+function develop(){
+ const a=C.age,g=a<=19?1:a<=21?.8:a<=23?.55:a<=26?.3:a<=29?.08:a<=31?-.35:a<=33?-.7:-1.1;
+ const ath=C.pos==='E'?[4,5]:[4];const before=oC();
+ C.cur=C.cur.map((v,i)=>{let d=g+gauss()*.45;if(g<0&&ath.includes(i))d+=g*.6;if(i===C.focus)d+=.7;
+  const ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);const cap=g>0?Math.min(11,C.pot[i]+(i===C.focus?1:0)):11;
+  return ch>0?clamp(v+ch,0,Math.max(v,cap)):clamp(v+ch,0,11)});
+ C.age++;return{before,after:oC()}}
+function driftTeams(){TIDS.forEach(t=>C.str[t]=clamp(.5+(C.str[t]-.5)*.72+gauss()*.07,.22,.76))}
+
+/* --- azioni: setup e build --- */
+function newCareer(){if(C&&C.phase!=='retired'){ui.dlg={t:'Iniziare una nuova carriera? Quella in corso di '+C.name+' verrà persa.',ok:'reallyNew'};render();return}reallyNew()}
+function reallyNew(){ui.dlg=null;ui.setup={name:'',pos:'E',hide:false};go('setup')}
+function startBuild(){const n=(document.getElementById('nm').value||'').trim()||'Rookie Senza Nome';
+ const str={};TIDS.forEach(t=>str[t]=clamp(.5+gauss()*.09,.25,.72));
+ C={id:Date.now(),name:n.slice(0,28),pos:ui.setup.pos,hide:ui.setup.hide,phase:'build',slots:Array(10).fill(null),resp:{team:1,player:1},spin:null,age:18,si:0,focus:-1,str,hist:[],aw:{},news:''};
+ phase('build')}
+function animateReel(id,pool,final,dur,col,cb){const el=document.getElementById(id);if(!el){cb();return}
+ if(!dur||reduced()){el.textContent=final;if(col)el.style.background=col;cb();return}
+ let t=0,d=45;el.style.background='';const step=()=>{el.textContent=pick(pool);t+=d;d*=1.13;if(t<dur)setTimeout(step,d);else{el.textContent=final;if(col)el.style.background=col;el.classList.remove('land');void el.offsetWidth;el.classList.add('land');setTimeout(cb,280)}};step()}
+function spin(mode){if(ui.busy)return;let t,p;
+ if(mode==='player'){if(!C.resp.player||!C.spin)return;t=C.spin.t;const o=T[t][C.pos].filter(x=>x.n!==C.spin.n);if(!o.length)return;C.resp.player--;p=pick(o)}
+ else{let prev=null;if(mode==='team'){if(!C.resp.team||!C.spin)return;C.resp.team--;prev=C.spin.t}t=pick(TIDS.filter(x=>x!==prev));p=pick(T[t][C.pos])}
+ ui.busy=true;C.spin=null;render();
+ animateReel('reelT',TIDS.map(x=>T[x].name),T[t].name,mode==='player'?0:1150,T[t].c1,()=>{
+  animateReel('reelP',T[t][C.pos].concat(T[pick(TIDS)][C.pos]).map(x=>x.n),p.n,850,null,()=>{C.spin={t,n:p.n,r:p.r};ui.busy=false;save();render()})})}
+function lock(i){if(!C.spin||C.slots[i])return;C.slots[i]={v:C.spin.r[i],n:C.spin.n,t:C.spin.t};C.spin=null;
+ if(C.slots.every(Boolean)){C.pot=C.slots.map(s=>s.v);C.cur=C.pot.map(v=>Math.max(0,v-ri(2,4)));C.height=C.pos==='E'?ri(188,203):ri(204,218);phase('built')}else{save();render()}}
+
+/* --- college --- */
+function genOffers(excl){const op=oP()+gauss()*3,mx=op>=90?5:op>=84?4:op>=78?3:2;
+ return shuffle(COLLEGES.filter(c=>c[2]<=mx&&c[2]>=mx-2&&c[0]!==excl)).slice(0,4).sort((a,b)=>b[2]-a[2]).map(c=>c[0])}
+function colMin(p,o,y){let m=clamp(20+(o-55)*.7,14,35);if(y===1&&p>=4&&o<72)m-=(p-3)*3;return Math.round(clamp(m,12,35))}
+const role=m=>m>=30?'Stella':m>=24?'Titolare':m>=18?'Rotazione':'Panchina';
+function toRecruit(transfer){C.offers=genOffers(transfer?C.col:null);C.transfer=!!transfer;phase('recruit')}
+function chooseCollege(n){const old=C.col;C.col=n;if(C.transfer){C.cyear++;C.news=`Hai lasciato ${old} tramite il transfer portal: ora giochi per ${n}.`}else{C.cyear=1;C.news=`Hai firmato con ${n}. Benvenuto al college!`}C.offers=null;phase('cready')}
+function stockPick(bonus){const s=.6*oC()+.4*oP()+bonus+COL[C.col].p*.3-((C.cyear||1)-1)*1.2;return clamp(Math.round(61-(s-58)*2),1,61)}
+const projLabel=p=>p>=61?'Non scelto':p<=3?`Top 3 (n. ${p})`:p<=14?`Lotteria (n. ${p})`:p<=30?`Primo giro (n. ${p})`:`Secondo giro (n. ${p})`;
+function simCollege(){
+ const col=COL[C.col],o=oC(),min=colMin(col.p,o,C.cyear),rt=rates(C.pos,C.cur);
+ const str=clamp(.42+col.p*.05+gauss()*.05,.3,.78),eff=str+(o-62)*.012*(min/36),pW=clamp(eff,.1,.95);
+ let w=0;const L=[];for(let g=0;g<31;g++){if(R()<pW)w++;L.push(gline(rt,min,1.05))}
+ const l=31-w;let mm=null;
+ if(w>=19){const seed=clamp(Math.round(1+(30-w)*.85),1,16),RN=['Primo turno','Secondo turno','Sweet 16','Elite Eight','Final Four','Finale'],op=shuffle(COLLEGES.filter(c=>c[0]!==col.n));const rounds=[];let alive=true;
+  for(let r=0;r<6&&alive;r++){const os=r===0?17-seed:ri(1,Math.max(1,8-r)),ost=.55+r*.045+gauss()*.04,p=clamp(.5+(eff-ost)*1.4,.08,.92),win=R()<p,ln=gline(rt,min+2,1.05);L.push(ln);rounds.push({r:RN[r],o:op[r][0],s:os,win,pts:ln.pts});if(!win)alive=false}
+  mm={seed,rounds,champ:alive}}
+ const st=agg(L,rt),wp=w/31,sc=score(st,wp,20),aw=[];
+ if(mm&&mm.champ)aw.push('Campione NCAA');
+ if(mm&&mm.champ&&R()<.55+(o-70)*.02)aw.push('Most Outstanding Player');
+ if(sc>56+gauss()*3)aw.push('Giocatore dell\'anno NCAA');
+ if(sc>46+gauss()*3)aw.push('All-American');
+ if(sc>40+gauss()*3)aw.push(`Giocatore dell'anno ${col.cf}`);
+ if(C.cyear===1&&sc>38+gauss()*3)aw.push('Freshman of the Year');
+ let bonus=(aw.includes('Giocatore dell\'anno NCAA')?3:0)+(aw.includes('All-American')?1.5:0)+(aw.includes('Freshman of the Year')?1:0);
+ if(mm){const far=mm.rounds.filter(x=>x.win).length;bonus+=far>=4?1.5:far>=2?.5:0;if(mm.champ)bonus+=1.5}
+ const ovrBefore=o,res={k:'col',si:C.si,label:sLabel(C.si),t:col.n,year:C.cyear,age:C.age,ovr:o,min,w,l,mm,...st,aw};
+ aw.forEach(a=>C.aw[a]=(C.aw[a]||0)+1);
+ const d=develop();C.si++;res.dev=d;res.proj=stockPick(bonus);C.proj=res.proj;C.hist.push(res);C.last=res;C.news='';
+ phase('cdone')}
+function nextCollegeYear(){C.cyear++;phase('cready')}
+
+/* --- draft --- */
+function doDraft(){
+ let k=clamp(Math.round((C.proj||61)+gauss()*3),1,61);if((C.proj||61)>=58&&R()<.5)k=61;
+ const order=TIDS.slice().sort((a,b)=>C.str[a]-C.str[b]);let t;
+ if(k<=4)t=order[ri(0,5)];else if(k<=30)t=order[k-1];else if(k<=60)t=order[k-31];else t=pick(TIDS);
+ const c=k<=30?{y:4,sal:Math.round((13-(k-1)*.36)*10)/10}:k<=60?{y:2,sal:1.9}:{y:1,sal:1.3};
+ C.draft={k,t,year:2026+C.si};C.nba={t,c,first:true};C.tradeSi=-1;
+ C.combine={vert:Math.round(64+C.cur[C.pos==='E'?5:4]*3.4+gauss()*3),wing:C.height+ri(4,16)};
+ phase('draft')}
+
+/* --- NBA --- */
+function series(p,need){let a=0,b=0;while(a<need&&b<need){R()<p?a++:b++}return[a,b]}
+function simNBA(){
+ driftTeams();
+ const me=C.nba.t,o=oC(),rookie=!C.hist.some(h=>h.k==='nba'),min=Math.round(clamp(8+(o-55)*.95-(rookie?2:0),8,37)),rt=rates(C.pos,C.cur);
+ const str=C.str[me],imp=(o-70)*.012*(min/36),miss=clamp(Math.round(Math.abs(gauss())*6+(C.age>32?6:1)),0,35),gp=82-miss;
+ let w=0;const L=[];for(let g=0;g<82;g++){const play=g<gp;if(R()<clamp(str+(play?imp:0),.08,.92))w++;if(play)L.push(gline(rt,min,1))}
+ const conf=T[me].conf,tab=TIDS.filter(t=>T[t].conf===conf).map(t=>({t,w:t===me?w:(()=>{let x=0;for(let g=0;g<82;g++)if(R()<C.str[t])x++;return x})()})).sort((a,b)=>b.w-a.w);
+ let seed=tab.findIndex(x=>x.t===me)+1;const path=[];let champ=false,out=null;const PL=[];
+ const eff=clamp(str+(o-70)*.012*((min+2)/36),.1,.95),gp_=p=>clamp(.5+(eff-p)*1.3,.12,.88);
+ if(seed>10){out='Fuori dai playoff'}
+ else{
+  if(seed>=7){const pi=gp_(.5);let ok=false;
+   if(seed<=8){if(R()<pi){ok=true;seed=7;path.push({r:'Play-in',o:'7ª contro 8ª',s:'Vinta',win:true})}else if(R()<pi){ok=true;seed=8;path.push({r:'Play-in',o:'due gare',s:'Passata alla 2ª',win:true})}}
+   else{if(R()<pi&&R()<pi){ok=true;seed=8;path.push({r:'Play-in',o:'due gare',s:'Vinte entrambe',win:true})}}
+   if(!ok){path.push({r:'Play-in',o:'',s:'Eliminati',win:false});out='Eliminati al play-in'}
+   for(let i=0;i<(ok?1:0);i++)PL.push(gline(rt,min+2,1))}
+  if(!out){const RN=['Primo turno','Semifinale di Conference','Finale di Conference','Finali NBA'];
+   const others=tab.filter(x=>x.t!==me);const r1=tab[Math.min(8-seed,tab.length-1)]&&tab[8-seed].t!==me?tab[8-seed].t:others[7].t;
+   const used=new Set([r1]);const best=(arr)=>arr.filter(x=>!used.has(x)).sort((a,b)=>C.str[b]*(.7+R()*.6)-C.str[a]*(.7+R()*.6))[0];
+   const opp=[r1];opp.push(best(others.slice(0,6).map(x=>x.t)));used.add(opp[1]);opp.push(best(others.slice(0,5).map(x=>x.t)));used.add(opp[2]);
+   opp.push(best(TIDS.filter(t=>T[t].conf!==conf).sort((a,b)=>C.str[b]-C.str[a]).slice(0,5)));
+   for(let r=0;r<4;r++){const op=opp[r],p=gp_(C.str[op]+.03*r),[a,b]=series(p,4);for(let g=0;g<a+b;g++)PL.push(gline(rt,min+2,1));
+    path.push({r:RN[r],o:'vs '+T[op].name,s:a+'-'+b,win:a>b});if(a<b){out=r===3?'Sconfitti alle Finali NBA':'Eliminati: '+RN[r];break}}
+   if(!out){champ=true;out='Campioni NBA!'}}}
+ const st=agg(L,rt),po=PL.length?agg(PL,rt):null,wp=w/82,sc=score(st,wp,25),aw=[];
+ const prev=[...C.hist].reverse().find(h=>h.k==='nba');
+ if(champ)aw.push('Campione NBA');
+ if(champ&&R()<(o>=84?.85:o>=76?.45:.15))aw.push('MVP delle Finali');
+ if(gp>=65&&wp>.55&&sc>70+gauss()*4)aw.push('MVP');
+ const an=sc+gauss()*1.5;if(gp>=65){if(an>62)aw.push('1º quintetto All-NBA');else if(an>57)aw.push('2º quintetto All-NBA');else if(an>53)aw.push('3º quintetto All-NBA')}
+ if(gp>=45&&sc>48+gauss()*3)aw.push('All-Star');
+ if(rookie&&sc>36+gauss()*4)aw.push('Rookie dell\'anno');
+ const ds=st.spg*3+st.bpg*3+st.rpg*.3+(C.cur[C.pos==='E'?6:3])*1.2;if(gp>=65&&ds>24+gauss()*2)aw.push('Difensore dell\'anno');
+ if(prev&&st.ppg-prev.ppg>=5&&o-prev.ovr>=4&&R()<.65)aw.push('Most Improved Player');
+ if(gp>=65&&st.ppg>31+gauss()*1.5)aw.push('Capocannoniere');
+ aw.forEach(a=>C.aw[a]=(C.aw[a]||0)+1);
+ const res={k:'nba',si:C.si,label:sLabel(C.si),t:me,age:C.age,ovr:o,min,w,l:82-w,seed:tab.findIndex(x=>x.t===me)+1,conf,path,out,champ,...st,po:po?{gp:po.gp,ppg:po.ppg}:null,aw,sal:C.nba.c.sal};
+ const d=develop();C.si++;res.dev=d;C.hist.push(res);C.last=res;C.nba.c.y--;C.nba.first=false;C.news='';
+ phase('ndone')}
+function afterNBA(){if(C.age>=41){retire('Hai raggiunto i 41 anni: è il momento di appendere le scarpe al chiodo.');return}
+ if(C.nba.c.y<=0){C.fa=genFA();if(!C.fa.length){retire(`A ${C.age} anni nessuna squadra ti ha offerto un nuovo contratto.`);return}phase('fa')}else phase('nready')}
+function genFA(){const o=oC();if(o<52||(o<58&&C.age>=33))return[];const base=clamp((o-62)*1.9,1.2,62),yb=C.age<29?ri(3,5):C.age<33?ri(2,3):1;
+ const n=o>=70?3:o>=60?2:1,ts=[C.nba.t,...shuffle(TIDS.filter(t=>t!==C.nba.t)).slice(0,n)];
+ return ts.map(t=>({t,y:clamp(yb+ri(-1,1),1,5),sal:Math.round(base*(.88+R()*.24)*10)/10}))}
+function sign(i){const f=C.fa[i];const moved=f.t!==C.nba.t;C.nba.t=f.t;C.nba.c={y:f.y,sal:f.sal};C.fa=null;
+ C.news=moved?`Firmato con i ${T[f.t].name}: ${f.y} ${f.y>1?'anni':'anno'} a ${f1(f.sal)} milioni l'anno.`:`Rinnovo con i ${T[f.t].name}: ${f.y} ${f.y>1?'anni':'anno'} a ${f1(f.sal)} milioni l'anno.`;phase('nready')}
+function askTrade(){if(C.tradeSi===C.si)return;C.tradeSi=C.si;const old=C.nba.t;const cont=TIDS.filter(t=>t!==old).sort((a,b)=>C.str[b]-C.str[a]).slice(0,8);
+ const t=R()<.7?pick(cont):pick(TIDS.filter(x=>x!==old));C.nba.t=t;C.news=`Richiesta accolta: i ${T[old].name} ti hanno ceduto ai ${T[t].name}.`;save();render()}
+function retire(msg){const N=C.hist.filter(h=>h.k==='nba'),tot=k=>N.reduce((a,h)=>a+h[k]*h.gp,0),gp=N.reduce((a,h)=>a+h.gp,0);
+ const a=k=>C.aw[k]||0;
+ const lg=14*a('MVP')+9*a('Campione NBA')+6*a('MVP delle Finali')+6*a('1º quintetto All-NBA')+4*a('2º quintetto All-NBA')+3*a('3º quintetto All-NBA')+2*a('All-Star')+4*a('Difensore dell\'anno')+3*a('Rookie dell\'anno')+3*a('Capocannoniere')+tot('ppg')/1500+N.length*.5;
+ C.ret={msg:msg||'',gp,pts:tot('ppg'),reb:tot('rpg'),ast:tot('apg'),legacy:Math.round(lg),hof:lg>=45,seasons:N.length};
+ const albo=store.get(ALBO)||[];albo.push({name:C.name,pos:C.pos,legacy:C.ret.legacy,hof:C.ret.hof,ppg:gp?C.ret.pts/gp:0,rings:a('Campione NBA'),mvp:a('MVP'),seasons:N.length,teams:[...new Set(N.map(h=>h.t))],pot:oP(),when:Date.now()});
+ store.set(ALBO,albo.sort((x,y)=>y.legacy-x.legacy).slice(0,30));phase('retired')}
+const legLabel=l=>l>=120?'GOAT in discussione':l>=80?'Leggenda assoluta':l>=45?'Hall of Famer':l>=25?'Ottima carriera':l>=10?'Onesto professionista':'Meteora';
+
+/* --- componenti --- */
+function card(tc){const tr=TR[C.pos];return`<section class="pc" style="--tc:${tc||'var(--acc)'}">
+ <div class="pch"><div><div class="pcn hd">${esc(C.name)}</div><div class="mute small">${C.pos==='E'?'Esterno':'Lungo'} · ${C.age} anni · ${C.height} cm<br>${esc(arch())}</div></div><div class="ovr"><b>${oC()}</b><small>OVR</small></div></div>
+ <div class="potl">Potenziale <b>${oP()}</b></div>
+ <div class="bars">${tr.map((t,i)=>`<div class="bar"><span>${t[1]}</span><i><u style="width:${C.cur[i]/11*100}%"></u><s style="left:${C.pot[i]/11*100}%"></s></i><b class="g ${gcls(C.cur[i])}">${GR[C.cur[i]]}</b></div>`).join('')}</div>
+ <div class="legend">Barra = valore attuale · <i></i>tetto di potenziale</div></section>`}
+function focusSel(){return`<div class="lbl">Allenamento estivo</div><select class="sel" onchange="C.focus=+this.value;save()"><option value="-1">Equilibrato</option>${TR[C.pos].map((t,i)=>`<option value="${i}" ${C.focus===i?'selected':''}>Focus: ${t[1]}</option>`).join('')}</select><div class="mute small" style="margin-top:6px">Il focus fa crescere di più una caratteristica a fine stagione e può superare di poco il tetto.</div>`}
+function tiles(s){return`<div class="tiles"><div class="tile"><b>${f1(s.ppg)}</b><small>Punti</small></div><div class="tile"><b>${f1(s.rpg)}</b><small>Rimbalzi</small></div><div class="tile"><b>${f1(s.apg)}</b><small>Assist</small></div><div class="tile"><b>${f1(s.spg)}</b><small>Recuperi</small></div><div class="tile"><b>${f1(s.bpg)}</b><small>Stoppate</small></div><div class="tile"><b>${pct(s.fg)}</b><small>Dal campo</small></div></div>`}
+function awards(a){return a.length?`<div class="aw">${a.map(x=>`<span class="awc">🏆 ${esc(x)}</span>`).join('')}</div>`:''}
+function devRow(d){const x=d.after-d.before;return`<div class="box"><div class="lbl" style="margin-top:0">Sviluppo estivo</div><div class="dev">${d.before} → ${d.after} <span class="${x>=0?'up':'dn'}">${x>=0?'+':''}${x}</span></div></div>`}
+function histTable(){if(!C.hist.length)return'';return`<div class="lbl">Carriera</div><div class="tw"><table><tr><th>Stag.</th><th>Squadra</th><th>Età</th><th>OVR</th><th>PT</th><th>RB</th><th>AS</th><th>V-P</th><th>Premi</th></tr>${C.hist.map(h=>`<tr><td>${h.label}</td><td>${esc(h.k==='nba'?h.t:h.t)}${h.k==='col'?' <span class="mute">NCAA</span>':''}</td><td>${h.age}</td><td>${h.ovr}</td><td>${f1(h.ppg)}</td><td>${f1(h.rpg)}</td><td>${f1(h.apg)}</td><td>${h.w}-${h.l}</td><td>${h.aw.length?h.aw.length+' 🏆':h.champ?'💍':''}</td></tr>`).join('')}</table></div>`}
+function trophyCase(){const k=Object.keys(C.aw);if(!k.length)return'';return`<div class="lbl">Bacheca</div><div class="aw">${k.map(x=>`<span class="awc">${C.aw[x]>1?C.aw[x]+'× ':''}${esc(x)}</span>`).join('')}</div>`}
+const backHome=`<button class="back" onclick="go('home')">‹ Menu</button>`;
+
+/* --- schermate --- */
+const BALL=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ff7a1a"/><g fill="none" stroke="#1a0d02" stroke-width="3"><path d="M2 32h60M32 2v60"/><path d="M11 11c9 9 9 33 0 42M53 11c-9 9-9 33 0 42"/></g></svg>`;
+function scHome(){const albo=store.get(ALBO)||[];const live=C&&C.phase!=='retired';
+ return`<header class="hero">${BALL}<h1>Leg<span>gend</span>a</h1><p>Gira le ruote delle leggende NBA, tieni una caratteristica per ognuna e porta il tuo giocatore dal college al Draft, fino alla Hall of Fame.</p></header>
+ ${live?`<div class="box"><div class="mute small">Carriera in corso</div><div class="hd" style="font-size:24px;margin-top:4px">${esc(C.name)}</div><div class="mute small">${C.pos==='E'?'Esterno':'Lungo'} · ${C.age} anni${C.cur?` · OVR ${oC()}`:''}${C.nba?' · '+T[C.nba.t].name:C.col?' · '+esc(C.col):''}</div><button class="btn pri" onclick="go(C.phase)">Continua</button></div>`:''}
+ <button class="btn ${live?'':'pri'}" onclick="newCareer()">Nuova carriera</button>
+ ${albo.length?`<button class="btn ghost" onclick="go('albo')">Albo d'oro (${albo.length})</button>`:''}
+ <p class="foot">Funziona anche offline e salva i progressi sul telefono.<br>Valutazioni da 0 a 11 assegnate a stima, a scopo di gioco. Progetto non ufficiale.</p>`}
+function scSetup(){const s=ui.setup;return`${backHome}<div class="top"><h2>Nuovo giocatore</h2></div>
+ <div class="lbl">Nome</div><input id="nm" class="inp" maxlength="28" placeholder="Es. Marco Rossi" value="${esc(s.name)}" oninput="ui.setup.name=this.value">
+ <div class="lbl">Ruolo</div><div class="pos">
+ <button class="posc ${s.pos==='E'?'on':''}" onclick="ui.setup.pos='E';render()"><b>Esterno</b><small>Playmaker, guardie e ali. Tiro, palleggio, passaggio.</small></button>
+ <button class="posc ${s.pos==='L'?'on':''}" onclick="ui.setup.pos='L';render()"><b>Lungo</b><small>Ali grandi e centri. Post, rimbalzi, protezione del ferro.</small></button></div>
+ <button class="tog" onclick="ui.setup.hide=!ui.setup.hide;render()"><span><b>Nascondi i voti</b><br><span class="mute small">Scegli conoscendo solo i nomi</span></span><span class="sw ${s.hide?'on':''}"></span></button>
+ <div class="box small mute">Ogni giro: la prima ruota sceglie una franchigia, la seconda una sua leggenda nel tuo ruolo. Tieni <b style="color:var(--ink)">una sola</b> delle sue caratteristiche, il resto sparisce. Hai 1 cambio squadra e 1 cambio giocatore.</div>
+ <button class="btn pri" onclick="startBuild()">Alle ruote</button>`}
+function scBuild(){const tr=TR[C.pos],sp=C.spin,n=C.slots.filter(Boolean).length;
+ return`${backHome}<div class="top"><h2>Costruzione</h2><span class="hd" style="font-size:20px;color:var(--acc)">${n}/10</span></div>
+ <div class="slots">${tr.map((t,i)=>{const s=C.slots[i];return`<div class="slot ${s?'on':''}" style="--tc:${s?T[s.t].c1:'var(--line)'}"><span class="sk">${t[1]}</span>${s?`<span class="sv"><b class="g ${gcls(s.v)}">${GR[s.v]}</b>${s.v}</span><span class="sp">${esc(s.n)}</span>`:`<span class="sv mute">—</span>`}</div>`}).join('')}</div>
+ <div class="reels"><div class="reel" id="reelT" style="${sp?'background:'+T[sp.t].c1:''}">${sp?T[sp.t].name:'<span class="rl">RUOTA 1</span>Franchigia'}</div><div class="reel" id="reelP">${sp?esc(sp.n):'<span class="rl">RUOTA 2</span>Leggenda'}</div></div>
+ ${sp?`<div class="lbl">Scegli la caratteristica da tenere</div><div class="chips">${tr.map((t,i)=>C.slots[i]?'':`<button class="chip" style="--tc:${T[sp.t].c1}" onclick="lock(${i})"><span>${t[1]}</span>${C.hide?`<b class="g gh">?</b>`:`<span><b class="g ${gcls(sp.r[i])}">${GR[sp.r[i]]}</b><em>${sp.r[i]}</em></span>`}</button>`).join('')}</div>
+  <div class="row"><button class="btn" ${C.resp.team?'':'disabled'} onclick="spin('team')">↻ Squadra (${C.resp.team})</button><button class="btn" ${C.resp.player&&T[sp.t][C.pos].length>1?'':'disabled'} onclick="spin('player')">↻ Giocatore (${C.resp.player})</button></div>`
+ :`<button class="btn pri" ${ui.busy?'disabled':''} onclick="spin('new')">${ui.busy?'Gira…':'Gira le ruote'}</button><p class="hint">Valutazioni 0–11: F, D, C, B, A, fino a S per il migliore di sempre.</p>`}`}
+function scBuilt(){const tr=TR[C.pos];return`${backHome}<div class="top"><h2>Ecco il tuo giocatore</h2></div>
+ <div class="head" style="--tc:var(--acc)"><small>Potenziale massimo</small><div class="big">${oP()} OVR</div><h2 style="font-size:22px">${esc(arch())}</h2></div>
+ <div class="lbl">Da chi hai preso cosa</div><div class="slots">${tr.map((t,i)=>{const s=C.slots[i];return`<div class="slot on" style="--tc:${T[s.t].c1}"><span class="sk">${t[1]}</span><span class="sv"><b class="g ${gcls(s.v)}">${GR[s.v]}</b>${s.v}</span><span class="sp">${esc(s.n)}</span></div>`}).join('')}</div>
+ <div class="box small mute">A 18 anni non sei ancora al tuo picco: le caratteristiche partono più basse e crescono stagione dopo stagione verso questi valori. Dopo i 30 anni inizia il declino.</div>
+ <button class="btn pri" onclick="toRecruit(false)">Vai al reclutamento</button>`}
+function scRecruit(){const o=oC();return`${backHome}<div class="top"><h2>${C.transfer?'Transfer portal':'Offerte dal college'}</h2></div>
+ <p class="mute">${C.transfer?'Queste università ti vogliono subito. Il trasferimento non ti fa perdere anni.':'Gli scout hanno visto il tuo potenziale. Più prestigio porta più visibilità per il Draft, ma da matricola potresti giocare meno.'}</p>
+ ${(C.offers||[]).map(n=>{const c=COL[n],m=colMin(c.p,o,C.transfer?2:1);return`<button class="offer" style="--tc:${c.c}" onclick="chooseCollege('${n.replace(/'/g,"\\'")}')"><b>${esc(n)}</b><div class="ol"><span>${c.cf} · <span class="stars">${stars(c.p)}</span></span><span>${role(m)} · ~${m} min</span></div></button>`}).join('')}
+ ${C.transfer?`<button class="btn ghost" onclick="phase('cdone')">Annulla</button>`:''}`}
+function scCReady(){const c=COL[C.col];return`${backHome}
+ ${C.news?`<div class="news">${esc(C.news)}</div>`:''}
+ <div class="head" style="--tc:${c.c}"><small>${sLabel(C.si)} · NCAA · ${c.cf}</small><h2>${esc(c.n)}</h2><small style="margin-top:6px">${YR[C.cyear-1]} (${YRI[C.cyear-1]}) · ${role(colMin(c.p,oC(),C.cyear))}</small></div>
+ ${card(c.c)}
+ ${C.proj?`<div class="box"><div class="mute small">Proiezione Draft attuale</div><div class="hd" style="font-size:22px;margin-top:4px">${projLabel(C.proj)}</div></div>`:''}
+ ${focusSel()}
+ <button class="btn pri" onclick="simCollege()">Gioca la stagione</button>${histTable()}`}
+function pathRows(p){return`<div class="path">${p.map(x=>`<div class="pr ${x.win?'w':'l'}"><span>${x.r}<span class="mute small"> ${esc(x.o||'')}</span></span><b>${x.s}</b></div>`).join('')}</div>`}
+function scCDone(){const h=C.last,c=COL[h.t];const mm=h.mm;
+ return`<div class="head" style="--tc:${c.c}"><small>${h.label} · ${esc(h.t)} · ${YR[h.year-1]}</small><div class="big">${h.w}-${h.l}</div><h2 style="font-size:20px">${mm?(mm.champ?'Campioni NCAA!':'March Madness, testa di serie n. '+mm.seed):'Niente March Madness'}</h2></div>
+ ${awards(h.aw)}<div class="lbl">Le tue cifre · ${h.min} min a partita</div>${tiles(h)}
+ ${mm?`<div class="lbl">March Madness</div>${pathRows(mm.rounds.map(r=>({r:r.r,o:'vs '+r.o+' ('+r.s+')',s:(r.win?'V':'P')+' · '+r.pts+' pt',win:r.win})))}`:''}
+ ${devRow(h.dev)}
+ <div class="box"><div class="mute small">Proiezione Draft</div><div class="hd" style="font-size:24px;margin-top:4px">${projLabel(h.proj)}</div></div>
+ ${C.cyear<4?`<button class="btn pri" onclick="doDraft()">Dichiarati per il Draft</button><button class="btn" onclick="nextCollegeYear()">Altro anno al college</button><button class="btn ghost" onclick="toRecruit(true)">Transfer portal</button>`:`<button class="btn pri" onclick="doDraft()">Vai al Draft</button>`}`}
+function scDraft(){const d=C.draft,t=T[d.t];return`<div class="draft">
+ <div class="mute hd" style="font-size:18px">Draft NBA ${d.year}</div>
+ ${d.k<=60?`<div class="pk">${d.k}</div><div class="mute">${d.k<=30?'primo giro':'secondo giro'}</div><p style="margin-top:16px;font-size:18px">Con la scelta numero ${d.k}, i <b>${t.name}</b> selezionano…</p>`:`<div class="pk" style="font-size:56px">Non scelto</div><p style="margin-top:16px;font-size:17px">Nessuna chiamata. Ma i <b>${t.name}</b> ti offrono un contratto two-way.</p>`}
+ <h2 style="font-size:40px;margin-top:10px">${esc(C.name)}</h2><div class="mute">${esc(C.col)}</div></div>
+ <div class="box small"><b>Combine:</b> salto da fermo ${C.combine.vert} cm · apertura alare ${C.combine.wing} cm</div>
+ <div class="head" style="--tc:${t.c1};--tc2:${t.c2}"><small>Contratto da rookie</small><h2>${t.name}</h2><small>${C.nba.c.y} ${C.nba.c.y>1?'anni':'anno'} · ${f1(C.nba.c.sal)} milioni l'anno</small></div>
+ <button class="btn pri" onclick="phase('nready')">Inizia la carriera NBA</button>`}
+function scNReady(){const t=T[C.nba.t];return`${backHome}
+ ${C.news?`<div class="news">${esc(C.news)}</div>`:''}
+ <div class="head" style="--tc:${t.c1};--tc2:${t.c2}"><small>${sLabel(C.si)} · Conference ${t.conf==='E'?'Est':'Ovest'}</small><h2>${t.name}</h2><small style="margin-top:6px">Squadra ${stars(tStars(C.nba.t))} · contratto: ${C.nba.c.y} ${C.nba.c.y>1?'anni':'anno'} a ${f1(C.nba.c.sal)} M</small></div>
+ ${card(t.c1)}${focusSel()}
+ <button class="btn pri" onclick="simNBA()">Gioca la stagione</button>
+ ${!C.nba.first&&C.tradeSi!==C.si?`<button class="btn" onclick="ui.dlg={t:'Chiedere la cessione? Di solito si finisce in una squadra da titolo, ma non è garantito.',ok:'askTrade'};render()">Chiedi la cessione</button>`:''}
+ ${C.age>=32?`<button class="btn ghost" onclick="ui.dlg={t:'Vuoi davvero ritirarti adesso?',ok:'retireNow'};render()">Ritirati</button>`:''}
+ ${trophyCase()}${histTable()}`}
+function retireNow(){ui.dlg=null;retire('Hai scelto tu quando dire basta.')}
+function scNDone(){const h=C.last,t=T[h.t];return`<div class="head" style="--tc:${t.c1};--tc2:${t.c2}"><small>${h.label} · ${t.name}</small><div class="big">${h.w}-${h.l}</div><h2 style="font-size:20px">${h.seed}º a ${h.conf==='E'?'Est':'Ovest'} · ${esc(h.out)}</h2></div>
+ ${h.champ?`<div class="news" style="background:#2a2210;border-color:#5a4614;color:var(--gold);font-weight:700">💍 Hai vinto l'anello!</div>`:''}
+ ${awards(h.aw)}
+ <div class="lbl">Stagione regolare · ${h.gp} partite · ${h.min} min</div>${tiles(h)}
+ <div class="mute small" style="margin-top:8px">Tripla ${pct(h.tp)} · record personale ${h.hi} punti${h.po?` · playoff ${f1(h.po.ppg)} punti in ${h.po.gp} gare`:''}</div>
+ ${h.path.length?`<div class="lbl">Playoff</div>${pathRows(h.path)}`:''}
+ ${devRow(h.dev)}
+ ${C.nba.c.y<=0?`<div class="box small">Il tuo contratto è scaduto: si va sul mercato.</div>`:''}
+ <button class="btn pri" onclick="afterNBA()">Continua</button>`}
+function scFA(){return`${backHome}<div class="top"><h2>Free agency</h2></div><p class="mute">${C.age} anni · OVR ${oC()}. Ecco le offerte sul tavolo.</p>
+ ${C.fa.map((f,i)=>{const t=T[f.t];return`<button class="offer" style="--tc:${t.c1}" onclick="sign(${i})"><b>${t.name}${f.t===C.nba.t?' <span class="mute small">(rinnovo)</span>':''}</b><div class="ol"><span>Squadra <span class="stars">${stars(tStars(f.t))}</span></span><span>${f.y} ${f.y>1?'anni':'anno'} · ${f1(f.sal)} M/anno</span></div></button>`}).join('')}
+ ${C.age>=32?`<button class="btn ghost" onclick="retireNow()">Ritirati</button>`:''}`}
+function scRetired(){const r=C.ret,p=r.gp||1;return`<div class="draft"><div class="mute hd" style="font-size:18px">Fine carriera</div><h2 style="font-size:40px;margin-top:6px">${esc(C.name)}</h2>
+ <div class="hd" style="font-size:26px;margin-top:10px;color:${r.hof?'var(--gold)':'var(--acc)'}">${r.hof?'🏛️ ':''}${legLabel(r.legacy)}</div><p class="mute" style="margin-top:6px">${esc(r.msg)}</p></div>
+ <div class="tiles"><div class="tile"><b>${r.seasons}</b><small>Stagioni NBA</small></div><div class="tile"><b>${Math.round(r.pts).toLocaleString('it')}</b><small>Punti totali</small></div><div class="tile"><b>${r.legacy}</b><small>Eredità</small></div><div class="tile"><b>${f1(r.pts/p)}</b><small>Punti a gara</small></div><div class="tile"><b>${f1(r.reb/p)}</b><small>Rimbalzi</small></div><div class="tile"><b>${f1(r.ast/p)}</b><small>Assist</small></div></div>
+ <div class="box">${r.hof?'<span class="hof">Eletto nella Hall of Fame.</span>':'Non è entrato nella Hall of Fame.'}</div>
+ ${trophyCase()}${histTable()}
+ <button class="btn pri" onclick="C=null;store.del(LS);reallyNew()">Nuova carriera</button><button class="btn ghost" onclick="go('albo')">Albo d'oro</button>`}
+function scAlbo(){const a=store.get(ALBO)||[];return`${backHome}<div class="top"><h2>Albo d'oro</h2></div><p class="mute">Le tue carriere concluse, ordinate per eredità.</p>
+ ${a.map(x=>`<div class="alb"><div><b>${esc(x.name)}</b><div class="mute small">${x.pos==='E'?'Esterno':'Lungo'} · ${x.seasons} stagioni · ${f1(x.ppg)} pt · ${x.rings} 💍 · ${x.mvp} MVP</div></div><div style="text-align:right"><div class="hd" style="font-size:24px">${x.legacy}</div>${x.hof?'<div class="hof small">Hall of Fame</div>':''}</div></div>`).join('')||'<p class="mute">Ancora nessuna carriera conclusa.</p>'}`}
+function dlg(){const d=ui.dlg;return`<div class="ov" onclick="if(event.target===this){ui.dlg=null;render()}"><div class="dlg"><p>${esc(d.t)}</p><div class="row"><button class="btn" onclick="ui.dlg=null;render()">Annulla</button><button class="btn pri" onclick="const f=window[ui.dlg.ok];ui.dlg=null;f()">Conferma</button></div></div></div>`}
+
+function render(){const S={home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,cready:scCReady,cdone:scCDone,draft:scDraft,nready:scNReady,ndone:scNDone,fa:scFA,retired:scRetired,albo:scAlbo};
+ const needC=!['home','setup','albo'].includes(ui.screen);if(needC&&!C)ui.screen='home';
+ $app.innerHTML=(S[ui.screen]||scHome)()+(ui.dlg?dlg():'')}
+render();
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
