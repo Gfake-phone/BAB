@@ -1,58 +1,30 @@
 /* Hoop Builder — your player (avatar), court scenes and minigames */
-const SKIN=['#f3d2b3','#e0b58f','#c68e63','#a46a43','#7b4a2c','#4f2f1d'];
-const HAIRC=['#1b1410','#4a2d1a','#8a5a2b','#d8b25a','#a8442a','#9a9a9a'];
-const HAIRS=['bald','buzz','short','afro','flat','braids','dreads','mohawk'];
-const BEARDS=['none','stubble','goatee','full'];
-const BANDS=['none','#ffffff','#111111','team','#e23b3b','#2f6fe0'];
-const ACCS=['none','sleeve','goggles'];
-const SHOES=['#ffffff','#111111','#e23b3b','#2f6fe0','#f2c230','team'];
-function randLook(){return{skin:ri(0,5),hair:pick(HAIRS),hc:R()<.6?0:ri(0,5),beard:pick(BEARDS),band:R()<.6?'none':pick(BANDS),acc:R()<.7?'none':pick(ACCS),shoe:ri(0,5),num:ri(0,99)}}
-const myLook=()=>(C&&C.look)||{skin:2,hair:'short',hc:0,beard:'none',band:'none',acc:'none',shoe:0,num:1};
 function jc(){if(C&&C.lvl==='nba'&&C.nba)return[T[C.nba.t].c1,T[C.nba.t].c2];if(C&&C.lvl==='col'&&C.col&&COL[C.col])return[COL[C.col].c,'#ffffff'];return['#2f5d50','#f6f1e6']}
 function oppCols(o){if(T[o])return[T[o].c1,T[o].c2];if(COL[o])return[COL[o].c,'#ffffff'];return['#5d6675','#e8ecf2']}
-const bandC=(L,c2)=>L.band==='none'?null:L.band==='team'?c2:L.band;
-
-function portrait(L,cols,cls=''){L=L||myLook();cols=cols||jc();const sk=SKIN[L.skin],hc=HAIRC[L.hc],c1=cols[0],c2=cols[1],band=bandC(L,c2);
- const back=L.hair==='afro'?`<circle cx="50" cy="35" r="25" fill="${hc}"/>`:L.hair==='dreads'?`<path d="M31 38 Q27 62 32 76 M37 44 Q34 66 38 78 M63 44 Q66 66 62 78 M69 38 Q73 62 68 76" stroke="${hc}" stroke-width="6" stroke-linecap="round" fill="none"/>`:'';
- const front={bald:'',buzz:`<path d="M33 40 Q32 20 50 20 Q68 20 67 40 Q62 29 50 29 Q38 29 33 40Z" fill="${hc}" opacity=".55"/>`,
-  short:`<path d="M32 42 Q29 15 50 16 Q71 15 68 42 Q66 27 50 26 Q35 27 32 42Z" fill="${hc}"/>`,
-  afro:`<path d="M33 40 Q34 24 50 24 Q66 24 67 40 Q62 30 50 30 Q38 30 33 40Z" fill="${hc}"/>`,
-  flat:`<path d="M33 38 L32 9 L68 9 L67 38 Q62 27 50 27 Q38 27 33 38Z" fill="${hc}"/>`,
-  braids:`<path d="M32 42 Q30 17 50 17 Q70 17 68 42 Q66 28 50 27 Q35 28 32 42Z" fill="${hc}"/><path d="M40 19 V30 M46 17 V28 M52 17 V28 M58 18 V29" stroke="${sk}" stroke-width="1.2" opacity=".5"/>`,
-  dreads:`<path d="M32 40 Q31 18 50 18 Q69 18 68 40 Q64 28 50 28 Q36 28 32 40Z" fill="${hc}"/>`,
-  mohawk:`<path d="M44 30 L43 7 Q50 3 57 7 L56 30 Q50 26 44 30Z" fill="${hc}"/>`}[L.hair]||'';
- const beard={none:'',stubble:`<path d="M34 46 Q36 64 50 64 Q64 64 66 46 Q64 56 50 57 Q36 56 34 46Z" fill="${hc}" opacity=".3"/>`,
-  goatee:`<path d="M45 55 Q50 67 55 55 Q50 58 45 55Z" fill="${hc}"/>`,
-  full:`<path d="M33 44 Q34 67 50 67 Q66 67 67 44 Q64 57 56 56 Q50 54 44 56 Q36 57 33 44Z" fill="${hc}"/>`}[L.beard]||'';
- return`<svg class="av ${cls}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" class="avbg"/>${back}
-<path d="M8 100 Q12 72 36 67 L64 67 Q88 72 92 100Z" fill="${c1}"/><path d="M40 67 L50 78 L60 67" fill="none" stroke="${c2}" stroke-width="3"/>
-${L.acc==='sleeve'?`<path d="M82 84 Q88 90 91 100 L80 100 Q78 92 74 88Z" fill="${c2}"/>`:''}
-<text x="50" y="95" text-anchor="middle" font-size="13" font-weight="800" fill="${c2}" font-family="system-ui,sans-serif">${L.num}</text>
-<rect x="43" y="55" width="14" height="14" fill="${sk}"/><ellipse cx="32" cy="44" rx="3.5" ry="5" fill="${sk}"/><ellipse cx="68" cy="44" rx="3.5" ry="5" fill="${sk}"/>
-<ellipse cx="50" cy="42" rx="17" ry="20" fill="${sk}"/>${front}${beard}
-<path d="M40 37 h6 M54 37 h6" stroke="${hc}" stroke-width="2" stroke-linecap="round"/><circle cx="43.5" cy="42.5" r="1.8" fill="#1a1410"/><circle cx="56.5" cy="42.5" r="1.8" fill="#1a1410"/>
-<path d="M50 44 Q48.5 49 51 49.5" stroke="#00000033" stroke-width="1.4" fill="none"/><path d="M45 54 Q50 57 55 54" stroke="#5a2a20" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-${band?`<rect x="32.5" y="27" width="35" height="6" rx="2" fill="${band}" stroke="#0002"/>`:''}
-${L.acc==='goggles'?`<g fill="#bfe6ff66" stroke="#222" stroke-width="1.6"><rect x="37" y="38" width="11" height="8" rx="3"/><rect x="52" y="38" width="11" height="8" rx="3"/></g><path d="M48 42 h4 M33 41 h4 M63 41 h4" stroke="#222" stroke-width="1.6"/>`:''}</svg>`}
 
 /* full-body figure, side view, feet at (x,y) */
-function fig(x,y,L,cols,pose='stand',o={}){const sk=SKIN[L.skin],hc=HAIRC[L.hc],c1=cols[0],c2=cols[1],sh=L.shoe===5?c2:SHOES[L.shoe]||'#fff',band=bandC(L,c2);
+function fig(x,y,L,cols,pose='stand',o={}){L=normLook(L);const sk=SKIN[L.skin]||SKIN[3],hc=HAIRC[L.hc]||HAIRC[0],c1=cols[0],c2=cols[1],sh=L.shoe===5?c2:SHOES[L.shoe]||'#fff',band=bandC(L,c2);
  const A={stand:[[10,-34],[-10,-34]],shoot:[[4,-82],[9,-78]],drive:[[15,-40],[-11,-42]],jump:[[-1,-84],[6,-84]],post:[[-15,-46],[13,-48]],run:[[13,-44],[-12,-36]],catch:[[12,-64],[15,-60]],guard:[[16,-52],[-14,-50]]}[pose]||[[10,-34],[-10,-34]];
  const Lg=pose==='run'||pose==='drive'?[[-9,0],[10,-3]]:pose==='guard'||pose==='post'?[[-8,0],[8,0]]:[[-5,0],[5,0]];
- const hair=L.hair==='bald'?'':L.hair==='afro'?`<circle cx="0" cy="-67" r="10.5" fill="${hc}"/>`:L.hair==='flat'?`<rect x="-8" y="-79" width="16" height="11" rx="2" fill="${hc}"/>`:L.hair==='mohawk'?`<rect x="-2.2" y="-78" width="4.4" height="10" rx="2" fill="${hc}"/>`:`<path d="M-8.3 -64 A8.3 8.3 0 0 1 8.3 -64 Z" fill="${hc}" ${L.hair==='buzz'?'opacity=".55"':''}/>`;
- const dread=L.hair==='dreads'?`<path d="M-7 -62 L-10 -48 M-3 -60 L-5 -46 M2 -60 L0 -47" stroke="${hc}" stroke-width="2.6" stroke-linecap="round"/>`:'';
+ const h=L.hair,cap=op=>`<path d="M-8.3 -64 A8.3 8.3 0 0 1 8.3 -64 Z" fill="${hc}"${op?` opacity="${op}"`:''}/>`;
+ const hair=h==='bald'?'':h==='afro'?`<circle cx="0" cy="-67" r="10.5" fill="${hc}"/>`:h==='flat'?`<rect x="-8" y="-79" width="16" height="11" rx="2" fill="${hc}"/>`:h==='mohawk'?`<rect x="-2.2" y="-78" width="4.4" height="10" rx="2" fill="${hc}"/>`:
+  h==='buzz'?cap('.55'):h==='fade'?cap('.8'):h==='bun'?cap()+`<circle cx="-3" cy="-76" r="3.6" fill="${hc}"/>`:h==='spiky'?`<path d="M-8.3 -64 L-7 -73 L-4 -70 L-2 -77 L1 -71 L4 -76 L5 -70 L8.3 -72 L8.3 -64Z" fill="${hc}"/>`:
+  h==='curly'?`<circle cx="0" cy="-68" r="8.8" fill="${hc}"/>`:h==='twists'?cap()+`<path d="M-5 -72 v-6 M-1 -74 v-6 M3 -73 v-6" stroke="${hc}" stroke-width="2.6" stroke-linecap="round"/>`:cap();
+ const tail=h==='dreads'?`<path d="M-7 -62 L-10 -48 M-3 -60 L-5 -46 M2 -60 L0 -47" stroke="${hc}" stroke-width="2.6" stroke-linecap="round"/>`:h==='braids'?`<path d="M-7 -62 L-9 -50 M-4 -61 L-5 -49" stroke="${hc}" stroke-width="1.8" stroke-linecap="round"/>`:
+  h==='long'?`<path d="M-8.3 -66 Q-11 -56 -8 -50 L-3 -52 Q-6 -58 -4 -64Z" fill="${hc}"/>`:'';
+ const beard=L.beard==='none'?'':`<path d="M-1 -62 Q4 ${L.beard==='long'?-53:-57} 8.3 -63" stroke="${hc}" stroke-width="${L.beard==='stubble'?1.6:L.beard==='mustache'?1:3}" fill="none" opacity="${L.beard==='stubble'?.4:1}"/>`;
+ const sleeve=hasAcc(L,'sleeve'),wrist=hasAcc(L,'wrist')?`<circle cx="${A[0][0]*.92+.5}" cy="${A[0][1]*.92-4.2}" r="2.6" fill="${c2}"/>`:'',knee=hasAcc(L,'knee')?`<rect x="-8" y="-18" width="16" height="5" rx="2" fill="#111c"/>`:'';
  const leg=(a,b)=>`<line x1="${a}" y1="-24" x2="${b[0]}" y2="${b[1]-3}" stroke="${sk}" stroke-width="5" stroke-linecap="round"/><rect x="${b[0]-5}" y="${b[1]-5}" width="10" height="4.5" rx="2" fill="${sh}" stroke="#0003"/>`;
  const tf=`translate(${x} ${y})${o.flip?' scale(-1 1)':''}${o.rot?` rotate(${o.rot} 0 -20)`:''}`;
- return`<g transform="${tf}"${o.id?` id="${o.id}"`:''}${o.cls?` class="${o.cls}"`:''}>${o.shadow===false?'':`<ellipse cx="0" cy="${o.sh||1}" rx="14" ry="3" fill="#0005"/>`}${dread}
-${leg(-4,Lg[0])}${leg(4,Lg[1])}
+ return`<g transform="${tf}"${o.id?` id="${o.id}"`:''}${o.cls?` class="${o.cls}"`:''}>${o.shadow===false?'':`<ellipse cx="0" cy="${o.sh||1}" rx="14" ry="3" fill="#0005"/>`}${tail}
+${leg(-4,Lg[0])}${leg(4,Lg[1])}${hasAcc(L,'knee')?`<circle cx="${(-4+Lg[0][0])/2}" cy="-13" r="3.2" fill="#111"/><circle cx="${(4+Lg[1][0])/2}" cy="-13" r="3.2" fill="#111"/>`:''}
 <rect x="-9.5" y="-37" width="19" height="14" rx="2" fill="${c1}" style="filter:brightness(.82)"/>
 <line x1="-6" y1="-53" x2="${A[1][0]}" y2="${A[1][1]}" stroke="${sk}" stroke-width="4.5" stroke-linecap="round"/>
 <rect x="-9" y="-58" width="18" height="24" rx="4" fill="${c1}"/><text x="0" y="-42" text-anchor="middle" font-size="9" font-weight="800" fill="${c2}"${o.flip?' transform="scale(-1 1)"':''} font-family="system-ui,sans-serif">${L.num}</text>
-<line x1="6" y1="-53" x2="${A[0][0]}" y2="${A[0][1]}" stroke="${L.acc==='sleeve'?c2:sk}" stroke-width="${L.acc==='sleeve'?5.5:4.5}" stroke-linecap="round"/>
-<rect x="-2.5" y="-61" width="5" height="5" fill="${sk}"/><circle cx="0" cy="-66" r="8.3" fill="${sk}"/>${hair}<circle cx="4.2" cy="-66.5" r="1.2" fill="#1a1410"/>
-${L.acc==='goggles'?`<rect x="1" y="-69" width="7" height="5" rx="2" fill="#bfe6ff88" stroke="#222" stroke-width="1"/>`:''}
+<line x1="6" y1="-53" x2="${A[0][0]}" y2="${A[0][1]}" stroke="${sleeve?c2:sk}" stroke-width="${sleeve?5.5:4.5}" stroke-linecap="round"/>${wrist}
+<rect x="-2.5" y="-61" width="5" height="5" fill="${sk}"/><circle cx="0" cy="-66" r="8.3" fill="${sk}"/>${hair}${beard}<circle cx="4.2" cy="-66.5" r="1.2" fill="#1a1410"/>
+${hasAcc(L,'goggles')?`<rect x="1" y="-69" width="7" height="5" rx="2" fill="#bfe6ff88" stroke="#222" stroke-width="1"/>`:''}${hasAcc(L,'earring')?`<circle cx="-1.5" cy="-61.5" r="1.1" fill="#ffd56a"/>`:''}
 ${band?`<rect x="-8.6" y="-71" width="17.2" height="3.2" rx="1" fill="${band}"/>`:''}</g>`}
-
 let CROWD='';(()=>{const cs=['#3a4458','#2c3445','#4a3a3a','#394a44','#454058'];for(let r=0;r<4;r++)for(let i=0;i<30;i++)CROWD+=`<circle cx="${i*12+(r%2?6:0)+2}" cy="${30+r*16}" r="5" fill="${cs[(i*7+r*3)%5]}"/>`})();
 function court(inner){return`<svg class="scene" viewBox="0 0 360 200" aria-hidden="true"><rect width="360" height="150" fill="#151c28"/><g opacity=".75">${CROWD}</g><rect y="96" width="360" height="54" fill="#1d2534"/>
 <rect y="148" width="360" height="52" fill="#c08a52"/><path d="M226 150 H360 V200 H196Z" fill="#9b5a2e" opacity=".55"/><line x1="0" y1="150" x2="360" y2="150" stroke="#ecd7b4" stroke-width="1.5"/>
@@ -75,9 +47,9 @@ function mgOpen(spec,cb){spec=Object.assign({},spec,{q:clamp(spec.q,0,1)});
  MG.spec=spec;MG.cb=cb;MG.res=null;MG.oL=randLook();MG.oc=oppCols(spec.opp);MG.oN=ri(0,55);MG.me=myLook();MG.mc=jc();
  $mg.hidden=false;document.body.classList.add('mgon');
  const ins=spec.k==='timing'?(spec.kind==='reb'?'mgRebI':'mgBlockI'):spec.k==='mash'?(spec.mode==='jump'?'mgJumpI':'mgMashI'):MGI[spec.k];
- $mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc)}</div><div class="mgk">${esc(spec.kicker||t('kmT'))}</div><h2>${esc(spec.title)}</h2>${spec.desc?`<p class="mute">${esc(spec.desc)}</p>`:''}<p class="mgi">${t(ins)}</p><button class="btn pri big" id="mgGo" onclick="mgRun()">${t('mgStart')}</button></div>`}
+ $mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc,'',{expr:'focused'})}</div><div class="mgk">${esc(spec.kicker||t('kmT'))}</div><h2>${esc(spec.title)}</h2>${spec.desc?`<p class="mute">${esc(spec.desc)}</p>`:''}<p class="mgi">${t(ins)}</p><button class="btn pri big" id="mgGo" onclick="mgRun()">${t('mgStart')}</button></div>`}
 function mgRun(){const k=MG.spec.k,f3=(P.mg==='adv'||MG.spec.contest)&&typeof mgShot3==='function'?{shot:mgShot3,tpc:mgShot3,drive:mgDrive3,read:mgRead3,pass:mgPass3,timing:mgTiming3,mash:mgMash3,dunk:mgDunk3}[k]:null;if(f3){f3();return}({shot:mgShot,drive:mgDrive,read:mgRead,pass:mgPass,timing:mgTiming,mash:mgMash})[MG.spec.k]()}
-function mgEnd(res){mgClear();MG.res=res;$mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc)}</div><div class="mgres ${res.ok?'ok':'ko'}">${res.ok?t('mgOk'):t('mgFail')}</div>${res.pts!=null?`<div class="mgsc">${res.pts}<small> ${t('ptsL')}</small></div>`:MG.spec.showScore?`<div class="mgsc">${Math.round(res.score*100)}<small>/100</small></div>`:''}<button class="btn pri big" id="mgDone" onclick="mgClose()">${t('cont')}</button></div>`}
+function mgEnd(res){mgClear();MG.res=res;$mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc,'',{expr:res.ok?'grin':'serious'})}</div><div class="mgres ${res.ok?'ok':'ko'}">${res.ok?t('mgOk'):t('mgFail')}</div>${res.pts!=null?`<div class="mgsc">${res.pts}<small> ${t('ptsL')}</small></div>`:MG.spec.showScore?`<div class="mgsc">${Math.round(res.score*100)}<small>/100</small></div>`:''}<button class="btn pri big" id="mgDone" onclick="mgClose()">${t('cont')}</button></div>`}
 function mgClose(){$mg.hidden=true;$mg.innerHTML='';document.body.classList.remove('mgon');const cb=MG.cb;MG.cb=null;if(cb)cb(MG.res)}
 const fb=(k,ok)=>{const e=document.getElementById('fb');if(e){e.textContent=t(k);e.className='mgfb '+(ok?'ok':'ko')}};
 const frame=(kick,mid,bottom)=>`<div class="mgp wide"><div class="mgk">${kick}</div><div id="scn" class="scn"></div>${mid||''}<div class="mgfb" id="fb">&nbsp;</div>${bottom||''}</div>`;
