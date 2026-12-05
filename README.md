@@ -1,5 +1,5 @@
 # Leggenda
 
-Gioco di basket: costruisci un giocatore con le leggende NBA e portalo dal college alla Hall of Fame. Funziona offline come app su iPhone.
+Basketball career game. Build a player by spinning NBA wheels (Hall of Fame legends or current rosters), start in college or straight at the Draft, and play your seasons in 9-game blocks with mid-season decisions and minigames. English and Italian. Works offline as an iPhone app (Add to Home Screen).
 
-Progetto non ufficiale, solo per divertimento.
+Unofficial fan project, just for fun.
