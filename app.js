@@ -73,8 +73,8 @@ function setS(k,v){ui.setup[k]=v;render()}
 function startBuild(){const s=ui.setup,n=(s.name||'').trim()||(P.lang==='it'?'Rookie senza nome':'Nameless Rookie');
  const str={};TIDS.forEach(x=>str[x]=clamp(.5+gauss()*.09,.25,.72));
  C={id:Date.now(),name:n.slice(0,28),pos:s.pos,start:s.start,pool:s.pool,hide:s.hide,phase:'build',slots:Array(10).fill(null),resp:{team:1,player:1},spin:null,
-  age:s.start==='col'?18:20,si:0,str,hist:[],aw:{},news:null,dp:0,tier:0,lvl:null};
- phase('build')}
+  age:s.start==='col'?18:20,si:0,str,hist:[],aw:{},news:null,dp:0,tier:0,lvl:null,look:randLook(),height:s.pos==='E'?196:211};
+ phase('look')}
 const poolOf=x=>T[x][C.pool][C.pos];
 function animateReel(id,pool,final,dur,col,cb){const el=document.getElementById(id);if(!el){cb();return}
  let red=false;try{red=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
@@ -88,7 +88,7 @@ function spin(mode){if(ui.busy)return;const ok=TIDS.filter(x=>poolOf(x).length);
   animateReel('reelP',poolOf(tm).concat(poolOf(pick(ok))).map(x=>x.n),p.n,800,null,()=>{C.spin={t:tm,n:p.n,r:p.r};ui.busy=false;save();render()})})}
 function lock(i){if(!C.spin||C.slots[i])return;C.slots[i]={v:C.spin.r[i],n:C.spin.n,t:C.spin.t};C.spin=null;
  if(C.slots.every(Boolean)){C.pot=C.slots.map(s=>s.v);const dn=C.start==='col'?[2,4]:[1,2];C.cur=C.pot.map(v=>Math.max(0,v-ri(dn[0],dn[1])));
-  C.height=C.pos==='E'?ri(188,203):ri(204,218);phase('built')}else{save();render()}}
+  phase('built')}else{save();render()}}
 
 /* ---------- college ---------- */
 function genOffers(excl){const op=oP()+gauss()*3,mx=op>=90?5:op>=84?4:op>=78?3:2;
@@ -113,7 +113,7 @@ function newSeason(k){const isC=k==='col',n=isC?31:82;const S={k,n,g:0,w:0,l:0,l
  const cnt=isC?ri(1,2):ri(2,3),lo=isC?5:8,hi=n-6,set=[];let dead=-1;
  if(!isC){dead=ri(44,54);set.push(dead)}
  let guard=0;while(set.length<cnt&&guard++<200){const x=ri(lo,hi);if(set.every(y=>Math.abs(y-x)>=6))set.push(x)}
- S.ev=set.sort((a,b)=>a-b);S.dead=dead;
+ S.ev=set.sort((a,b)=>a-b);S.dead=dead;const kn=isC?1:ri(1,2),km=[];guard=0;while(km.length<kn&&guard++<200){const x=ri(4,n-2);if(!S.ev.includes(x)&&!km.includes(x))km.push(x)}S.km=km;
  const rt=rates(C.pos,C.cur),f=S.min/36*(isC?1.05:1),sec=C.pos==='E'?['apg',rt.ast]:['rpg',rt.reb];
  S.goals=[['ppg',Math.max(4,Math.round(rt.pts*f*1.08))],[sec[0],Math.max(2,Math.round(sec[1]*f*1.1))],['w',Math.round(n*clamp(S.ts+.03,.25,.85))]];
  C.S=S}
@@ -124,11 +124,11 @@ function simGame(force,km){const S=C.S,r=effR(),o=ovr(C.pos,r),out=S.inj>0,isC=S
  const b=isC?71:113,hi=Math.round(b+gauss()*8),lo=hi-ri(1,17);
  S.log.push({o:S.opp[S.g],win,us:win?hi:lo,th:win?lo:hi,ln,km:km?1:0});if(ln)S.L.push(ln);
  win?S.w++:S.l++;S.g++;if(out)S.inj--;tickMods()}
-function startBlock(){const S=C.S;S.bs=S.g;S.be=Math.min(S.g+BLK,S.n);S.kmAt=(P.mg!=='off'&&R()<.65)?ri(S.bs,S.be-1):-1;runBlock()}
+function startBlock(){const S=C.S;S.bs=S.g;S.be=Math.min(S.g+BLK,S.n);runBlock()}
 function runBlock(){const S=C.S;
  while(S.g<S.be&&!S.pend){
   if(S.ev.includes(S.g)&&!S.evUsed.includes(S.g)){S.evUsed.push(S.g);S.pend=makeEvent(S.g===S.dead);break}
-  if(S.g===S.kmAt&&S.inj===0){S.kmAt=-1;S.pend=makeKM(S.opp[S.g]);break}
+  if(P.mg!=='off'&&(S.km||[]).includes(S.g)&&S.inj===0){S.km=S.km.filter(x=>x!==S.g);S.pend=makeKM(S.opp[S.g]);break}
   simGame()}
  save();render()}
 function makeEvent(dead){const S=C.S;if(dead)return{t:'ev',e:'dead'};
@@ -144,11 +144,13 @@ function evChoose(i){const S=C.S,ev=S.pend;if(!ev||ev.t!=='ev')return;const sc=S
  else if(ev.e==='trade'){if(i===0){S.traded=1;add('trade',objOf(best(2),-1),0,ev.n);add('trade',{},.05,999)}}
  else if(ev.e==='dead'){if(i===0)add('buy',{},.07,999);else{const top=[...Array(10).keys()].sort((a,b)=>C.cur[b]-C.cur[a]).slice(0,3);add('sell',{},-.06,999);add('keys',objOf(top,1),0,12)}}
  S.pend=null;runBlock()}
-const KMS={three:{k:'meter',tr:[0],lab:'mgShoot'},drive:{k:'react',tr:[7,2]},pass:{k:'pass',tr:[3]},post:{k:'react',tr:[0]},putback:{k:'mash',tr:[1]},block:{k:'meter',tr:[2],lab:'mgJump'}};
-function makeKM(o){return{t:'km',ty:pick(C.pos==='E'?['three','drive','pass']:['post','putback','block']),o,x:C.S.k==='col'?ri(58,74):ri(98,118),s:ri(4,14)}}
+const KMS={three:{k:'shot',spot:'three',def:1,tr:[0]},pullup:{k:'shot',spot:'mid',def:1,tr:[1]},drive:{k:'drive',tr:[7,2]},pass:{k:'pass',tr:[3,9]},pnr:{k:'read',set:'pnr',tr:[9,3]},closeout:{k:'read',set:'close',tr:[9,0]},
+ post:{k:'read',set:'post',tr:[0,9]},hook:{k:'shot',spot:'hook',def:1,tr:[0,8]},putback:{k:'timing',kind:'reb',tr:[1,8]},block:{k:'timing',kind:'block',tr:[2]},dunk:{k:'drive',tr:[4,8]}};
+const KMT={E:['three','pullup','drive','pass','pnr','closeout'],L:['post','hook','putback','block','dunk']};
+function makeKM(o){return{t:'km',ty:pick(KMT[C.pos]),o,x:C.S.k==='col'?ri(58,74):ri(98,118),s:ri(4,14)}}
 const oppName=o=>T[o]?T[o].name:o;
 function kmPlay(){const S=C.S,k=S.pend;if(!k||k.t!=='km')return;const sp=KMS[k.ty],r=effR(),q=sp.tr.reduce((a,i)=>a+r[i],0)/sp.tr.length/11+(r[C.pos==='E'?8:9]-5)*.01;
- mgOpen({k:sp.k,q,title:t('km_'+k.ty),desc:t('km_'+k.ty+'D'),lab:sp.lab,shots:1},res=>{S.pend=null;
+ mgOpen(Object.assign({},sp,{q,title:t('km_'+k.ty),desc:t('km_'+k.ty+'D'),opp:k.o,shots:1}),res=>{S.pend=null;
   if(S.stage==='reg'){simGame(res.ok,true);runBlock()}else{postGame(res.ok,true);playRound()}})}
 
 /* postseason */
@@ -218,11 +220,11 @@ function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(C.pos,C.cur)
  C.hist.push(slim);C.last=res;C.S=null;C.si++;C.news=null;phase('sdone')}
 
 /* ---------- combine & draft ---------- */
-const DRILLS={E:[['d_shoot','meter',[0],5,'mgShoot'],['d_lane','react',[2,4]],['d_sprint','mash',[4]]],L:[['d_post','react',[0]],['d_vert','meter',[4],3,'mgJump'],['d_sprint','mash',[4,5]]]};
+const DRILLS={E:[['d_shoot',{k:'shot',shots:5,tr:[0]}],['d_lane',{k:'drive',cones:1,tr:[2,4]}],['d_sprint',{k:'mash',mode:'run',tr:[4]}]],L:[['d_post',{k:'read',set:'post',tr:[0,9]}],['d_vert',{k:'mash',mode:'jump',tr:[4]}],['d_sprint',{k:'mash',mode:'run',tr:[4,5]}]]};
 function toCombine(){if(C.start==='nba'&&!C.col){const s=.6*oC()+.4*oP();C.proj=clamp(Math.round(61-(s-58)*2),1,61)}
  C.comb={d:DRILLS[C.pos].map(x=>({id:x[0],best:null,n:0})),avg:null};phase('combine')}
-function runDrill(i){const d=C.comb.d[i],x=DRILLS[C.pos][i];if(d.n>=2)return;const q=x[2].reduce((a,j)=>a+C.cur[j],0)/x[2].length/11;
- mgOpen({k:x[1],q,title:t(x[0]),kicker:t('combT'),shots:x[3]||1,lab:x[4],showScore:true},res=>{d.n++;d.best=Math.max(d.best==null?0:d.best,res.score);
+function runDrill(i){const d=C.comb.d[i],x=DRILLS[C.pos][i];if(d.n>=2)return;const q=x[1].tr.reduce((a,j)=>a+C.cur[j],0)/x[1].tr.length/11;
+ mgOpen(Object.assign({},x[1],{q,title:t(x[0]),kicker:t('combT'),showScore:true}),res=>{d.n++;d.best=Math.max(d.best==null?0:d.best,res.score);
   if(C.comb.d.every(z=>z.best!=null))C.comb.avg=C.comb.d.reduce((a,z)=>a+z.best,0)/C.comb.d.length;save();render()})}
 function doDraft(){const base=C.proj||61,cs=C.comb&&C.comb.avg!=null?C.comb.avg:.5;
  const shift=Math.round((cs-.5)*-12*(base<=10?.3:1));let k=clamp(Math.round(base+shift+gauss()*2.5),1,61);if(base>=58&&cs<.6&&R()<.5)k=61;
@@ -254,51 +256,14 @@ function retire(msg){const N=C.hist.filter(h=>h.k==='nba'),tot=k=>N.reduce((a,h)
 /* ---------- development points & camp ---------- */
 const upCost=i=>{const n=C.cur[i]+1;return(n<=6?1:n<=8?2:n<=10?3:4)*(C.age>=30?2:1)};
 function up(i){if(C.cur[i]>=11)return;const c=upCost(i);if(C.dp<c)return;C.dp-=c;C.cur[i]++;if(C.cur[i]>C.pot[i])C.pot[i]=C.cur[i];save();render()}
-function runCamp(){if(C.campSi===C.si)return;const ty=pick(C.pos==='E'?['three','drive','pass']:['post','putback','block']),sp=KMS[ty],q=sp.tr.reduce((a,i)=>a+C.cur[i],0)/sp.tr.length/11;
- mgOpen({k:sp.k,q,title:t('km_'+ty),desc:t('km_'+ty+'D'),kicker:t('campT'),lab:sp.lab,shots:sp.k==='meter'?3:1},res=>{C.campSi=C.si;C.campOk=res.ok;if(res.ok)C.dp++;save();render()})}
-
-/* ---------- minigames ---------- */
-const MG={tm:[],raf:0,tap:null};
-const later=(f,ms)=>{const id=setTimeout(f,ms);MG.tm.push(id);return id};
-function mgClear(){MG.tm.forEach(clearTimeout);MG.tm=[];cancelAnimationFrame(MG.raf);MG.raf=0;MG.tap=null}
-function mgOpen(spec,cb){spec=Object.assign({},spec,{q:clamp(spec.q,0,1)});
- if(P.mg==='off'){const p=clamp(.3+.6*spec.q,.12,.92),ok=R()<p;cb({ok,score:ok?.62+R()*.38:R()*.55});return}
- if(P.mg==='simple')spec.k='meter',spec.shots=1;
- MG.spec=spec;MG.cb=cb;MG.res=null;$mg.hidden=false;document.body.classList.add('mgon');
- const ins={meter:'mgMeter',react:'mgReact',pass:'mgPass',mash:'mgMash'}[spec.k];
- $mg.innerHTML=`<div class="mgp"><div class="mgk">${esc(spec.kicker||t('kmT'))}</div><h2>${esc(spec.title)}</h2>${spec.desc?`<p class="mute">${esc(spec.desc)}</p>`:''}<p class="mgi">${t(ins)}</p><button class="btn pri big" id="mgGo" onclick="mgRun()">${t('mgStart')}</button></div>`}
-function mgRun(){({meter:mgMeter,react:mgReact,pass:mgPass,mash:mgMash})[MG.spec.k]()}
-function mgEnd(res){mgClear();MG.res=res;$mg.innerHTML=`<div class="mgp"><div class="mgres ${res.ok?'ok':'ko'}">${res.ok?t('mgOk'):t('mgFail')}</div>${MG.spec.showScore?`<div class="mgsc">${Math.round(res.score*100)}<small>/100</small></div>`:''}<button class="btn pri big" id="mgDone" onclick="mgClose()">${t('cont')}</button></div>`}
-function mgClose(){$mg.hidden=true;$mg.innerHTML='';document.body.classList.remove('mgon');const cb=MG.cb;MG.cb=null;if(cb)cb(MG.res)}
-const fb=(txt,ok)=>{const e=document.getElementById('fb');if(e){e.textContent=txt;e.className='mgfb '+(ok?'ok':'ko')}};
-function mgMeter(){const s=MG.spec,q=s.q,n=s.shots||1,w=.07+.2*q,spd=.85+(1-q)*.75;let i=0,hits=0,c=.5,t0=0,x=0,lk=false;
- const loop=()=>{const e=(performance.now()-t0)/1000*spd,ph=e%2;x=ph<1?ph:2-ph;const el=document.getElementById('mk');if(el)el.style.left=(x*100)+'%';MG.raf=requestAnimationFrame(loop)};
- const setup=()=>{c=.15+R()*.7;lk=false;$mg.innerHTML=`<div class="mgp"><div class="mgk">${n>1?t('shotN',{a:i+1,b:n}):esc(s.title)}</div><p class="mgi">${t('mgMeter')}</p><div class="meter"><div class="mz" style="left:${(c-w/2)*100}%;width:${w*100}%"></div><div class="mzp" style="left:${(c-w/6)*100}%;width:${w/3*100}%"></div><div class="mk" id="mk"></div></div><div class="mgfb" id="fb">&nbsp;</div><button class="btn pri big tap" id="mgTap" onpointerdown="MG.tap&&MG.tap()">${t(s.lab||'mgShoot')}</button></div>`;t0=performance.now();loop()};
- MG.tap=()=>{if(lk)return;lk=true;cancelAnimationFrame(MG.raf);const d=Math.abs(x-c),hit=d<=w/2,per=d<=w/6;if(hit)hits++;fb(per?t('mgPerfect'):hit?t('mgHit'):t('mgMiss'),hit);i++;
-  later(()=>{if(i<n)setup();else mgEnd({ok:n===1?hits===1:hits/n>=.6,score:hits/n})},650)};
- setup()}
-const ARW=['←','↑','→','↓'];
-function mgReact(){const s=MG.spec,n=4,win=Math.round(700+900*s.q);let i=0,ok=0,want=0,lk=false,to=0;
- const res=hit=>{if(lk)return;lk=true;clearTimeout(to);if(hit)ok++;fb(hit?t('mgHit'):t('mgMiss'),hit);i++;later(()=>i<n?step():mgEnd({ok:ok>=3,score:ok/n}),380)};
- const step=()=>{want=ri(0,3);lk=false;$mg.innerHTML=`<div class="mgp"><div class="mgk">${i+1}/${n}</div><p class="mgi">${t('mgReact')}</p><div class="arw" id="arw" data-w="${want}">${ARW[want]}</div><div class="tbar"><i id="tb" style="transition-duration:${win}ms"></i></div><div class="mgfb" id="fb">&nbsp;</div><div class="pad">${ARW.map((a,j)=>`<button class="btn padb" id="pd${j}" onpointerdown="MG.tap&&MG.tap(${j})">${a}</button>`).join('')}</div></div>`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=document.getElementById('tb');if(b)b.style.width='0%'}));to=later(()=>res(false),win)};
- MG.tap=j=>res(j===want);step()}
-function mgPass(){const s=MG.spec,n=3,win=Math.round(650+700*s.q),lb=t('passL');let i=0,ok=0,lit=-1,lk=false,to=0,rnd=0;
- const res=hit=>{if(lk)return;lk=true;clearTimeout(to);if(hit)ok++;fb(hit?t('mgHit'):t('mgMiss'),hit);i++;later(()=>i<n?step():mgEnd({ok:ok>=2,score:ok/n}),450)};
- const step=()=>{lit=-1;lk=false;const my=++rnd;$mg.innerHTML=`<div class="mgp"><div class="mgk">${i+1}/${n}</div><p class="mgi">${t('mgPass')}</p><div class="court">${lb.map((x,j)=>`<button class="mate m${j}" id="pm${j}" onpointerdown="MG.tap&&MG.tap(${j})">${esc(x)}</button>`).join('')}<div class="me">●</div></div><div class="mgfb" id="fb">&nbsp;</div></div>`;
-  later(()=>{if(my!==rnd||lk)return;lit=ri(0,3);const e=document.getElementById('pm'+lit);if(e)e.classList.add('lit');to=later(()=>res(false),win)},500+R()*1000)};
- MG.tap=j=>res(lit>=0&&j===lit);step()}
-function mgMash(){const s=MG.spec,dur=3000,target=Math.round(20-8*s.q);let c=0,on=true;
- $mg.innerHTML=`<div class="mgp"><div class="mgk">${esc(s.title)}</div><p class="mgi">${t('mgMash')}</p><div class="mash"><b id="mc">0</b><small>/ ${target}</small></div><div class="tbar"><i id="tb" style="transition-duration:${dur}ms"></i></div><button class="btn pri big tap" id="mgTap" onpointerdown="MG.tap&&MG.tap()">${t('mgTap')}</button></div>`;
- requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=document.getElementById('tb');if(b)b.style.width='0%'}));
- MG.tap=()=>{if(!on)return;c++;const e=document.getElementById('mc');if(e)e.textContent=c};
- later(()=>{on=false;mgEnd({ok:c>=target,score:clamp(c/(target*1.15),0,1)})},dur)}
+function runCamp(){if(C.campSi===C.si)return;const ty=pick(KMT[C.pos]),sp=KMS[ty],q=sp.tr.reduce((a,i)=>a+C.cur[i],0)/sp.tr.length/11;
+ mgOpen(Object.assign({},sp,{q,title:t('km_'+ty),desc:t('km_'+ty+'D'),kicker:t('campT'),shots:sp.k==='shot'?3:1}),res=>{C.campSi=C.si;C.campOk=res.ok;if(res.ok)C.dp++;save();render()})}
 
 /* ---------- components ---------- */
 function ring(o,p){const r=26,L=2*Math.PI*r,a=o/99,b=p/99,ang=b*2*Math.PI-Math.PI/2;
  return`<div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" class="rf" stroke-dasharray="${a*L} ${L}" transform="rotate(-90 32 32)"/><line x1="${32+20*Math.cos(ang)}" y1="${32+20*Math.sin(ang)}" x2="${32+31*Math.cos(ang)}" y2="${32+31*Math.sin(ang)}" class="rt"/></svg><b>${o}</b><small>OVR</small></div>`}
 function card(opt={}){const r=C.cur,p=C.pot,upOn=opt.up&&C.dp>0;
- return`<section class="pc"><div class="pch"><div class="pcid"><div class="pcn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})} · ${C.height} ${t('cm')}</div><div class="arch">${esc(arch())}</div></div>${ring(oC(),oP())}</div>
+ return`<section class="pc"><div class="pch">${portrait(C.look,jc(),"pcav")}<div class="pcid"><div class="pcn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})} · ${C.height} ${t('cm')}</div><div class="arch">${esc(arch())}</div></div>${ring(oC(),oP())}</div>
  <div class="pcm"><span>${t('ceilingN',{n:oP()})}</span>${C.lvl==='nba'?`<span class="tier t${C.tier}">${t('tiers')[C.tier]}</span>`:''}</div>
  <div class="bars">${r.map((v,i)=>{const c=upCost(i);return`<div class="br"><span>${trn(i)}</span><i><u style="width:${v/11*100}%"></u><s style="left:${p[i]/11*100}%"></s></i><b class="g ${gcls(v)}">${GR[v]}</b>${upOn?(v<11?`<button class="up" ${C.dp<c?'disabled':''} onclick="up(${i})" aria-label="+">+${c}</button>`:'<span class="up ph"></span>'):''}</div>`}).join('')}</div>
  <div class="legend">${t('barLegend')}</div></section>`}
@@ -317,7 +282,7 @@ const BALL=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" 
 function scHome(){const albo=store.get(ALBO)||[],live=C&&C.phase!=='retired';
  const seg2=(k,opts)=>`<div class="segc">${opts.map(o=>`<button class="${P[k]===o[0]?'on':''}" onclick="setPref('${k}','${o[0]}')">${o[1]}</button>`).join('')}</div>`;
  return`<header class="hero">${BALL}<h1>Leggenda</h1><p>${t('tagline')}</p></header>
- ${live?`<section class="card resume"><div class="kick">${t('inProgress')}</div><div class="rn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})}${C.cur?' · OVR '+oC():''}${C.lvl==='nba'&&C.nba?' · '+esc(T[C.nba.t].name):C.col?' · '+esc(C.col):''}</div><button class="btn pri full" onclick="go(C.phase)">${t('resume')}</button></section>`:''}
+ ${live?`<section class="card resume"><div class="resh">${C.look?portrait(C.look,jc(),"sm"):""}<div><div class="kick">${t('inProgress')}</div><div class="rn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})}${C.cur?' · OVR '+oC():''}${C.lvl==='nba'&&C.nba?' · '+esc(T[C.nba.t].name):C.col?' · '+esc(C.col):''}</div></div></div><button class="btn pri full" onclick="go(C.phase)">${t('resume')}</button></section>`:''}
  <div class="stack"><button class="btn ${live?'':'pri'} full" onclick="newCareer()">${t('newCareer')}</button><button class="btn full ghost" onclick="go('albo')">${t('records',{n:albo.length})}</button></div>
  <section class="card"><h3>${t('settings')}</h3><div class="field"><label>${t('lang')}</label>${seg2('lang',[['en','English'],['it','Italiano']])}</div>
  <div class="field"><label>${t('mgMode')}</label>${seg2('mg',[['adv',t('mgAdv')],['simple',t('mgSimple')],['off',t('mgOff')]])}<div class="mute small">${t(P.mg==='adv'?'mgAdvD':P.mg==='simple'?'mgSimpleD':'mgOffD')}</div></div></section>
@@ -331,14 +296,37 @@ function scSetup(){const s=ui.setup;return`${hdr(t('setupT'))}
  <label class="tog"><input type="checkbox" ${s.hide?'checked':''} onchange="ui.setup.hide=this.checked"><span><b>${t('hide')}</b><small>${t('hideD')}</small></span></label></section>
  <p class="mute small pad1">${t('rules')}</p>
  ${actions(`<button class="btn pri full" id="toWheels" onclick="startBuild()">${t('toWheels')}</button>`)}`}
-function scBuild(){const sp=C.spin,n=C.slots.filter(Boolean).length,busy=ui.busy;
- return`${hdr(t('buildT')+` <span class="mute">${n}/10</span>`)}
- <section class="reels"><div class="reel"><small>${t('wheel1')} · ${t('franchise')}</small><div id="reelT" class="rv" style="--rc:${sp?T[sp.t].c1:'transparent'}">${sp?esc(T[sp.t].name):'—'}</div></div>
- <div class="reel"><small>${t('wheel2')} · ${t('player')}</small><div id="reelP" class="rv p">${sp?esc(sp.n):'—'}</div></div></section>
- ${sp?`<div class="row2"><span class="kick">${t('pickTrait')}</span><span class="rsp"><button class="btn sm" ${C.resp.team?'':'disabled'} onclick="spin('team')">${t('respinT',{n:C.resp.team})}</button><button class="btn sm" ${C.resp.player?'':'disabled'} onclick="spin('player')">${t('respinP',{n:C.resp.player})}</button></span></div>`:''}
- <section class="card tl">${C.slots.map((s,i)=>s?`<div class="trow done"><span>${trn(i)}</span><small>${esc(s.n)}</small><b class="g ${gcls(s.v)}">${GR[s.v]}</b></div>`:
-  sp?`<button class="trow pickable" onclick="lock(${i})"><span>${trn(i)}</span><small></small><b class="g ${C.hide?'gh':gcls(sp.r[i])}">${C.hide?'?':GR[sp.r[i]]}</b></button>`:
-  `<div class="trow empty"><span>${trn(i)}</span><small></small><b class="g gh">·</b></div>`).join('')}</section>
+const HR={E:[183,206],L:[203,224]};
+function setLook(k,v){if(k==='num')v=clamp(parseInt(v)||0,0,99);if(k==='height'){C.height=+v;save();const e=document.getElementById('hv');if(e)e.textContent=v+' '+t('cm');return}C.look[k]=v;save();render()}
+function lookDone(){if(C.phase==='look')phase('build');else go(C.phase)}
+function scLook(){const L=C.look,cr=C.phase==='look',jc_=jc();
+ const sw=(k,arr,col)=>`<div class="sws">${arr.map((v,i)=>{const val=typeof v==='string'&&k!=='skin'&&k!=='hc'&&k!=='shoe'?v:i,on=L[k]===val;const bg=col?(col(v,i)):'';return`<button class="swb ${on?'on':''}" aria-label="${k} ${i}" style="${bg}" onclick="setLook('${k}',${typeof val==='string'?`'${val}'`:val})">${col?'':''}</button>`}).join('')}</div>`;
+ const chips=(k,arr,names)=>`<div class="lchips">${arr.map((v,i)=>`<button class="lchip ${L[k]===v?'on':''}" onclick="setLook('${k}','${v}')">${esc(names[i])}</button>`).join('')}</div>`;
+ const bandBg=v=>v==='none'?'background:repeating-linear-gradient(45deg,var(--sf2) 0 6px,var(--ln) 6px 8px)':v==='team'?`background:${jc_[1]};outline:2px dashed ${jc_[0]};outline-offset:-5px`:`background:${v}`;
+ return`${hdr(t('lookT'),!cr)}
+ <section class="card lookprev"><div class="lp1">${portrait(L,jc_,'big')}</div><svg class="lp2" viewBox="-40 -100 80 110" aria-hidden="true">${fig(0,0,L,jc_,'stand',{sh:1})}</svg></section>
+ <section class="card"><div class="field"><label>${t('lk_skin')}</label>${sw('skin',SKIN,v=>`background:${v}`)}</div>
+ <div class="field"><label>${t('lk_hair')}</label>${chips('hair',HAIRS,t('hairN'))}</div>
+ <div class="field"><label>${t('lk_hc')}</label>${sw('hc',HAIRC,v=>`background:${v}`)}</div>
+ <div class="field"><label>${t('lk_beard')}</label>${chips('beard',BEARDS,t('beardN'))}</div></section>
+ <section class="card"><div class="field"><label>${t('lk_band')}</label>${sw('band',BANDS,bandBg)}</div>
+ <div class="field"><label>${t('lk_acc')}</label>${chips('acc',ACCS,t('accN'))}</div>
+ <div class="field"><label>${t('lk_shoe')}</label>${sw('shoe',SHOES,(v,i)=>bandBg(v))}</div>
+ <div class="field"><label for="lnum">${t('lk_num')}</label><input id="lnum" class="inp num" type="number" inputmode="numeric" min="0" max="99" value="${L.num}" onchange="setLook('num',this.value)"></div>
+ ${cr?`<div class="field"><label for="lh">${t('lk_h')} · <b id="hv">${C.height} ${t('cm')}</b></label><input id="lh" type="range" min="${HR[C.pos][0]}" max="${HR[C.pos][1]}" value="${C.height}" oninput="setLook('height',this.value)"></div>`:''}</section>
+ ${actions(`<button class="btn sm" onclick="C.look=randLook();save();render()">🎲 ${t('random')}</button><button class="btn pri full" id="lookDone" onclick="lookDone()">${cr?t('toWheels'):t('save')}</button>`)}`}
+function scBuild(){const sp=C.spin,n=C.slots.filter(Boolean).length,busy=ui.busy,left=C.slots.map((s,i)=>s?null:i).filter(i=>i!=null);
+ const picked=C.slots.map((s,i)=>s?{s,i}:null).filter(Boolean);
+ return`${hdr(t('buildT'))}
+ <section class="card wheelbox"><div class="kick">${t('wheelT')}</div>
+ <div class="reels"><div class="reel"><small>${t('wheel1')} · ${t('franchise')}</small><div id="reelT" class="rv" style="--rc:${sp?T[sp.t].c1:'transparent'}">${sp?esc(T[sp.t].name):'—'}</div></div>
+ <div class="reel"><small>${t('wheel2')} · ${t('player')}</small><div id="reelP" class="rv p">${sp?esc(sp.n):'—'}</div></div></div>
+ ${sp?`<div class="row2"><span class="kick">${t('pickTrait')}</span><span class="rsp"><button class="btn sm" ${C.resp.team?'':'disabled'} onclick="spin('team')">${t('respinT',{n:C.resp.team})}</button><button class="btn sm" ${C.resp.player?'':'disabled'} onclick="spin('player')">${t('respinP',{n:C.resp.player})}</button></span></div>
+ <div class="tl picks">${left.map(i=>`<button class="trow pickable" onclick="lock(${i})"><span>${trn(i)}</span><small></small><b class="g ${C.hide?'gh':gcls(sp.r[i])}">${C.hide?'?':GR[sp.r[i]]}</b></button>`).join('')}</div>`
+ :`<p class="mute small">${t('spinHint',{n:left.length})}</p>`}</section>
+ <section class="card mybuild"><div class="row2"><h3>${t('yourBuild')}</h3><span class="pill">${n}/10</span></div>
+ ${picked.length?`<div class="tl">${picked.map(x=>`<div class="trow done"><span>${trn(x.i)}</span><small>${esc(x.s.n)}</small><b class="g ${gcls(x.s.v)}">${GR[x.s.v]}</b></div>`).join('')}</div>`:`<p class="mute small">${t('buildEmpty')}</p>`}
+ <div class="slots">${C.slots.map(s=>`<i class="${s?'f':''}"></i>`).join('')}</div></section>
  <p class="mute small pad1">${t('scale')}</p>
  ${sp?'':actions(`<button class="btn pri full" id="spinBtn" ${busy?'disabled':''} onclick="spin()">${busy?t('spinning'):t('spin')}</button>`)}`}
 function scBuilt(){return`${hdr(t('builtT'))}${card()}
@@ -355,7 +343,7 @@ function scReady(){const isC=C.lvl==='col';let head;
  const canRet=!isC&&(C.age>=29||C.hist.filter(h=>h.k==='nba').length>=8);
  return`<div class="top"><button class="back" onclick="go('home')">‹ ${t('menu')}</button></div>${head}${newsBox()}
  ${isC&&C.proj?`<div class="kv"><span>${t('draftProj')}</span><b>${projL(C.proj)}</b></div>`:''}
- ${devBox()}${card({up:true})}${campBox()}
+ ${devBox()}${card({up:true})}<button class="btn sm ghost full lookbtn" onclick="go('look')">✎ ${t('customize')}</button>${campBox()}
  ${actions(`<button class="btn pri full" id="startSeason" onclick="startSeason()">${t('startSeason')}</button>${!isC&&C.tradeSi!==C.si?`<button class="btn sm" onclick="askTrade()">${t('trade')}</button>`:''}${canRet?`<button class="btn sm ghost" onclick="askRetire()">${t('retire')}</button>`:''}`)}`}
 function evCard(ev){const S=C.S,a=trn(4),b=trn(5);let x,c0,c1;
  if(ev.e==='inj'){x=t('ev_injX');c0=t('ev_inj0',{n:ev.n});c1=t('ev_inj1',{a,b,m:ev.m})}
@@ -364,7 +352,7 @@ function evCard(ev){const S=C.S,a=trn(4),b=trn(5);let x,c0,c1;
  else if(ev.e==='trade'){x=S.k==='col'?t('ev_tradeXc'):t('ev_tradeX',{p:ev.p,t:ev.tn});c0=t('ev_trade0',{n:ev.n});c1=t('ev_trade1')}
  else{x=t('ev_deadX');c0=t('ev_dead0');c1=t('ev_dead1')}
  return`<section class="card alert"><div class="kick">${t('evT')}</div><h3>${t('ev_'+ev.e)}</h3><p>${esc(x)}</p><div class="choices"><button class="choice" id="ev0" onclick="evChoose(0)">${esc(c0)}</button><button class="choice" id="ev1" onclick="evChoose(1)">${esc(c1)}</button></div></section>`}
-function kmCard(k){const sit=t('kmSit',{x:k.x,o:oppName(k.o),s:k.s});return`<section class="card alert km"><div class="kick">${t('kmT')}</div><h3>${t('km_'+k.ty)}</h3><p>${esc(sit)}</p><p class="mute small">${t('km_'+k.ty+'D')}</p><button class="btn pri full" id="kmBtn" onclick="kmPlay()">${t('kmBtn')}</button></section>`}
+function kmCard(k){const sit=t('kmSit',{x:k.x,o:oppName(k.o),s:k.s});return`<section class="card alert km"><div class="kmh">${portrait(C.look,jc(),"sm")}<div><div class="kick">${t('kmT')}</div><h3>${t('km_'+k.ty)}</h3></div></div><p>${esc(sit)}</p><p class="mute small">${t('km_'+k.ty+'D')}</p><button class="btn pri full" id="kmBtn" onclick="kmPlay()">${t('kmBtn')}</button></section>`}
 function blockTable(S){const rows=S.log.slice(S.bs,S.g);if(!rows.length)return'';const L=rows.map(r=>r.ln).filter(Boolean),w=rows.filter(r=>r.win).length,av=k=>L.length?f1(L.reduce((a,x)=>a+x[k],0)/L.length):'–';const WL=t('wl');
  return`<section class="card"><div class="row2"><h3>${t('blockT',{a:S.bs+1,b:S.g})}</h3><span class="pill">${t('blockRec',{w,l:rows.length-w})}</span></div><div class="tw"><table class="bt"><tr><th>#</th><th>${t('h_opp')}</th><th></th><th>${t('h_score')}</th><th>${t('h_pts')}</th><th>${t('h_reb')}</th><th>${t('h_ast')}</th></tr>
  ${rows.map((r,j)=>`<tr><td class="mute">${S.bs+j+1}</td><td class="ell">${esc(oppName(r.o))}${r.km?' <span class="star">★</span>':''}</td><td><span class="res ${r.win?'w':'l'}">${WL[r.win?0:1]}</span></td><td class="mute">${r.us}-${r.th}</td>${r.ln?`<td><b>${r.ln.pts}</b></td><td>${r.ln.reb}</td><td>${r.ln.ast}</td>`:`<td colspan="3" class="mute">${t('out')}</td>`}</tr>`).join('')}
@@ -408,11 +396,11 @@ function scCombine(){const cb=C.comb;return`${hdr(t('combT'))}<p class="mute pad
  ${cb.avg!=null?`<div class="kv"><span>${t('combGrade',{g:''}).replace(/:\s*$/,'')}</span><b>${GR[Math.round(cb.avg*11)]}</b></div>`:''}</section>
  ${actions(`<button class="btn pri full" id="toDraft" ${cb.avg==null?'disabled':''} onclick="doDraft()">${t('toDraft')}</button>`)}`}
 function scDraft(){const d=C.draft,tm=T[d.t];return`<div class="draftbg"><div class="kick">${t('draftT',{y:d.year})}</div><p class="mute small">${t('interviews',{l:d.iv.map(x=>T[x].name).join(', ')})}</p>
- ${d.k<=60?`<p>${t('pickLine',{k:d.k,t:tm.name})}</p><h1 class="dn">${esc(C.name)}</h1><div class="dteam" style="--tc:${tm.c1}">${esc(tm.name)}</div><div class="pill">${t(d.k<=30?'round1':'round2')} · #${d.k}</div>`:
+ ${d.k<=60?`<p>${t('pickLine',{k:d.k,t:tm.name})}</p><div class="dav">${portrait(C.look,[tm.c1,tm.c2],"big")}</div><h1 class="dn">${esc(C.name)}</h1><div class="dteam" style="--tc:${tm.c1}">${esc(tm.name)}</div><div class="pill">${t(d.k<=30?'round1':'round2')} · #${d.k}</div>`:
  `<h1 class="dn">${t('undrafted')}</h1><p>${t('undraftedD',{t:tm.name})}</p>`}
  <div class="kv"><span>${t('rookieDeal')}</span><b>${ctr(C.nba.c)}</b></div></div>${actions(`<button class="btn pri full" id="startNBA" onclick="startNBA()">${t('startNBA')}</button>`)}`}
 function scFA(){return`${hdr(t('faT'))}<p class="mute pad1">${t('faD',{a:C.age,o:oC()})}</p><div class="stack">${C.fa.map((f,i)=>{const tm=T[f.t];return`<button class="offer" style="--oc:${tm.c1}" id="fa${i}" onclick="sign(${i})"><span class="sw"></span><span class="oi"><b>${esc(tm.name)}</b><small>${t('off_'+f.k)}</small></span><span class="or"><b>$${f1(f.sal)}M</b><small>${f.y} ${P.lang==='it'?(f.y>1?'anni':'anno'):(f.y>1?'yrs':'yr')}</small></span></button>`}).join('')}</div>`}
-function scRetired(){const r=C.ret,p=r.gp||1,li=legIdx(r.legacy);return`<div class="draftbg"><div class="kick">${t('retT')}</div><h1 class="dn">${esc(C.name)}</h1><p class="mute">${esc(r.msg?t(r.msg.k,r.msg.v):'')}</p>
+function scRetired(){const r=C.ret,p=r.gp||1,li=legIdx(r.legacy);return`<div class="draftbg"><div class="dav">${portrait(C.look,jc(),"big")}</div><div class="kick">${t('retT')}</div><h1 class="dn">${esc(C.name)}</h1><p class="mute">${esc(r.msg?t(r.msg.k,r.msg.v):'')}</p>
  <div class="pill ${r.hof?'gold':''}">${r.hof?t('hofIn'):t('hofOut')}</div></div>
  <div class="tiles"><div class="tile"><b>${r.seasons}</b><small>${t('t_seasons')}</small></div><div class="tile"><b>${Math.round(r.pts).toLocaleString(P.lang)}</b><small>${t('t_pts')}</small></div><div class="tile"><b>${esc(t('leg')[li])}</b><small>${t('t_legacy')}</small></div>
  <div class="tile"><b>${f1(r.pts/p)}</b><small>${t('t_ppg')}</small></div><div class="tile"><b>${f1(r.reb/p)}</b><small>${t('t_rpg')}</small></div><div class="tile"><b>${f1(r.ast/p)}</b><small>${t('t_apg')}</small></div></div>
@@ -420,12 +408,12 @@ function scRetired(){const r=C.ret,p=r.gp||1,li=legIdx(r.legacy);return`<div cla
 function scAlbo(){const a=store.get(ALBO)||[];return`${hdr(t('alboT'))}<p class="mute pad1">${t('alboD')}</p>${a.length?`<div class="stack">${a.map((x,i)=>`<div class="albo ${x.hof?'hof':''}"><span class="rk">${i+1}</span><span class="oi"><b>${esc(x.name)}</b><small>${t('posSh')[x.pos]} · ${t('seasonsN',{n:x.seasons})} · ${f1(x.ppg)} ${t('h_pts')}${x.rings?' · '+x.rings+'💍':''}${x.mvp?' · '+x.mvp+' MVP':''}</small></span><span class="or"><b>${esc(t('leg')[legIdx(x.legacy)])}</b><small>${x.legacy}</small></span></div>`).join('')}</div>`:`<p class="mute">${t('alboNone')}</p>`}`}
 function dlg(){const d=ui.dlg;return`<div class="ov" onclick="if(event.target===this){ui.dlg=null;render()}"><div class="dlg" role="dialog"><p>${esc(d.t)}</p><div class="row2"><button class="btn" onclick="ui.dlg=null;render()">${t('cancel')}</button><button class="btn pri" id="dlgOk" onclick="const f=window[ui.dlg.ok];ui.dlg=null;f()">${t('confirm')}</button></div></div></div>`}
 
-function theme(){const s=ui.screen;if(!C||['home','setup','albo','build','built'].includes(s))return'base';
+function theme(){const s=ui.screen;if(!C||['home','setup','albo','build','built'].includes(s)||(s==='look'&&C.phase==='look'))return'base';
  if(s==='combine'||s==='draft')return'draft';if(s==='retired')return C.ret&&C.ret.hof?'hof':'draft';
  if(s==='recruit')return'college';const lv=s==='season'&&C.S?C.S.k:s==='sdone'&&C.last?C.last.k:C.lvl;
  return lv==='col'?'college':TIERS[C.tier||0]}
 function render(){if(!C&&!['home','setup','albo'].includes(ui.screen))ui.screen='home';
- const SC={home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,ready:scReady,season:scSeason,sdone:scSDone,combine:scCombine,draft:scDraft,fa:scFA,retired:scRetired,albo:scAlbo};
+ const SC={look:scLook,home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,ready:scReady,season:scSeason,sdone:scSDone,combine:scCombine,draft:scDraft,fa:scFA,retired:scRetired,albo:scAlbo};
  const th=theme();document.body.dataset.theme=th;const sc=C&&C.col&&COL[C.col]?COL[C.col].c:'#2f5d50';document.body.style.setProperty('--sc',sc);
  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#f6f1e6';
  $app.innerHTML=(SC[ui.screen]||scHome)()+(ui.dlg?dlg():'')}

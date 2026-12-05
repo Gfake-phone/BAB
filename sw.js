@@ -1,6 +1,6 @@
 // Service worker: caches every file on first launch so the game runs offline.
-const V = 'leggenda-v2';
-const FILES = ['./', './index.html', './data.js', './i18n.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'leggenda-v3';
+const FILES = ['./', './index.html', './data.js', './i18n.js', './mg.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -83,7 +83,7 @@ p{margin:.4em 0}
 .gs{background:linear-gradient(135deg,#a9781c,#ffd76a);color:#2a1d02}.ga{background:#2f8f5b}.gb{background:#3c78b4}.gc{background:#8a7a4a}.gd{background:#9a5a3a}.gf{background:#8f3b3b}.gh{background:var(--sf2);color:var(--mute);border:1px dashed var(--ln)}
 /* player card: rarity frame */
 .pc{position:relative;border:2px solid transparent;background:linear-gradient(var(--sf),var(--sf)) padding-box,var(--frame) border-box;box-shadow:var(--glow)}
-.pch{display:flex;justify-content:space-between;gap:10px}
+.pch{display:flex;justify-content:space-between;gap:12px}
 .pcn{font:800 22px var(--disp)}.arch{font-size:13px;font-weight:600;color:var(--acc);margin-top:2px}
 .ring{position:relative;width:72px;height:72px;flex:none}.ring svg{width:72px;height:72px}
 .ring .rb{fill:none;stroke:var(--sf2);stroke-width:6}.ring .rf{fill:none;stroke:var(--acc);stroke-width:6;stroke-linecap:round}.ring .rt{stroke:var(--ink);stroke-width:2.5;opacity:.6}
@@ -170,6 +170,42 @@ tr.avg td{border-bottom:0;font-weight:600;background:var(--sf2)}
 .mate.lit{background:#ffd277;color:#1a1306;border-color:#fff;box-shadow:0 0 22px #ffd277}
 .me{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:26px;color:#ff9a3c}
 .mash b{font:900 72px/1 var(--disp)}.mash small{font-size:18px;color:#c3c9d4}
+/* avatar & creator */
+.av{display:block}.av .avbg{fill:var(--sf2)}
+.pch{align-items:center}.pcav{width:64px;height:64px;flex:none;border-radius:50%;box-shadow:0 0 0 2px var(--ln)}.pcid{flex:1;min-width:0}
+.resh{display:flex;gap:12px;align-items:center}.av.sm{width:52px;height:52px;flex:none}
+.av.big{width:132px;height:132px;margin:0 auto}
+.dav{margin-bottom:8px}
+.lookprev{display:flex;align-items:flex-end;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 30%,var(--sf),var(--sf2))}
+.lp2{width:96px;height:132px}
+.sws{display:flex;flex-wrap:wrap;gap:8px}
+.swb{width:38px;height:38px;border-radius:50%;border:2px solid var(--ln);cursor:pointer;padding:0}
+.swb.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
+.lchips{display:flex;flex-wrap:wrap;gap:6px}
+.lchip{border:1.5px solid var(--ln);background:var(--sf2);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px var(--font);cursor:pointer}
+.lchip.on{border-color:var(--acc);background:var(--acc);color:var(--on)}
+.inp.num{width:110px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.lookbtn{margin:-4px 0 var(--gap)}
+.kmh{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+/* build: wheel vs your build are separate regions */
+.wheelbox{border:2px solid var(--acc);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.wheelbox .reels{margin:8px 0 10px}.wheelbox .reel{background:var(--sf2);border-color:transparent}
+.wheelbox .rv{background:var(--sf)}
+.picks{background:var(--sf2);border-radius:12px;padding:4px}
+.picks .trow{border-bottom-color:var(--sf)}
+.mybuild{background:var(--bg2);border-style:dashed}
+.mybuild .trow{padding:7px 6px}.mybuild .trow span{font-size:14px}
+.slots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}.slots i{height:6px;border-radius:99px;background:var(--ln)}.slots i.f{background:var(--acc)}
+/* minigame scenes */
+.mgp.wide{max-width:520px}
+#mg .btn.pri{background:#ff8a2a;color:#1a0d02}
+.mgav .av{width:86px;height:86px;margin:0 auto 10px;border-radius:50%;box-shadow:0 0 0 3px #ffd27755}
+.mgav .avbg{fill:#232a37}
+.scn{margin:10px 0 6px}.scene{width:100%;height:auto;display:block;border-radius:16px;background:#151c28;box-shadow:0 10px 30px #0008}
+.rsit{font:700 17px/1.35 var(--disp);min-height:46px;margin:8px 0}
+.ropts{display:grid;gap:8px}.ropt{background:#232a37;color:#fff;border-color:#384257;font-size:16px}
+.tm{cursor:pointer}.tm.open circle:nth-child(2){stroke:#7af0a8;stroke-width:4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -178,6 +214,7 @@ tr.avg td{border-bottom:0;font-weight:600;background:var(--sf2)}
 <div id="mg" hidden></div>
 <script src="data.js"></script>
 <script src="i18n.js"></script>
+<script src="mg.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
