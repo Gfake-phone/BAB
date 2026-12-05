@@ -241,6 +241,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .top h2{padding-right:50px}
 #mghome{display:none;z-index:40;background:#ffffff1f;border-color:#ffffff33;color:#fff}
 body.mgon #mghome{display:flex}body.mgon #homeFab{display:none}
+#mgsnd{display:none;right:auto;left:12px;z-index:40;background:#ffffff1f;border-color:#ffffff33;color:#fff;font-size:18px}body.mgon #mgsnd{display:flex}
 #mghome.arm{background:#d33a3a;border-color:#d33a3a}
 .rebtn{margin-top:10px;width:100%}
 .slots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}.slots i{height:6px;border-radius:99px;background:var(--ln)}.slots i.f{background:var(--acc)}
@@ -274,12 +275,14 @@ body.mgon #mghome{display:flex}body.mgon #homeFab{display:none}
 <body data-theme="base">
 <div id="app"></div>
 <div id="mg" hidden></div>
+<button id="mgsnd" class="homefab" onclick="sndToggle()" aria-label="Sound">🔊</button>
 <button id="mghome" class="homefab" onclick="mgHome()" aria-label="Home"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.5h4.5v-5.5h3v5.5H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span></span></button>
 <script src="data.js"></script>
 <script src="cdata.js"></script>
 <script src="i18n.js"></script>
 <script src="avatar.js"></script><script src="mg.js"></script>
 <script src="mg3d.js"></script>
+<script src="gl3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

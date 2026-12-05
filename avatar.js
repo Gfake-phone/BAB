@@ -140,11 +140,11 @@ const tatG=(d,L,tf,op=.82)=>!d||d==='none'?'':`<g transform="${tf}" opacity="${o
 function tatSeg(d,L,x1,y1,x2,y2,w,part=.85){if(!d||d==='none')return'';const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ang=Math.atan2(-dx,dy)*180/Math.PI;
  return tatG(d,L,`translate(${(x1+x2)/2} ${(y1+y2)/2}) rotate(${ang.toFixed(1)}) scale(${(w/20).toFixed(3)} ${(len*part/30).toFixed(3)}) translate(-10 -15)`,.78)}
 /* the whole head; front:true for a face, false seen from behind. Returns {B (behind body), H (head)} */
-function headSVG(L,cols,front=true,exOv){L=normLook(L);const sk=SKIN[L.skin]||SKIN[3],hc=HAIRC[L.hc]||HAIRC[0],c2=cols?cols[1]:'#fff',band=bandC(L,c2),[wT,wC]=FACES[L.face]||FACES.oval,ex=exOv||L.expr||'neutral';
+function headSVG(L,cols,front=true,exOv,o3){o3=o3||{};L=normLook(L);const sk=SKIN[L.skin]||SKIN[3],hc=HAIRC[L.hc]||HAIRC[0],c2=cols?cols[1]:'#fff',band=bandC(L,c2),[wT,wC]=FACES[L.face]||FACES.oval,ex=exOv||L.expr||'neutral';
  const dk=shade(sk,-.22),HP=headPath(L.face);
  const ear=sx=>{const cx=50+sx*(wC+.3);return`<ellipse cx="${cx}" cy="44" rx="3.5" ry="5" fill="${sk}"/><path d="M${cx-sx*.6} 41.2 Q${cx+sx*1.6} 44 ${cx-sx*.4} 47.6" stroke="${dk}" stroke-width=".9" fill="none" opacity=".8"/>`};
- const ears=ear(-1)+ear(1)+(hasAcc(L,'earring')?`<circle cx="${50-wC-.6}" cy="48.8" r="1.3" fill="#ffd56a" stroke="#a87a1a" stroke-width=".5"/>`+(front?'':`<circle cx="${50+wC+.6}" cy="48.8" r="1.3" fill="#ffd56a"/>`):'');
- const hd=`<path d="${HP}" fill="${sk}"/><path d="${HP}" fill="${dk}" opacity=".42"/><g transform="translate(${front?-1.3:1.3} -1.1) translate(50 40) scale(.965) translate(-50 -40)"><path d="${HP}" fill="${sk}"/></g>`;
+ const ears=o3.noEars?'':ear(-1)+ear(1)+(hasAcc(L,'earring')?`<circle cx="${50-wC-.6}" cy="48.8" r="1.3" fill="#ffd56a" stroke="#a87a1a" stroke-width=".5"/>`+(front?'':`<circle cx="${50+wC+.6}" cy="48.8" r="1.3" fill="#ffd56a"/>`):'');
+ const hd=o3.flat?`<path d="${HP}" fill="${sk}"/>`:`<path d="${HP}" fill="${sk}"/><path d="${HP}" fill="${dk}" opacity=".42"/><g transform="translate(${front?-1.3:1.3} -1.1) translate(50 40) scale(.965) translate(-50 -40)"><path d="${HP}" fill="${sk}"/></g>`;
  const hr=hairSVG(L,sk,hc,!front);
  const bandS=band?`<rect x="${50-wT-1.2}" y="27" width="${2*wT+2.4}" height="6" rx="2" fill="${band}"/><rect x="${50-wT-1.2}" y="31.6" width="${2*wT+2.4}" height="1.4" rx=".7" fill="#000" opacity=".12"/>`:'';
  if(!front)return{B:'',H:ears+hd+sxg(wT,hr.F)+bandS};

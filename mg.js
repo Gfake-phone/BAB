@@ -58,7 +58,7 @@ function mgHome(){const b=document.getElementById('mghome'),lb=b&&b.querySelecto
  else{mgClear();$mg.hidden=true;$mg.innerHTML='';document.body.classList.remove('mgon');MG.cb=null}
  if($mg.hidden)goHome()}
 function mgClose(){$mg.hidden=true;$mg.innerHTML='';document.body.classList.remove('mgon');const cb=MG.cb;MG.cb=null;if(cb)cb(MG.res)}
-const fb=(k,ok)=>{const e=document.getElementById('fb');if(e){e.textContent=t(k);e.className='mgfb '+(ok?'ok':'ko')}};
+const fb=(k,ok)=>{const e=document.getElementById('fb');if(e){e.textContent=t(k);e.className='mgfb '+(ok?'ok':'ko')}if(typeof fbHook==='function')fbHook(k,ok)};
 const frame=(kick,mid,bottom)=>`<div class="mgp wide"><div class="mgk">${kick}</div><div id="scn" class="scn"></div>${mid||''}<div class="mgfb" id="fb">&nbsp;</div>${bottom||''}</div>`;
 
 /* 1. Shot: release meter + real arc to the rim */

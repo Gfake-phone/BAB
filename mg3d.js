@@ -58,7 +58,7 @@ function sprite(o){const k=[o.view,o.pose,JSON.stringify(o.look),o.cols[0],o.col
 const myH=()=>((typeof C!=='undefined'&&C&&C.height)||198)/100;
 const surname=()=>{const n=((typeof C!=='undefined'&&C&&C.name)||'').trim().split(/\s+/);return(n[n.length-1]||'').toUpperCase().slice(0,12)};
 const P3=o=>Object.assign({x:0,y:0,z:5,view:'back',pose:'stand',h:2.0,a:1},o);
-const ME=o=>P3(Object.assign({look:MG.me,cols:MG.mc,num:MG.me.num==null?1:MG.me.num,name:surname(),h:myH()},o));
+const ME=o=>P3(Object.assign({me:1,look:MG.me,cols:MG.mc,num:MG.me.num==null?1:MG.me.num,name:surname(),h:myH()},o));
 const OPP=o=>P3(Object.assign({look:MG.oL,cols:MG.oc,num:MG.oN,view:'front',h:2.02},o));
 function sc3(o){G3.sc=Object.assign({cam:{p:[0,2.6,12],t:[0,1.6,2]},pl:[],ball:{p:[0,1,6],show:true,hold:null,spin:0},cones:[],bands:[],rings:[],rack:[],pole:null,fin:null,tc:MG.mc[0]},o);return G3.sc}
 function camBehind(x,z,back=5.2,h=2.6,side=1.3){const dx=x-RIM[0],dz=z+2.5,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
