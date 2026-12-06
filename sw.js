@@ -1,6 +1,6 @@
 // Service worker: caches every file on first launch so the game runs offline.
-const V = 'hoopbuilder-v21';
-const FILES = ['./', './index.html', './data.js', './cdata.js', './i18n.js', './avatar.js','./tattoo.js','./tattoo2.js','./avatar2.js','./i18n2.js', './mg.js', './mg3d.js','./mg2d.js', './mgpx.js', './app.js', './bab.js', './roster.js', './croster.js', './home.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'hoopbuilder-v22';
+const FILES = ['./', './index.html', './data.js', './cdata.js', './i18n.js', './avatar.js','./tattoo.js','./tattoo2.js','./avatar2.js','./i18n2.js', './mg.js', './mg3d.js','./mg2d.js', './mgpx.js', './app.js', './bab.js', './roster.js', './croster.js', './home.js','./awards.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

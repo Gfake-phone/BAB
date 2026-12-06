@@ -612,10 +612,10 @@ function dlg(){const d=ui.dlg;return`<div class="ov" onclick="if(event.target===
 
 function theme(){const s=ui.screen;if(!C||['home','setup','albo','build','built'].includes(s)||(s==='look'&&C.phase==='look'))return'base';
  if(s==='combine'||s==='draft')return'draft';if(s==='retired')return C.ret&&C.ret.hof?'hof':'draft';
- if(s==='recruit')return'college';const lv=s==='season'&&C.S?C.S.k:s==='sdone'&&C.last?C.last.k:C.lvl;
+ if(s==='recruit')return'college';const lv=s==='season'&&C.S?C.S.k:(s==='sdone'||s==='awards')&&C.last?C.last.k:C.lvl;
  return lv==='col'?'college':TIERS[C.tier||0]}
 function render(){if(!C&&!['home','setup','albo'].includes(ui.screen))ui.screen='home';
- const SC={look:scLook,home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,ready:scReady,season:scSeason,sdone:scSDone,combine:scCombine,draft:scDraft,fa:scFA,retired:scRetired,albo:scAlbo};
+ const SC={look:scLook,home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,ready:scReady,season:scSeason,sdone:scSDone,combine:scCombine,draft:scDraft,fa:scFA,retired:scRetired,albo:scAlbo,awards:typeof scAwards==='function'?scAwards:scHome};
  const th=theme();document.body.dataset.theme=th;const sc=C&&C.col&&COL[C.col]?COL[C.col].c:'#2f5d50';document.body.style.setProperty('--sc',sc);
  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#f6f1e6';
  $app.innerHTML=(ui.screen!=='home'?`<button class="homefab" id="homeFab" onclick="goHome()" aria-label="Home">${HOMEI}</button>`:'')+(SC[ui.screen]||scHome)()+(ui.dlg?dlg():'')+(ui.xfer?xferDlg():'')}
