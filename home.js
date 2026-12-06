@@ -26,7 +26,7 @@ function openSet(){ui.sets=1;render();window.scrollTo(0,0)}
 function closeSet(){ui.sets=0;render();window.scrollTo(0,0)}
 const _ghH=goHome;goHome=function(){ui.sets=0;return _ghH.apply(this,arguments)};
 function applyVol(){try{if(SND.master)SND.master.gain.value=VOLS[clamp(hpv('vol',3)-1,0,2)]}catch(e){}}
-const _thH=theme;theme=function(){const s=ui.screen;return s==='home'?'home':_thH.apply(this,arguments)};
+const _thH=theme;theme=function(){const t=_thH.apply(this,arguments);return t==='base'?'home':t};
 function setSet(k,v,test){P[k]=v;store.set(PK,P);if(k==='amb')ambience(false);sndInit();if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume();applyVol();render();if(test&&v!==0&&hpv('snd',1)!==0)setTimeout(()=>snd('swish'),30)}
 
 /* ---- aerial court ---- */
