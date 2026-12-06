@@ -383,10 +383,11 @@ function faMod(i,k,d){const f=C.fa[i];if(!f||f.w)return;const cost=FA_COST[k];le
  if(k==='sal'){v=Math.round((f.sal+d*step)*10)/10;if(v<f.base*.5-.001||v>f.base*2+.001)return}
  else if(k==='y'){v=f.y+d;if(v<1||v>5)return}
  else v=f[k]?0:1;
- if(f.p-cost<=0){const alive=C.fa.filter(x=>!x.w).length;
+ const alive=C.fa.filter(x=>!x.w).length;let ex=R()<(f.k==='own'?.15:.2)?1:0;if(alive<=1&&f.p-cost-ex<=0)ex=0;
+ if(f.p-cost-ex<=0){
   if(alive>1){f.w=1;f.p=0;ui.fs=null;ui.faMsg=t('faGone',{t:T[f.t].name})}else ui.faMsg=t('faLast');
   save();render();return}
- f.p-=cost;ui.faMsg=null;
+ f.p-=cost+ex;ui.faMsg=ex?t('faMore',{t:T[f.t].name}):null;
  if(k==='sal')f.sal=v;else if(k==='y')f.y=v;else f[k]=v;
  save();render()}
 function faCard(f,i){const tm=T[f.t],open=ui.fs===i&&!f.w,yw=n=>P.lang==='it'?(n>1?'anni':'anno'):(n>1?'yrs':'yr');
