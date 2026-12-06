@@ -107,7 +107,7 @@ function spin(mode){if(ui.busy)return;const ok=wheelIds();let tm,p;
 function partOvr(sl){let w=0,s=0;sl.forEach((x,i)=>{if(x==null)return;const v=ncaaScale()?cvR(x):x;w+=WT[C.pos][i];s+=WT[C.pos][i]*v});return w?Math.min(99,Math.round(35+64*(s/w)/11)):null}
 const slotVals=()=>C.slots.map(s=>s?s.v:null);
 function lock(i){if(!C.spin||C.slots[i])return;const o0=partOvr(slotVals());C.slots[i]={v:C.spin.r[i],n:C.spin.n,t:C.spin.t};C.spin=null;const o1=partOvr(slotVals());ui.od={d:o0==null?0:o1-o0,k:Date.now()};
- if(C.slots.every(Boolean)){C.spec=[];for(let k=0;k<2;k++)if(R()<.15){const f=[...Array(10).keys()].filter(x=>!C.spec.includes(x)&&C.slots[x].v<11);if(f.length)C.spec.push(pick(f))}ui.specNew=C.spec.length?1:0;C.pot=C.slots.map(s=>s.v);const dn=C.start==='col'?[2,4]:[1,2];C.cur=C.pot.map(v=>Math.max(0,v-ri(dn[0],dn[1])));
+ if(C.slots.every(Boolean)){C.spec=[];for(let k=0;k<3;k++)if(R()<[.5,.25,.15][k]){const f=[...Array(10).keys()].filter(x=>!C.spec.includes(x)&&C.slots[x].v<11);if(f.length)C.spec.push(pick(f))}ui.specNew=C.spec.length?1:0;C.pot=C.slots.map(s=>s.v);const dn=C.start==='col'?[2,4]:[1,2];C.cur=C.pot.map(v=>Math.max(0,v-ri(dn[0],dn[1])));
   phase('built')}else{save();render()}}
 
 /* ---------- college ---------- */
@@ -529,7 +529,7 @@ function scBuild(){const sp=C.spin,n=C.slots.filter(Boolean).length,busy=ui.busy
  <div class="slots">${C.slots.map(s=>`<i class="${s?'f':''}"></i>`).join('')}</div>${n?`<button class="btn sm ghost rebtn" id="rebuildBtn" onclick="askRebuild()">↺ ${t('rebuild')}</button>`:''}</section>
  <p class="mute small pad1">${t('scale')}</p>
  ${sp?'':actions(`<button class="btn pri full" id="spinBtn" ${busy?'disabled':''} onclick="spin()">${busy?t('spinning'):t('spin')}</button>`)}`}
-function scBuilt(){const sh=ui.specNew;ui.specNew=0;return`${hdr(t('builtT'))}${C.spec&&C.spec.length?`<section class="card specb${sh?' new':''}"><div class="kick">✦ ${t(C.spec.length>1?'specT2':'specT')}</div><h3>${C.spec.map(i=>esc(trn(i))).join(' · ')}</h3><p class="mute small">${t('specD')}</p></section>`:''}${card({shine:true})}
+function scBuilt(){const sh=ui.specNew;ui.specNew=0;return`${hdr(t('builtT'))}${C.spec&&C.spec.length?`<section class="card specb${sh?' new':''}"><div class="kick">✦ ${t(C.spec.length>2?'specT3':C.spec.length>1?'specT2':'specT')}</div><h3>${C.spec.map(i=>esc(trn(i))).join(' · ')}</h3><p class="mute small">${t('specD')}</p></section>`:''}${card({shine:true})}
  <section class="card"><h3>${t('fromWho')}</h3><div class="src">${C.slots.map((s,i)=>`<div><span>${trn(i)}${specM(i)}</span><small>${esc(s.n)} · ${esc(tname(s.t))}</small><b class="g ${gcls(s.v)}">${GR[s.v]}</b></div>`).join('')}</div></section>
  <p class="mute small pad1">${t(C.start==='col'?'builtNoteCol':'builtNoteNba')}</p>
  ${actions(`<button class="btn sm" id="rebuildBtn" onclick="askRebuild()">↺ ${t('rebuild')}</button>`+(C.start==='col'?`<button class="btn pri full" onclick="toRecruit(false)">${t('toRecruit')}</button>`:`<button class="btn pri full" onclick="toCombine()">${t('toCombine')}</button>`))}`}
