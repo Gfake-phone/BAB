@@ -103,16 +103,18 @@ const _mb=modsBox;modsBox=function(S){const w=S.mods.filter(m=>m.wait>0),now=S.m
  return h?h.replace('</div></section>',chips+'</div></section>'):`<section class="card"><h3>${t('activeT')}</h3><div class="chips">${chips}</div></section>`};
 
 /* --- block recap: W/L pills, averages, best night, streak --- */
-blockTable=function(S){const rows=S.log.slice(S.bs,S.g);if(!rows.length)return evResCard(S);const L=rows.map(r=>r.ln).filter(Boolean),w=rows.filter(r=>r.win).length,av=k=>L.length?f1(L.reduce((a,x)=>a+x[k],0)/L.length):'–',WL=t('wl');
+function blkCard(S,a,b,cur){const rows=S.log.slice(a,b);if(!rows.length)return'';const L=rows.map(r=>r.ln).filter(Boolean),w=rows.filter(r=>r.win).length,av=k=>L.length?f1(L.reduce((a,x)=>a+x[k],0)/L.length):'–',WL=t('wl');
  let best=null;rows.forEach(r=>{if(r.ln&&(!best||r.ln.pts+r.ln.reb+r.ln.ast>best.ln.pts+best.ln.reb+best.ln.ast))best=r});
  let st=0,last=S.log.length?S.log[S.log.length-1].win:null;for(let j=S.log.length-1;j>=0&&S.log[j].win===last;j--)st++;
- const tmN=S.k==='col'?S.team:T[S.team].name.split(' ').slice(-1)[0],note=st>=3?(last?t('rcHot',{n:st,t:tmN}):t('rcCold',{n:st})):'';
- return evResCard(S)+`<section class="card rc"><div class="row2"><span class="rck">${t('rcGames',{a:S.bs+1,b:S.g})}</span><b class="rcrec">${w}-${rows.length-w}</b></div>
+ const tmN=S.k==='col'?S.team:T[S.team].name.split(' ').slice(-1)[0],note=cur&&st>=3?(last?t('rcHot',{n:st,t:tmN}):t('rcCold',{n:st})):'';
+ return`<section class="card rc"><div class="row2"><span class="rck">${t('rcGames',{a:a+1,b:b})}</span><b class="rcrec">${w}-${rows.length-w}</b></div>
  <div class="wlp">${rows.map(r=>`<span class="${r.win?'w':'l'}${r.km?' km':''}">${WL[r.win?0:1]}</span>`).join('')}</div>
  <div class="rcl">${L.length?`<b>${av('pts')}</b> ${t('h_pts')} · <b>${av('reb')}</b> ${t('h_reb')} · <b>${av('ast')}</b> ${t('h_ast')}`:t('rcOut')}</div>
  ${best?`<div class="rcb">${esc(t('rcBest',{p:best.ln.pts,r:best.ln.reb,a:best.ln.ast,o:oppName(best.o)}))}</div>`:''}${note?`<div class="rcn">${esc(note)}</div>`:''}
- <details class="rcd"><summary>${t('rcBox')}</summary><div class="tw"><table class="bt"><tr><th>#</th><th>${t('h_opp')}</th><th></th><th>${t('h_score')}</th><th>${t('h_pts')}</th><th>${t('h_reb')}</th><th>${t('h_ast')}</th></tr>
- ${rows.map((r,j)=>`<tr><td class="mute">${S.bs+j+1}</td><td class="ell">${esc(oppName(r.o))}${r.km?' <span class="star">★</span>':''}${r.cup?` <span class="ctag">${t('cupTag')}</span>`:''}</td><td><span class="res ${r.win?'w':'l'}">${WL[r.win?0:1]}</span></td><td class="mute">${r.us}-${r.th}</td>${r.ln?`<td><b>${r.ln.pts}</b></td><td>${r.ln.reb}</td><td>${r.ln.ast}</td>`:`<td colspan="3" class="mute">${t('out')}</td>`}</tr>`).join('')}</table></div></details></section>`};
+ <details class="rcd"${cur?' open':''}><summary>${t('rcBox')}</summary><div class="tw"><table class="bt"><tr><th>#</th><th>${t('h_opp')}</th><th></th><th>${t('h_score')}</th><th>${t('h_pts')}</th><th>${t('h_reb')}</th><th>${t('h_ast')}</th></tr>
+ ${rows.map((r,j)=>`<tr><td class="mute">${a+j+1}</td><td class="ell">${esc(oppName(r.o))}${r.km?' <span class="star">★</span>':''}${r.cup?` <span class="ctag">${t('cupTag')}</span>`:''}</td><td><span class="res ${r.win?'w':'l'}">${WL[r.win?0:1]}</span></td><td class="mute">${r.us}-${r.th}</td>${r.ln?`<td><b>${r.ln.pts}</b></td><td>${r.ln.reb}</td><td>${r.ln.ast}</td>`:`<td colspan="3" class="mute">${t('out')}</td>`}</tr>`).join('')}</table></div></details></section>`}
+/* every 9-game block stays on screen, newest first */
+blockTable=function(S){let h=evResCard(S)+blkCard(S,S.bs,S.g,true);for(let a=S.bs-BLK;a>=0;a-=BLK)h+=blkCard(S,a,a+BLK,false);return h};
 
 render();
 
