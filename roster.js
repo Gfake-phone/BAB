@@ -61,7 +61,7 @@ function aiTrades(kind){if(!C.rost)return 0;const me=myTm(),n=kind==='off'?ri(3,
 const _fsR=finishSeason;finishSeason=function(){const S=C.S;
  if(S&&S.k==='nba'&&C.chem){const me=S.team,P_=S.post||{},wins=(P_.rounds||[]).filter(r=>r.win).length;
   TIDS.forEach(x=>{let d=x===me?(S.w/S.n-.5)*30+wins*2+(P_.champ?8:0)+(P_.out&&P_.out.k==='missed'?-5:0)+gauss()*3:(C.str[x]-.5)*30+gauss()*6;d+=(60-chemOf(x))*.15;chemAdd(x,Math.round(d))});
-  aiTrades('off');if(chemOf(me)<35&&C.nba.c.y>1&&R()<.45)C.chemTr=1}
+  aiTrades('off');if(chemOf(me)<35&&C.nba.c.y>1&&!C.nba.c.nt&&R()<.45)C.chemTr=1}
  return _fsR.apply(this,arguments)};
 const _anR=afterNBA;afterNBA=function(){if(C.chemTr){C.chemTr=0;const old=C.nba.t,o=oC();
  if(C.nba.c.y>0&&!(C.age>=40||(C.age>=38&&o<80))){const to=pick(TIDS.filter(x=>x!==old&&chemOf(x)>=50).concat(TIDS.filter(x=>x!==old)).slice(0,12)),cand=plist(to).filter(p=>p.pos===C.pos);

@@ -131,7 +131,7 @@ function tickMods(){C.S.mods.forEach(m=>{if(m.left<900)m.left--});C.S.mods=C.S.m
 function newSeason(k){const isC=k==='col',n=isC?31:82;const S={k,n,g:0,w:0,l:0,log:[],L:[],mods:[],inj:0,pend:null,bs:0,be:0,kmAt:-1,stage:'reg',post:null,evUsed:[],traded:0};
  if(isC){const col=COL[C.col];S.team=col.n;S.ts=clamp(.42+col.p*.05+gauss()*.05,.3,.78);S.min=colMin(col.p,oCv(),C.cyear);
   const others=COLLEGES.filter(c=>c[0]!==col.n).map(c=>c[0]);S.opp=Array.from({length:n},()=>pick(others))}
- else{driftTeams();const me=C.nba.t,rookie=!C.hist.some(h=>h.k==='nba');S.team=me;S.ts=C.str[me];S.min=Math.round(clamp(8+(oC()-55)*.95-(rookie?2:0),8,37));
+ else{driftTeams();const me=C.nba.t,rookie=!C.hist.some(h=>h.k==='nba');S.team=me;S.ts=C.str[me];S.min=Math.round(clamp(8+(oC()-55)*.95-(rookie?2:0),8,37));if(C.nba.c&&C.nba.c.st)S.min=Math.max(S.min,27);if(C.nba.c&&C.nba.c.nt)S.traded=1;
   const others=TIDS.filter(x=>x!==me);S.opp=Array.from({length:n},()=>pick(others));
   const cf=shuffle(TIDS.filter(x=>x!==me&&T[x].conf===T[me].conf));for(let j=0;j<4;j++)S.opp[10+j]=cf[j];S.cup={w:0,l:0,st:'grp',rounds:[],idx:0}}
  const cnt=isC?ri(1,2):ri(2,3),lo=isC?5:8,hi=n-6,set=[];let dead=-1;
@@ -370,11 +370,34 @@ function startNBA(){C.lvl='nba';C.tier=0;C.news=null;phase('ready')}
 function afterNBA(){const o=oC();if(C.age>=40||(C.age>=38&&o<80)){retire({k:'r_age',v:{a:C.age}});return}
  if(C.nba.c.y<=0){C.fa=genFA();if(!C.fa.length){retire({k:'r_noOffers',v:{a:C.age}});return}phase('fa')}else phase('ready')}
 function genFA(){const o=oC();if(o<52||(o<58&&C.age>=33))return[];const base=clamp((o-62)*1.9,1.2,62),yb=C.age<29?ri(3,5):C.age<33?ri(2,3):1;
- const mk=(tm,k,m)=>({t:tm,k,y:clamp(yb+ri(-1,1),1,5),sal:Math.round(base*m*(.95+R()*.1)*10)/10});
+ const mk=(tm,k,m)=>{const sal=Math.round(base*m*(.95+R()*.1)*10)/10,p=k==='own'?6:5;return{t:tm,k,y:clamp(yb+ri(-1,1),1,5),sal,base:sal,p,pm:p,st:0,nt:0,w:0}};
  const me=C.nba.t,cont=TIDS.filter(x=>x!==me).sort((a,b)=>C.str[b]-C.str[a]).slice(0,6),c=pick(cont),pay=pick(TIDS.filter(x=>x!==me&&x!==c&&!cont.slice(0,3).includes(x)));
  return[mk(me,'own',1),mk(c,'cont',.85),mk(pay,'pay',1.15)]}
-const ctr=c=>t('contract',{y:c.y,s:f1(c.sal)});
-function sign(i){const f=C.fa[i];const moved=f.t!==C.nba.t;C.nba.t=f.t;C.nba.c={y:f.y,sal:f.sal};C.fa=null;C.news={k:moved?'news_fa':'news_resign',v:{t:T[f.t].name,c:ctr(f)}};phase('ready')}
+const ctr=c=>t('contract',{y:c.y,s:f1(c.sal)})+(c.st?' · '+t('ctSt'):'')+(c.nt?' · '+t('ctNt'):'');
+function sign(i){const f=C.fa[i];if(!f||f.w)return;const moved=f.t!==C.nba.t;C.nba.t=f.t;C.nba.c={y:f.y,sal:f.sal,st:f.st?1:0,nt:f.nt?1:0};C.fa=null;ui.fs=null;ui.faMsg=null;C.news={k:moved?'news_fa':'news_resign',v:{t:T[f.t].name,c:ctr(f)}};phase('ready')}
+/* contract talks: every change spends the team's patience; at zero the team walks away */
+const FA_COST={sal:1,y:1,st:2,nt:2};
+function faSel(i){const f=C.fa[i];if(!f||f.w)return;ui.fs=ui.fs===i?null:i;ui.faMsg=null;render()}
+function faMod(i,k,d){const f=C.fa[i];if(!f||f.w)return;const cost=FA_COST[k];let v;
+ const step=Math.max(.1,Math.round(f.base)/10);
+ if(k==='sal'){v=Math.round((f.sal+d*step)*10)/10;if(v<f.base*.5-.001||v>f.base*2+.001)return}
+ else if(k==='y'){v=f.y+d;if(v<1||v>5)return}
+ else v=f[k]?0:1;
+ if(f.p-cost<=0){const alive=C.fa.filter(x=>!x.w).length;
+  if(alive>1){f.w=1;f.p=0;ui.fs=null;ui.faMsg=t('faGone',{t:T[f.t].name})}else ui.faMsg=t('faLast');
+  save();render();return}
+ f.p-=cost;ui.faMsg=null;
+ if(k==='sal')f.sal=v;else if(k==='y')f.y=v;else f[k]=v;
+ save();render()}
+function faCard(f,i){const tm=T[f.t],open=ui.fs===i&&!f.w,yw=n=>P.lang==='it'?(n>1?'anni':'anno'):(n>1?'yrs':'yr');
+ const dots='●'.repeat(Math.max(0,f.p))+'○'.repeat(Math.max(0,(f.pm||f.p)-f.p));
+ const bd=(f.st?`<em class="fab">${t('ctSt')}</em>`:'')+(f.nt?`<em class="fab">${t('ctNt')}</em>`:'');
+ const hd=`<button class="offer" style="--oc:${tm.c1}" id="fa${i}" onclick="faSel(${i})" aria-expanded="${open}"><span class="sw"></span><span class="oi"><b>${esc(tm.name)}</b><small>${t('off_'+f.k)}</small>${bd?`<span class="fabs">${bd}</span>`:''}</span><span class="or"><b>$${f1(f.sal)}M</b><small>${f.y} ${yw(f.y)}</small></span></button>`;
+ if(f.w)return`<div class="fac gone">${hd.replace('class="offer"','class="offer" disabled')}<div class="fapat">${t('faWd')}</div></div>`;
+ const wr=n=>f.p-n<=0,cs=n=>wr(n)?`<small class="risk">${t('faRisk')}</small>`:`<small>${t('faCost',{n})}</small>`;
+ const row=(lb,val,k,cost)=>`<div class="farow"><span>${lb}${cs(cost)}</span><div class="fastep"><button class="btn sm" id="fa${k}m${i}" onclick="faMod(${i},'${k}',-1)">−</button><b>${val}</b><button class="btn sm" id="fa${k}p${i}" onclick="faMod(${i},'${k}',1)">+</button></div></div>`;
+ const tg=(lb,k,cost)=>`<div class="farow"><span>${lb}${cs(cost)}</span><button class="btn sm fatg ${f[k]?'on':''}" id="fa${k}${i}" onclick="faMod(${i},'${k}',0)">${f[k]?t('faOn'):t('faOff')}</button></div>`;
+ return`<div class="fac ${open?'open':''}">${hd}<div class="fapat" title="${t('faPat')}">${t('faPat')} <span class="fad">${dots}</span></div>${open?`<div class="fapanel">${row(t('faSal'),'$'+f1(f.sal)+'M','sal',FA_COST.sal)}${row(t('faYrs'),f.y+' '+yw(f.y),'y',FA_COST.y)}${tg(t('ctSt'),'st',FA_COST.st)}${tg(t('ctNt'),'nt',FA_COST.nt)}<p class="mute small">${t('faHint')}</p><button class="btn pri full" id="faS${i}" onclick="sign(${i})">${t('faSign')}</button></div>`:''}</div>`}
 function askTrade(){ui.dlg={t:t('tradeQ'),ok:'doTrade'};render()}
 function doTrade(){if(C.tradeSi===C.si)return;C.tradeSi=C.si;const old=C.nba.t,cont=TIDS.filter(x=>x!==old).sort((a,b)=>C.str[b]-C.str[a]).slice(0,8);
  const tm=R()<.7?pick(cont):pick(TIDS.filter(x=>x!==old));C.nba.t=tm;C.news={k:'news_traded',v:{o:T[old].name,t:T[tm].name}};save();render()}
@@ -603,7 +626,7 @@ function scDraft(){const d=C.draft,tm=T[d.t];return`<div class="draftbg"><div cl
  ${d.k<=60?`<p>${t('pickLine',{k:d.k,t:tm.name})}</p><div class="dav">${portrait(C.look,[tm.c1,tm.c2],"big")}</div><h1 class="dn">${esc(C.name)}</h1><div class="dteam" style="--tc:${tm.c1}">${esc(tm.name)}</div><div class="pill">${t(d.k<=30?'round1':'round2')} · #${d.k}</div>`:
  `<h1 class="dn">${t('undrafted')}</h1><p>${t('undraftedD',{t:tm.name})}</p>`}
  ${C.conv?`<div class="conv"><div class="kick">${t('convT')}</div><div class="dev">${C.conv.b} → ${C.conv.a}</div><p class="mute small">${t('convD')}</p></div>`:''}<div class="kv"><span>${t('rookieDeal')}</span><b>${ctr(C.nba.c)}</b></div></div>${actions(`<button class="btn pri full" id="startNBA" onclick="startNBA()">${t('startNBA')}</button>`)}`}
-function scFA(){return`${hdr(t('faT'))}<p class="mute pad1">${t('faD',{a:C.age,o:oC()})}</p><div class="stack">${C.fa.map((f,i)=>{const tm=T[f.t];return`<button class="offer" style="--oc:${tm.c1}" id="fa${i}" onclick="sign(${i})"><span class="sw"></span><span class="oi"><b>${esc(tm.name)}</b><small>${t('off_'+f.k)}</small></span><span class="or"><b>$${f1(f.sal)}M</b><small>${f.y} ${P.lang==='it'?(f.y>1?'anni':'anno'):(f.y>1?'yrs':'yr')}</small></span></button>`}).join('')}</div>`}
+function scFA(){return`${hdr(t('faT'))}<p class="mute pad1">${t('faD',{a:C.age,o:oC()})}</p><p class="mute small pad1">${t('faNeg')}</p>${ui.faMsg?`<div class="fam">${esc(ui.faMsg)}</div>`:''}<div class="stack">${C.fa.map(faCard).join('')}</div>`}
 function scRetired(){const r=C.ret,p=r.gp||1,li=legIdx(r.legacy);return`<div class="draftbg"><div class="dav">${portrait(C.look,jc(),"big")}</div><div class="kick">${t('retT')}</div><h1 class="dn">${esc(C.name)}</h1><p class="mute">${esc(r.msg?t(r.msg.k,r.msg.v):'')}</p>
  <div class="pill ${r.hof?'gold':''}">${r.hof?t('hofIn'):t('hofOut')}</div></div>
  <div class="tiles"><div class="tile"><b>${r.seasons}</b><small>${t('t_seasons')}</small></div><div class="tile"><b>${Math.round(r.pts).toLocaleString(P.lang)}</b><small>${t('t_pts')}</small></div><div class="tile"><b>${esc(t('leg')[li])}</b><small>${t('t_legacy')}</small></div>
