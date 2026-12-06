@@ -45,4 +45,18 @@ const _ttC=tabTeam;tabTeam=function(){const S=C.S;if(!S||S.k!=='col'||!CP[S.team
  <div class="ptl">${gr.map((g,j)=>`<div class="pt"><small>${t('tmG')[j]}</small><b class="g ${gcls(GR.indexOf(g))}">${g}</b></div>`).join('')}</div></section>
  <section class="card"><div class="mmk">${t('tmStart')}</div><div class="crt">${st.map((p,j)=>`<div class="cp${p.me?' bme':''}" style="left:${spots[j][0]}%;top:${spots[j][1]}%">${jerI(col.c,'#fff')}<b>${p.o}</b><small>${esc(lastN(p.n))}</small></div>`).join('')}</div></section>
  <section class="card"><div class="mmk">${t('tmBench')} <small class="mute">· ${t('rost10')}</small></div>${bench.map(p=>`<div class="kv"><span>${esc(p.n)} <small class="mute">${t('posSh')[p.pos]}</small></span><b>${p.o}</b></div>`).join('')}</section>`};
+
+/* chemistry level -> bonus / malus (team %, traits, season development) */
+const CHFX=[{tm:-.04,tr:{iq:-1,clu:-1},dv:-1},{tm:-.02,tr:{clu:-1},dv:0},{tm:.01,tr:{},dv:0},{tm:.03,tr:{iq:1,clu:1,pas:1},dv:1}];
+Object.assign(I18N.en,{mod_chem:'CHEMISTRY',chemFxT:'EFFECTS',chemFxL:['Team −4% · IQ −1 · Clutch −1 · Development −1','Team −2% · Clutch −1','Team +1%','Team +3% · IQ +1 · Clutch +1 · Passing +1 · Development +1']});
+Object.assign(I18N.it,{mod_chem:'CHIMICA',chemFxT:'EFFETTI',chemFxL:['Squadra −4% · QI −1 · Clutch −1 · Sviluppo −1','Squadra −2% · Clutch −1','Squadra +1%','Squadra +3% · QI +1 · Clutch +1 · Passaggio +1 · Sviluppo +1']});
+const chemNow=()=>{const S=C.S;if(!S)return null;if(S.k==='nba')return C.chem?chemOf(S.team):null;if(S.k==='col')return cchemGet(S.team);return null};
+function chemSync(){const S=C.S,c=chemNow();if(!S||c==null||!S.mods)return;const lv=chemLvI(c),cur=S.mods.find(m=>m.k==='chem');if(cur&&cur.lv===lv)return;
+ S.mods=S.mods.filter(m=>m.k!=='chem');const f=CHFX[lv],tr={};for(const k in f.tr)tr[rix(k)]=f.tr[k];S.mods.push({k:'chem',tr,tm:f.tm,left:999,lv})}
+const fxRow=c=>{const lv=chemLvI(c);return`<div class="small chfx"><b>${t('chemFxT')}</b> · ${esc(t('chemFxL')[lv])}</div>`};
+const _ccF=chemCard;chemCard=function(x){return _ccF(x).replace(/<\/section>$/,fxRow(chemOf(x))+'</section>')};
+const _ccV=chemCardV;chemCardV=function(c){return _ccV(c).replace(/<\/section>$/,fxRow(c)+'</section>')};
+[['simGame',()=>simGame,f=>{simGame=f}],['postGame',()=>postGame,f=>{postGame=f}],['modsBox',()=>modsBox,f=>{modsBox=f}]].forEach(([n,g,s])=>{const o=g();s(function(){chemSync();return o.apply(this,arguments)})});
+const _nsF=newSeason;newSeason=function(){_nsF.apply(this,arguments);chemSync()};
+const _fsF=finishSeason;finishSeason=function(){const c=chemNow();if(c!=null)C.dp=Math.max(0,(C.dp||0)+CHFX[chemLvI(c)].dv);return _fsF.apply(this,arguments)};
 render();
