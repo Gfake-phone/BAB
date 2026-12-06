@@ -266,7 +266,7 @@ Object.assign(I18N.it,{stabs:['STAGIONE','GIOCATORE','SQUADRA','CARRIERA'],ltN:[
  crTiles:['PPG','RPG','APG','ANELLI','MVP','ALL-STAR','ALL-NBA'],crTop:'LE TUE CARRIERE MIGLIORI',crNone:'Finisci una carriera per iniziare la tua classifica di tutti i tempi.',crMore:v=>`Ancora ${v.n} punti legacy per entrare nella tua top ${v.k}`,crStory:'LA STORIA',crCur:'ORA'});
 I18N.it.tmG[0]='ESTERNI';
 const lastN=n=>{const w=n.split(' ');let x=w.pop();if(/^(Jr\.?|Sr\.?|II|III|IV)$/.test(x)&&w.length)x=w.pop();return x};
-const ovrG=o=>GR[clamp(Math.round((o-52)/4),0,11)];
+const ovrG=o=>GR[o>=99?11:clamp(Math.floor((o-52)/4.18),0,10)];
 function legBar(){const l=legacy(),i=legIdx(l),nx=LTH[i+1],a=LTH[i],pc=nx?clamp((l-a)/(nx-a),0,1):1;
  return`<section class="lgb"><div class="row2"><span class="lgk">${t('ltT')} · <b>${t('ltN')[i]}</b></span><span class="lgp">${t('ltPts',{n:Math.round(l)})}</span></div><div class="lgt"><i style="width:${pc*100}%"></i>${LTH.slice(1).map((x,j)=>`<s style="left:${(j+1)/5*100}%"></s>`).join('')}</div>
  <small>${nx?t('ltNext',{n:Math.ceil(nx-l),t:t('ltN')[i+1]}):t('ltTop')}</small></section>`}

@@ -28,7 +28,7 @@ const byCat=idx=>CATS.map(c=>[c,idx.filter(i=>catOf(i)===c)]).filter(x=>x[1].len
 const catH=c=>`<div class="cath" style="--cc:${CATC[c]}">${t('catN')[c]}</div>`;
 const isSpec=i=>!!(C.spec&&C.spec.includes(i));
 const specM=i=>isSpec(i)?`<em class="spm" title="${esc(t('specT'))}">✦</em>`:'';
-const WT={E:[1.3,1.1,1.1,1,.9,.9,1,1.1,.8,1],L:[1.1,1.2,1,1.2,.9,1,.9,.8,1,1]};
+const WT={E:[1,1,1,1,1,1,1,1,1,1],L:[1,1,1,1,1,1,1,1,1,1]};
 const SCO={E:[0,1,7],L:[0,6,8]};
 const dec=s=>[...s].map(c=>parseInt(c,12));
 const T={};TEAMS.forEach(x=>{const p=s=>s?s.split('|').map(y=>{const[n,r]=y.split(':');return{n,r:dec(r)}}):[];T[x[0]]={id:x[0],name:x[1],conf:x[2],c1:x[3],c2:x[4],H:{E:p(x[5]),L:p(x[6])},C:{E:p(x[7]),L:p(x[8])}}});
@@ -53,10 +53,10 @@ function phase(p){C.phase=p;save();go(p)}
 
 /* ---------- stats model ---------- */
 function rates(pos,r){const n=i=>(r[i]||0)/11;
- if(pos==='E'){const sc=.3*n(0)+.25*n(1)+.25*n(7)+.1*n(2)+.1*n(5);
-  return{pts:6+26*sc,ast:1+9*(.6*n(3)+.2*n(2)+.2*n(9)),reb:2.5+4*(.6*n(5)+.4*n(6)),stl:.4+1.8*n(6),blk:.1+.7*n(5)*n(6),fg:.40+.10*(.5*n(7)+.5*n(1)),tp:.27+.16*n(0)}}
- const sc=.35*n(0)+.25*n(8)+.2*n(6)+.1*n(5)+.1*n(4);
- return{pts:5+24*sc,reb:5+9*n(1),ast:.8+6*n(7),blk:.3+3*n(2),stl:.3+1*n(3),fg:.46+.14*(.6*n(8)+.4*n(0)),tp:.22+.17*n(6)}}
+ if(pos==='E'){const sc=.22*n(0)+.2*n(1)+.2*n(7)+.1*n(2)+.08*n(4)+.1*n(8)+.1*n(5);
+  return{pts:6+26*sc,ast:1+9*(.5*n(3)+.25*n(2)+.25*n(9)),reb:2.5+4*(.5*n(5)+.3*n(6)+.2*n(9)),stl:.4+1.8*(.6*n(6)+.2*n(4)+.2*n(9)),blk:.1+.7*n(5)*n(6),fg:.40+.10*(.4*n(7)+.4*n(1)+.2*n(8)),tp:.27+.16*n(0)}}
+ const sc=.28*n(0)+.2*n(8)+.18*n(6)+.12*n(5)+.12*n(4)+.1*n(9);
+ return{pts:5+24*sc,reb:5+9*(.7*n(1)+.15*n(5)+.15*n(4)),ast:.8+6*(.7*n(7)+.3*n(9)),blk:.3+3*(.8*n(2)+.2*n(4)),stl:.3+1*(.7*n(3)+.3*n(9)),fg:.46+.14*(.5*n(8)+.35*n(0)+.15*n(5)),tp:.22+.17*n(6)}}
 function gline(rt,min,mult){const f=min/36*mult,c=x=>Math.max(0,Math.round(x*f*Math.exp(gauss()*.3)));return{pts:c(rt.pts),reb:c(rt.reb),ast:c(rt.ast),stl:c(rt.stl),blk:c(rt.blk)}}
 function agg(L,rt){const g=L.length||1,s=k=>L.reduce((a,x)=>a+x[k],0)/g;return{gp:L.length,ppg:s('pts'),rpg:s('reb'),apg:s('ast'),spg:s('stl'),bpg:s('blk'),fg:clamp(rt.fg+gauss()*.015,.3,.7),tp:clamp(rt.tp+gauss()*.02,.15,.5),hi:Math.max(0,...L.map(x=>x.pts))}}
 const score=(s,wp,k)=>s.ppg+1.1*s.rpg+1.6*s.apg+2*s.spg+1.5*s.bpg+k*wp;
