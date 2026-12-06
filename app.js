@@ -72,7 +72,7 @@ function develop(){
 function driftTeams(){TIDS.forEach(x=>C.str[x]=clamp(.5+(C.str[x]-.5)*.72+gauss()*.07,.22,.76))}
 function legacy(){const a=k=>C.aw[k]||0,N=C.hist.filter(h=>h.k==='nba'),pts=N.reduce((s,h)=>s+h.ppg*h.gp,0);
  return 14*a('mvp')+9*a('nbaChamp')+6*a('fmvp')+6*a('allNba1')+4*a('allNba2')+3*a('allNba3')+2*a('allStar')+4*a('dpoy')+2*a('clutch')+1.5*a('allDef1')+a('allDef2')+3*a('roy')+3*a('scoring')+2*a('cup')+a('cupMvp')+.5*a('tpc')+.5*a('dunkC')+a('asgMvp')+pts/1500+N.length*.5}
-const legIdx=l=>l>=120?5:l>=80?4:l>=45?3:l>=25?2:l>=10?1:0;
+const legIdx=l=>l>=260?5:l>=150?4:l>=85?3:l>=40?2:l>=14?1:0;
 
 /* ---------- setup & build ---------- */
 function newCareer(){if(C&&C.phase!=='retired'){ui.dlg={t:(P.lang==='it'?`Iniziare una nuova carriera? Quella di ${C.name} andrà persa.`:`Start a new career? ${C.name}'s career will be lost.`),ok:'reallyNew'};render();return}reallyNew()}
@@ -317,10 +317,10 @@ function asbCard(){const A=C.S.asb;let h=`<section class="card alert asb"><div c
  return h+'</section>'}
 
 /* end of season */
-function calcTier(h){const a=h.aw;let x=0;
- if(a.includes('allStar')||h.ovr>=78||h.ppg>=20)x=1;
- if(a.some(z=>['mvp','allNba1','allNba2'].includes(z))||(h.ovr>=86&&h.ppg>=24))x=2;
- const lg=legacy();if((x>=1&&lg>=45)||(x===2&&a.includes('mvp')&&lg>=30))x=3;return x}
+function calcTier(h){const a=h.aw,lg=legacy(),n=C.hist.filter(z=>z.k==='nba').length,top=a.some(z=>['mvp','allNba1'].includes(z)),mvps=C.aw.mvp||0;let x=0;
+ if(a.includes('allStar')||h.ovr>=80||h.ppg>=22)x=1;
+ if(lg>=30&&(top||a.includes('allNba2')||(h.ovr>=88&&h.ppg>=26)))x=2;
+ if(n>=8&&((x>=1&&lg>=100)||(x===2&&mvps>=2&&lg>=70)))x=3;return x}
 function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(C.pos,C.cur),P_=S.post;
  const st=agg(S.L,rt),po=P_&&P_.PL.length?agg(P_.PL,rt):null,wp=S.w/S.n,aw=[];let dp=0;
  const vals={ppg:st.ppg,rpg:st.rpg,apg:st.apg,w:S.w},goals=S.goals.map((g,i)=>[g[0],g[1],vals[g[0]],vals[g[0]]>=g[1],goalLv(S,i)]),met=goals.filter(g=>g[3]).length;dp+=goalDp(S,goals.map(g=>g[3]));
@@ -405,7 +405,7 @@ function doTrade(){if(C.tradeSi===C.si)return;C.tradeSi=C.si;const old=C.nba.t,c
 function askRetire(){ui.dlg={t:t('retireQ'),ok:'retireNow'};render()}
 function retireNow(){retire({k:'r_own'})}
 function retire(msg){const N=C.hist.filter(h=>h.k==='nba'),tot=k=>N.reduce((a,h)=>a+h[k]*h.gp,0),gp=N.reduce((a,h)=>a+h.gp,0),lg=legacy();
- C.ret={msg,gp,pts:tot('ppg'),reb:tot('rpg'),ast:tot('apg'),legacy:Math.round(lg),hof:lg>=45,seasons:N.length};
+ C.ret={msg,gp,pts:tot('ppg'),reb:tot('rpg'),ast:tot('apg'),legacy:Math.round(lg),hof:lg>=100&&N.length>=8,seasons:N.length};
  const albo=store.get(ALBO)||[];albo.push({name:C.name,pos:C.pos,legacy:C.ret.legacy,hof:C.ret.hof,ppg:gp?C.ret.pts/gp:0,rings:C.aw.nbaChamp||0,mvp:C.aw.mvp||0,seasons:N.length,teams:[...new Set(N.map(h=>h.t))],pot:oP(),when:Date.now()});
  store.set(ALBO,albo.sort((x,y)=>y.legacy-x.legacy).slice(0,30));C.S=null;phase('retired')}
 
