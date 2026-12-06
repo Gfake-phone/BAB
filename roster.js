@@ -30,17 +30,17 @@ const CHM={twoman:[4,-2],full:[3,-2],media:[2,-4],mentor:[3,-1],rival:[2,0],load
 
 /* roster state */
 function rostInit(){if(!C||!C.pool)return;
- if(!C.rost){C.rost={};C.chem={};C.tlog=[];TIDS.forEach(x=>{C.rost[x]=cloneP(T0[x][C.pool]);C.chem[x]=clamp(Math.round(58+gauss()*8),38,80)})}
- TIDS.forEach(x=>{T[x].H=cloneP(T0[x].H);T[x].C=cloneP(T0[x].C);T[x][C.pool]=C.rost[x]})}
-const _rdR=render;render=function(){if(C&&C.pool&&(!C.rost||T[TIDS[0]][C.pool]!==C.rost[TIDS[0]]))rostInit();return _rdR.apply(this,arguments)};
+ if(!C.rost){C.rost={};C.chem={};C.tlog=[];TIDS.forEach(x=>{C.rost[x]=cloneP(T0[x][sp()]);C.chem[x]=clamp(Math.round(58+gauss()*8),38,80)})}
+ TIDS.forEach(x=>{T[x].H=cloneP(T0[x].H);T[x].C=cloneP(T0[x].C);T[x][sp()]=C.rost[x]})}
+const _rdR=render;render=function(){if(C&&C.pool&&(!C.rost||T[TIDS[0]][sp()]!==C.rost[TIDS[0]]))rostInit();return _rdR.apply(this,arguments)};
 const myTm=()=>C&&C.lvl==='nba'&&C.nba?C.nba.t:null;
-const plist=x=>{const p=T[x][C.pool];return p.E.map(q=>({q,pos:'E',o:ovr('E',q.r)})).concat(p.L.map(q=>({q,pos:'L',o:ovr('L',q.r)}))).sort((a,b)=>b.o-a.o)};
+const plist=x=>{const p=T[x][sp()];return p.E.map(q=>({q,pos:'E',o:ovr('E',q.r)})).concat(p.L.map(q=>({q,pos:'L',o:ovr('L',q.r)}))).sort((a,b)=>b.o-a.o)};
 const teamQ=x=>{const l=plist(x).slice(0,8);return l.length?l.reduce((a,p)=>a+p.o,0)/l.length:60};
 const chemOf=x=>C.chem&&C.chem[x]!=null?C.chem[x]:60;
 const chemLvI=c=>c>=75?3:c>=58?2:c>=45?1:0;
 function chemAdd(x,d){if(!C.chem||!d)return;C.chem[x]=clamp(Math.round(chemOf(x)+d),0,100);const ds=d*.0012;C.str[x]=clamp(C.str[x]+ds,.18,.82);if(C.S&&C.S.k==='nba'&&C.S.team===x)C.S.ts=clamp(C.S.ts+ds,.1,.9)}
 function strAdd(x,ds){C.str[x]=clamp(C.str[x]+ds,.18,.82);if(C.S&&C.S.k==='nba'&&C.S.team===x)C.S.ts=clamp(C.S.ts+ds,.1,.9)}
-function swapP(a,pa,b,pb,kind){const qa=teamQ(a),qb=teamQ(b),A=T[a][C.pool],B=T[b][C.pool];
+function swapP(a,pa,b,pb,kind){const qa=teamQ(a),qb=teamQ(b),A=T[a][sp()],B=T[b][sp()];
  A[pa.pos].splice(A[pa.pos].indexOf(pa.q),1);B[pb.pos].splice(B[pb.pos].indexOf(pb.q),1);A[pb.pos].push(pb.q);B[pa.pos].push(pa.q);
  strAdd(a,(teamQ(a)-qa)*.02);strAdd(b,(teamQ(b)-qb)*.02);
  const me=myTm();C.tlog.push({si:C.si,g:C.S?C.S.g:-1,off:kind==='off'?1:0,a,b,pa:pa.q.n,pb:pb.q.n,me:a===me||b===me?1:0});if(C.tlog.length>40)C.tlog=C.tlog.slice(-40)}
@@ -65,7 +65,7 @@ const _fsR=finishSeason;finishSeason=function(){const S=C.S;
  return _fsR.apply(this,arguments)};
 const _anR=afterNBA;afterNBA=function(){if(C.chemTr){C.chemTr=0;const old=C.nba.t,o=oC();
  if(C.nba.c.y>0&&!(C.age>=40||(C.age>=38&&o<80))){const to=pick(TIDS.filter(x=>x!==old&&chemOf(x)>=50).concat(TIDS.filter(x=>x!==old)).slice(0,12)),cand=plist(to).filter(p=>p.pos===C.pos);
-  if(cand.length){const p=cand.sort((a,b)=>Math.abs(a.o-o)-Math.abs(b.o-o))[0],B=T[to][C.pool];B[p.pos].splice(B[p.pos].indexOf(p.q),1);const O=T[old][C.pool];O[p.pos].push(p.q);const w=plist(old).pop();if(w&&w.q!==p.q){O[w.pos].splice(O[w.pos].indexOf(w.q),1);B[w.pos].push(w.q)}
+  if(cand.length){const p=cand.sort((a,b)=>Math.abs(a.o-o)-Math.abs(b.o-o))[0],B=T[to][sp()];B[p.pos].splice(B[p.pos].indexOf(p.q),1);const O=T[old][sp()];O[p.pos].push(p.q);const w=plist(old).pop();if(w&&w.q!==p.q){O[w.pos].splice(O[w.pos].indexOf(w.q),1);B[w.pos].push(w.q)}
    C.tlog.push({si:C.si-1,g:-1,off:1,a:old,b:to,pa:C.name,pb:p.q.n,me:1})}
   C.nba.t=to;chemAdd(old,8);chemAdd(to,-3);_anR.apply(this,arguments);C.news={k:'news_chemTr',v:{o:T[old].name,t:T[to].name}};save();render();return}}
  return _anR.apply(this,arguments)};
@@ -76,7 +76,7 @@ const _meR=makeEvent;makeEvent=function(dead){const S=C.S;if(dead&&S.k==='nba')a
  return ev};
 const _ecR=evChoose;evChoose=function(i){const S=C.S,ev=S&&S.pend;if(!ev||ev.t!=='ev')return _ecR.apply(this,arguments);
  let d=0;if(S.k==='nba'&&C.chem){const m=CHM[ev.e];d=m?m[i]||0:0;const me=S.team;
-  if(ev.e==='trade'&&i===0&&ev.tid){const A=T[ev.tid][C.pool],pa=plist(ev.tid).find(p=>p.q.n===ev.p),mine=plist(me).filter(p=>p.pos===(ev.pp||'E'));
+  if(ev.e==='trade'&&i===0&&ev.tid){const A=T[ev.tid][sp()],pa=plist(ev.tid).find(p=>p.q.n===ev.p),mine=plist(me).filter(p=>p.pos===(ev.pp||'E'));
    if(pa&&mine.length){const pb=mine.sort((x,y)=>Math.abs(x.o-(pa.o-3))-Math.abs(y.o-(pa.o-3)))[0];swapP(me,pb,ev.tid,pa,'ev')}}
   if(ev.e==='dead'){const l=plist(me);if(i===0){const pb=l[Math.min(l.length-1,ri(5,8))],pr=pb&&partner(me,pb.pos,pb.o+5,3,[]);if(pr)swapP(me,pb,pr[0],pr[1],'dead')}
    else{const pb=l[0],pr=pb&&partner(me,pb.pos,pb.o-6,3,[]);if(pr)swapP(me,pb,pr[0],pr[1],'dead')}}
@@ -89,8 +89,8 @@ function tradeRows(L){return L.map(x=>`<div class="trd${x.me?' trm':''}"><span><
 function chemCard(x){const c=chemOf(x),lv=chemLvI(c);return`<section class="card"><div class="mmk">${t('chemT')} — <span class="chl l${lv}">${t('chemLv')[lv]}</span></div><div class="chb"><i class="l${lv}" style="width:${c}%"></i><em style="left:45%"></em></div><div class="chn"><b>${c}</b>/100</div><p class="small mute">${t('chemD')}</p></section>`}
 function mktCard(L,title){return`<section class="card"><div class="mmk">${title||t('mktT')}</div>${L.length?tradeRows(L):`<p class="small mute">${t('mktNone')}</p>`}</section>`}
 const _ttR=tabTeam;tabTeam=function(){const S=C.S;if(!S||S.k!=='nba'||!C.rost)return _ttR.apply(this,arguments);
- const id=S.team,full=T[id][C.pool],keep=plist(id).slice(0,9),cap={E:full.E.filter(q=>keep.some(p=>p.q===q)),L:full.L.filter(q=>keep.some(p=>p.q===q))};
- T[id][C.pool]=cap;let h;try{h=_ttR.apply(this,arguments)}finally{T[id][C.pool]=full}
+ const id=S.team,full=T[id][sp()],keep=plist(id).slice(0,9),cap={E:full.E.filter(q=>keep.some(p=>p.q===q)),L:full.L.filter(q=>keep.some(p=>p.q===q))};
+ T[id][sp()]=cap;let h;try{h=_ttR.apply(this,arguments)}finally{T[id][sp()]=full}
  h=h.replace(`${t('tmBench')}</div>`,`${t('tmBench')} <small class="mute">· ${t('rost10')}</small></div>`);
  const L=C.tlog.filter(x=>x.si===C.si||(x.off&&x.si===C.si-1)).slice(-8).reverse();
  return chemCard(id)+h+mktCard(L)};

@@ -33,7 +33,7 @@ const _ecC=evChoose;evChoose=function(i){const S=C.S,ev=S&&S.pend;let d=0;
 
 function chemCardV(c){const lv=chemLvI(c);return`<section class="card"><div class="mmk">${t('chemT')} — <span class="chl l${lv}">${t('chemLv')[lv]}</span></div><div class="chb"><i class="l${lv}" style="width:${c}%"></i><em style="left:45%"></em></div><div class="chn"><b>${c}</b>/100</div><p class="small mute">${t('cchemD')}</p></section>`}
 const _ttC=tabTeam;tabTeam=function(){const S=C.S;if(!S||S.k!=='col'||!CP[S.team])return _ttC.apply(this,arguments);
- const id=S.team,col=COL[id],pl=CP[id][C.pool],me={n:C.name,o:oCv(),pos:C.pos,me:1};
+ const id=S.team,col=COL[id],pl=CP[id][sp()],me={n:C.name,o:oCv(),pos:C.pos,me:1};
  const all=pl.E.map(p=>({n:p.n,o:ovr('E',p.r),pos:'E',d:p.r[6]})).concat(pl.L.map(p=>({n:p.n,o:ovr('L',p.r),pos:'L',d:p.r[3]}))).sort((a,b)=>b.o-a.o).slice(0,9);
  const E=all.filter(p=>p.pos==='E'),L=all.filter(p=>p.pos==='L');let sE=E.slice(0,3),sL=L.slice(0,2);
  if(C.pos==='E')sE=[me].concat(E).slice(0,3);else sL=[me].concat(L).slice(0,2);

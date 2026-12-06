@@ -284,7 +284,7 @@ function tabPlayer(){const ups=C.slots?C.cur.reduce((a,v,i)=>a+Math.max(0,v-(C.s
  return`<section class="card"><div class="ptl">${tiles}</div>${C.lvl==='nba'&&C.nba?`<div class="kv"><span>${t('pCtr')}</span><b>${ctr(C.nba.c)}</b></div>`:''}</section>
  <section class="card"><div class="mmk">${t('pSpec')}</div><div style="margin:8px 0">${spec}</div><p class="small mute">${t('pSpecD')}</p></section>${pCard()}${compCard()}`}
 function tabTeam(){const S=C.S;if(!S||S.k!=='nba'){const s=S?S.ts:.5;return`<section class="card"><p class="mute">${t('tmCol')}</p><div class="pt big"><b>${ovrG(55+s*45)}</b></div></section>`}
- const id=S.team,tm=T[id],pl=T[id][C.pool],me={n:C.name,o:oCv(),pos:C.pos,me:1},E=pl.E.map(p=>({n:p.n,o:ovr('E',p.r),pos:'E',d:p.r[6]})),L=pl.L.map(p=>({n:p.n,o:ovr('L',p.r),pos:'L',d:p.r[3]}));
+ const id=S.team,tm=T[id],pl=T[id][sp()],me={n:C.name,o:oCv(),pos:C.pos,me:1},E=pl.E.map(p=>({n:p.n,o:ovr('E',p.r),pos:'E',d:p.r[6]})),L=pl.L.map(p=>({n:p.n,o:ovr('L',p.r),pos:'L',d:p.r[3]}));
  E.sort((a,b)=>b.o-a.o);L.sort((a,b)=>b.o-a.o);let sE=E.slice(0,3),sL=L.slice(0,2);
  if(C.pos==='E'){sE=[me].concat(E).slice(0,3)}else{sL=[me].concat(L).slice(0,2)}
  const st=sE.concat(sL),bench=E.concat(L).filter(p=>!st.includes(p)).sort((a,b)=>b.o-a.o),avg=a=>a.length?a.reduce((x,p)=>x+p.o,0)/a.length:60;

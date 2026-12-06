@@ -80,10 +80,12 @@ function reallyNew(){ui.dlg=null;ui.setup={name:'',pos:'E',start:'col',pool:'H',
 function setS(k,v){ui.setup[k]=v;render()}
 function startBuild(){const s=ui.setup,n=(s.name||'').trim()||(P.lang==='it'?'Rookie senza nome':'Nameless Rookie');
  const str={};TIDS.forEach(x=>str[x]=clamp(.5+gauss()*.09,.25,.72));
- C={id:Date.now(),name:n.slice(0,28),pos:s.pos,start:s.start,pool:s.pool,hide:s.hide,phase:'build',slots:Array(10).fill(null),resp:{team:1,player:1},spin:null,
+ C={id:Date.now(),name:n.slice(0,28),pos:s.pos,start:s.start,pool:s.pool,sp:'C',hide:s.hide,phase:'build',slots:Array(10).fill(null),resp:{team:1,player:1},spin:null,
   age:s.start==='col'?18:20,si:0,str,hist:[],aw:{},news:null,dp:0,tier:0,lvl:null,look:randLook(),height:s.pos==='E'?196:211};
  phase('look')}
 const isColDraft=()=>C.start==='col';
+/* the wheel may use all-time players; seasons always use the current ones (older saves keep their pool) */
+const sp=()=>C.sp||C.pool;
 const poolOf=x=>isColDraft()?(CP[x]?CP[x][C.pool][C.pos]:[]):T[x][C.pool][C.pos];
 const wheelIds=()=>(isColDraft()?Object.keys(CP):TIDS).filter(x=>poolOf(x).length);
 const tname=x=>T[x]?T[x].name:x,tcol=x=>T[x]?T[x].c1:COL[x]?COL[x].c:'#888';
@@ -164,7 +166,7 @@ function runBlock(){const S=C.S;
  save();render()}
 function makeEvent(dead){const S=C.S;if(dead)return{t:'ev',e:'dead'};
  const opts=['inj','sac','hot'];if(!S.traded)opts.push('trade','trade');const e=pick(opts),ev={t:'ev',e,n:ri(3,12),m:ri(3,12)};
- if(e==='trade'&&S.k==='nba'){const tm=pick(TIDS.filter(x=>x!==S.team&&T[x][C.pool].E.length));const pl=pick(T[tm][C.pool].E.concat(T[tm][C.pool].L));ev.p=pl.n;ev.tn=T[tm].name}
+ if(e==='trade'&&S.k==='nba'){const tm=pick(TIDS.filter(x=>x!==S.team&&T[x][sp()].E.length));const pl=pick(T[tm][sp()].E.concat(T[tm][sp()].L));ev.p=pl.n;ev.tn=T[tm].name}
  return ev}
 const objOf=(ix,v)=>{const o={};ix.forEach(i=>o[i]=v);return o};
 function evChoose(i){const S=C.S,ev=S.pend;if(!ev||ev.t!=='ev')return;const sc=SCO[C.pos],add=(k,tr,tm,left)=>S.mods.push({k,tr,tm,left});
@@ -262,7 +264,7 @@ function asbNext(){const A=C.S.asb,x=A.q.shift();if(!x){A.st='done';save();rende
  else if(x==='dk'){A.st='dk';A.dk={r:1,ph:'pick',i:0,att:1,ent:[{n:C.name,me:1,s1:[],s2:[]}].concat(rivals(3,'dk').map(n=>({n,me:0,s1:[],s2:[]})))};save();render()}
  else asgPlay()}
 function asbEnd(){const S=C.S;S.asb.st='end';S.pend=null;runBlock()}
-function rivals(n,kind){const out=[];for(const x of shuffle(TIDS.slice())){const ps=T[x][C.pool][kind==='dk'&&R()<.3?'L':'E'];if(ps&&ps.length){const p=pick(ps).n;if(p!==C.name&&!out.includes(p))out.push(p)}if(out.length>=n)break}return out}
+function rivals(n,kind){const out=[];for(const x of shuffle(TIDS.slice())){const ps=T[x][sp()][kind==='dk'&&R()<.3?'L':'E'];if(ps&&ps.length){const p=pick(ps).n;if(p!==C.name&&!out.includes(p))out.push(p)}if(out.length>=n)break}return out}
 const rankBy=(ent,k)=>ent.slice().sort((a,b)=>(b[k]-a[k])||(b.me-a.me));
 const boardH=(ent,k,q,f=x=>x)=>`<div class="board">${ent.map((e,i)=>`<div class="brd${e.me?' me':''}${i<q?' q':''}"><span>${i+1}. ${esc(e.n)}</span><b>${f(e[k])}</b></div>`).join('')}</div>`;
 const tpQ=()=>{const r=effR();return clamp((C.pos==='E'?r[0]*.85:r[6]*.85)/11+r[C.pos==='E'?8:9]*.015,0,1)};
