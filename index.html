@@ -399,6 +399,13 @@ body[data-theme=home]{--bg:#0d241c;--bg2:#12312a;--sf:#143327;--sf2:#1b4033;--ln
 .hm-back svg{width:20px;height:20px}
 .st .card h3{font-size:12px;letter-spacing:.14em;color:var(--acc);margin:0 0 8px}
 body.noanim *{animation:none!important;transition:none!important}
+.acc{border:1.5px solid var(--ln);border-radius:14px;margin:8px 0;background:var(--sf)}
+.acch{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:700 14px var(--font);padding:12px 14px;cursor:pointer;text-align:left}
+.acch span{flex:1}.acch em{font:600 12px var(--font);color:var(--mute);font-style:normal;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acch i{font-style:normal;transition:transform .18s;color:var(--mute)}.acc.open>.acch i{transform:rotate(180deg)}
+.accb{padding:2px 12px 12px}.acc.sub{background:var(--sf2);margin:6px 0;border-radius:12px}.acc.sub>.acch{font-size:13px;padding:9px 12px}
+.sw1{display:inline-block;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ln);vertical-align:middle}.acc.open{border-color:var(--acc)}
+.txin{width:100%;box-sizing:border-box;border:1.5px solid var(--ln);background:var(--sf2);color:var(--ink);border-radius:12px;padding:10px 12px;font:600 15px var(--font);margin-bottom:8px}
 .tgl{font:700 11px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:12px 2px 6px}.tgl:first-child{margin-top:0}
 </style>
 </head>
@@ -410,7 +417,7 @@ body.noanim *{animation:none!important;transition:none!important}
 <script src="data.js"></script>
 <script src="cdata.js"></script>
 <script src="i18n.js"></script>
-<script src="avatar.js"></script><script src="tattoo.js"></script><script src="mg.js"></script>
+<script src="avatar.js"></script><script src="tattoo.js"></script><script src="tattoo2.js"></script><script src="i18n2.js"></script><script src="avatar2.js"></script><script src="mg.js"></script>
 <script src="mg3d.js"></script>
 <script src="mg2d.js"></script>
 <script src="mgpx.js"></script>

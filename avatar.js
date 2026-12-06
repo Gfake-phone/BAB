@@ -31,7 +31,7 @@ function randLook(){const sk=ri(0,SKIN.length-1),tat=noTat();TZ.forEach(z=>{if(R
  beard:R()<.45?'none':pick(BEARDS),band:R()<.6?'none':pick(BANDS),accs:ACCS.filter(()=>R()<.13),tat,tc:R()<.65?0:ri(1,TCOL),ts:pick([.8,1,1,1.2]),shoe:ri(0,5),num:ri(0,99)}}
 const myLook=()=>normLook((typeof C!=='undefined'&&C&&C.look)||{skin:2,hair:'short',hc:0,beard:'none',band:'none',acc:'none',shoe:0,num:1});
 const hasAcc=(L,a)=>!!(L.accs&&L.accs.includes(a));
-const bandC=(L,c2)=>!L.band||L.band==='none'?null:L.band==='team'?c2:L.band;
+const bandC=(L,c2)=>(!L.band||L.band==='none')?(L.bs==='durag'?c2:null):L.band==='team'?c2:L.band;
 
 /* head geometry: centre (50,42), drawn in a 100×100 box */
 const FACES={oval:[16,17,12,62,22],round:[18,19,15,61,23],square:[17,17.5,16,62,22],long:[15,15.5,11,64.5,20],heart:[18,17,10,62.5,22],diamond:[14,18.5,11,63,22],wide:[18.5,19.5,14,61,23],narrow:[14,15,10,63.5,22],soft:[16.5,18,13.5,61.5,22.5]};
@@ -150,7 +150,7 @@ function headSVG(L,cols,front=true,exOv,o3){o3=o3||{};L=normLook(L);const sk=SKI
  const ears=o3.noEars?'':ear(-1)+ear(1)+(hasAcc(L,'earring')?`<circle cx="${50-wC-.6}" cy="48.8" r="1.3" fill="#ffd56a" stroke="#a87a1a" stroke-width=".5"/>`+(front?'':`<circle cx="${50+wC+.6}" cy="48.8" r="1.3" fill="#ffd56a"/>`):'');
  const hd=o3.flat?`<path d="${HP}" fill="${sk}"/>`:`<path d="${HP}" fill="${sk}"/><path d="${HP}" fill="${dk}" opacity=".42"/><g transform="translate(${front?-1.3:1.3} -1.1) translate(50 40) scale(.965) translate(-50 -40)"><path d="${HP}" fill="${sk}"/></g>`;
  const hr=hairSVG(L,sk,hc,!front);
- const bandS=band?`<rect x="${50-wT-1.2}" y="27" width="${2*wT+2.4}" height="6" rx="2" fill="${band}"/><rect x="${50-wT-1.2}" y="31.6" width="${2*wT+2.4}" height="1.4" rx=".7" fill="#000" opacity=".12"/>`:'';
+ const bandS=bandSVG(L,band,wT,c2);
  if(!front)return{B:'',H:ears+hd+sxg(wT,hr.F)+bandS+(hasAcc(L,'headphones')?`<path d="M${50-wT-1.4} 44Q${50-wT-2} 10.6 50 10.6Q${50+wT+2} 10.6 ${50+wT+1.4} 44" stroke="#23262c" stroke-width="3.2" fill="none" stroke-linecap="round"/><rect x="${50-wC-5.8}" y="37.5" width="6.4" height="13.4" rx="3.2" fill="#2b2f36"/><rect x="${50+wC-.6}" y="37.5" width="6.4" height="13.4" rx="3.2" fill="#2b2f36"/>`:'')};
  const glow=`<ellipse cx="46" cy="30.5" rx="6.5" ry="2.8" fill="#fff" opacity=".13"/><ellipse cx="41.5" cy="50.5" rx="3.6" ry="2.2" fill="#e0705a" opacity=".14"/><ellipse cx="58.5" cy="50.5" rx="3.6" ry="2.2" fill="#e0705a" opacity=".14"/><ellipse cx="50" cy="${(FACES[L.face]||FACES.oval)[3]-3}" rx="3" ry="1.3" fill="#fff" opacity=".1"/>`;
  const hs=L.hair==='bald'?'':`<g transform="translate(0 1.3)" opacity=".16">${sxg(wT,hairSVG(L,sk,'#000',false).F)}</g>`;
@@ -177,4 +177,4 @@ ${hasAcc(L,'sleeve')?`<path d="M78 80 Q88 80 97 88 L97 100 L77 100Z" fill="${c2}
 <path d="M23 100 Q22 84 28 74 Q33 71 37 67 Q43 77 50 78 Q57 77 63 67 Q67 71 72 74 Q78 84 77 100Z" fill="${c1}"/><path d="M23 100 Q22 86 27 76 L31 100Z M77 100 Q78 86 73 76 L69 100Z" fill="#000" opacity=".1"/>
 <path d="M23 100 Q22 84 28 74 Q33 71 37 67 Q43 77 50 78 Q57 77 63 67 Q67 71 72 74 Q78 84 77 100" stroke="${c2}" stroke-width="2.2" fill="none"/>
 <text x="50" y="95.5" text-anchor="middle" font-size="12" font-weight="900" fill="${c2}" font-family="system-ui,sans-serif">${L.num}</text>
-${hasAcc(L,'chain')?`<path d="M42 64 Q50 77 58 64" stroke="#ffd56a" stroke-width="1.5" fill="none"/><circle cx="50" cy="73.5" r="2.1" fill="#ffd56a" stroke="#a87a1a" stroke-width=".4"/>`:''}${h.H}</svg>`}
+${hasAcc(L,'chain')?chainSVG(L,50,64,8,8.7,1):''}${h.H}</svg>`}

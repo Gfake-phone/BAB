@@ -19,7 +19,7 @@ const PZn=(k,v)=>{const p=PZ[k]||PZ.stand;if(v==='front')return p;const m=q=>[20
 let FGN=0;
 function figV2(L,cols,pose,view,num,name){L=normLook(L);const front=view==='front',P=PZn(pose,view),dy=P.dy,sk=SKIN[L.skin]||SKIN[3],c1=cols[0],c2=cols[1],
  shoe=L.shoe===5?c2:SHOES[L.shoe]||'#ffffff',T=L.tat||noTat(),id='f'+(++FGN)+'_';
- const sd=shade(sk,-.3),sl=shade(sk,.16),rim=mixC(shade(sk,-.18),'#a9c4ff',.35),c1d=shade(c1,-.32),c1l=shade(c1,.14),c2d=shade(c2,-.25);
+ const sd=shade(sk,-.3),sl=shade(sk,.16),rim=mixC(shade(sk,-.18),'#a9c4ff',.35),c1d=shade(c1,-.32),c1l=shade(c1,.14),c2d=shade(c2,-.25),gc_=gcol(L,c2);
  let defs='',gi=0;
  /* a cylinder-like gradient across a segment (light from the upper left of the screen) */
  const grad=(a,b,r,cs)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy2=b[1]-a[1],l=Math.hypot(dx,dy2)||1;let nx=-dy2/l,ny=dx/l;if(nx*-1+ny*-.4<0){nx=-nx;ny=-ny}
@@ -39,12 +39,14 @@ function figV2(L,cols,pose,view,num,name){L=normLook(L);const front=view==='fron
   o+=limb(j.hp,j.k,15,10.5,2.2,.35,0);o+=limb(j.k,j.a,10.5,6.5,2.4,.3,0);
   o+=`<ellipse cx="${j.k[0]}" cy="${j.k[1]-1}" rx="7" ry="5.5" fill="${sl}" opacity=".35"/>`;
   if(isSleeve(tl))o+=tatSeg(tl,L,j.hp[0],j.hp[1]+6,j.k[0],j.k[1],20,.9);o+=tatSeg(tl,L,j.k[0],j.k[1]+4,j.a[0],j.a[1]-14,13,.8);
-  if(hasAcc(L,'knee'))o+=`<path d="${limbD([j.k[0]+(j.hp[0]-j.k[0])*.18,j.k[1]+(j.hp[1]-j.k[1])*.18],[j.k[0]+(j.a[0]-j.k[0])*.28,j.k[1]+(j.a[1]-j.k[1])*.28],12,11,0)}" fill="${grad(j.k,j.a,12,[[0,'#06080c'],[.4,'#2a2f38'],[1,'#06080c']])}"/>`;
+  if(hasAcc(L,'knee'))o+=`<path d="${limbD([j.k[0]+(j.hp[0]-j.k[0])*.18,j.k[1]+(j.hp[1]-j.k[1])*.18],[j.k[0]+(j.a[0]-j.k[0])*.28,j.k[1]+(j.a[1]-j.k[1])*.28],12,11,0)}" fill="${grad(j.k,j.a,12,(L.gc>0&&GEARC[L.gc]?[[0,shade(kneeCol(L),-.45)],[.4,kneeCol(L)],[1,shade(kneeCol(L),-.45)]]:[[0,'#06080c'],[.4,'#2a2f38'],[1,'#06080c']]))}"/>`;
+  if(hasAcc(L,'calf')){const p1=[j.k[0]+(j.a[0]-j.k[0])*.2,j.k[1]+(j.a[1]-j.k[1])*.2],p2=[j.k[0]+(j.a[0]-j.k[0])*.86,j.k[1]+(j.a[1]-j.k[1])*.86];o+=`<path d="${limbD(p1,p2,10.4,7.6,0)}" fill="${clothG(p1,p2,11,gc_,shade(gc_,-.25),shade(gc_,.15))}"/>`}
   /* sock */
-  const s0=[j.a[0]+(j.k[0]-j.a[0])*.38,j.a[1]+(j.k[1]-j.a[1])*.38];o+=`<path d="${limbD(s0,j.a,8.6,7.4,0)}" fill="${grad(s0,j.a,8.6,[[0,'#b9bcc4'],[.35,'#ffffff'],[1,'#c7cad1']])}"/>`;
-  o+=`<path d="${limbD(s0,[s0[0]+(j.a[0]-s0[0])*.14,s0[1]+(j.a[1]-s0[1])*.14],8.8,8.7,0)}" fill="${c2}"/>`;
+  const scol=sockCol(L,c2),s0=[j.a[0]+(j.k[0]-j.a[0])*[.38,.22,.58,.48][L.sl||0],j.a[1]+(j.k[1]-j.a[1])*[.38,.22,.58,.48][L.sl||0]];o+=`<path d="${limbD(s0,j.a,8.6,7.4,0)}" fill="${grad(s0,j.a,8.6,[[0,shade(scol,-.2)],[.35,shade(scol,.1)],[1,shade(scol,-.12)]])}"/>`;
+  o+=`<path d="${limbD(s0,[s0[0]+(j.a[0]-s0[0])*.14,s0[1]+(j.a[1]-s0[1])*.14],8.8,8.7,0)}" fill="${scol===c2?c1:c2}"/>`;
+  if(hasAcc(L,'ankle')){const p1=[j.a[0]+(j.k[0]-j.a[0])*.2,j.a[1]+(j.k[1]-j.a[1])*.2],p2=[j.a[0]+(j.k[0]-j.a[0])*.04,j.a[1]+(j.k[1]-j.a[1])*.04];o+=`<path d="${limbD(p1,p2,8.7,8.2,0)}" fill="${clothG(p1,p2,9,gc_,shade(gc_,-.25),shade(gc_,.15))}" stroke="#0004" stroke-width=".5"/>`}
   /* shoe */
-  const ax=j.a[0],ay=j.a[1],w=air?12:13.5,hh=air?9:10.5,sole=shade(shoe,.0)==='#ffffff'?'#e9ecef':'#f4f4f2',acc=shoe===c2?c1:c2;
+  const ax=j.a[0],ay=j.a[1],w=air?12:13.5,hh=air?9:10.5,sole=soleCol(L,c2),acc=shoe===c2?c1:c2;
   if(front){o+=`<path d="M${ax-w} ${ay+4} Q${ax-w} ${ay-hh+3} ${ax-w*.45} ${ay-hh} Q${ax} ${ay-hh-2} ${ax+w*.45} ${ay-hh} Q${ax+w} ${ay-hh+3} ${ax+w} ${ay+4} Z" fill="${grad([ax,ay-hh],[ax,ay+4],w,[[0,shade(shoe,-.28)],[.4,shoe],[.6,shade(shoe,.12)],[1,shade(shoe,-.3)]])}" stroke="#0007" stroke-width=".7"/>`+
    `<path d="M${ax-w*.36} ${ay-hh+2.5} L${ax+w*.36} ${ay-hh+2.5} M${ax-w*.32} ${ay-hh+5} L${ax+w*.32} ${ay-hh+5}" stroke="${shade(shoe,-.4)}" stroke-width="1" opacity=".7"/>`+
    `<path d="M${ax-w*.85} ${ay} Q${ax} ${ay-4} ${ax+w*.85} ${ay-1}" stroke="${acc}" stroke-width="1.8" fill="none" opacity=".9"/>`}
@@ -63,8 +65,9 @@ function figV2(L,cols,pose,view,num,name){L=normLook(L);const front=view==='fron
  /* ---- arms ---- */
  const arm=s=>{const j=J[s],ta=T[j.tz+'a'],tf=T[j.tz+'f'];let o='';o+=limb(j.sh,j.e,10.5,7.5,2.1,.3,0);o+=limb(j.e,j.h,7.6,5.2,1.6,.25,0);
   o+=tatSeg(ta,L,j.sh[0],j.sh[1]+4,j.e[0],j.e[1],15,.85);o+=tatSeg(isSleeve(ta)&&tf==='none'?ta:tf,L,j.e[0],j.e[1],j.h[0],j.h[1],12,.8);
-  if(hasAcc(L,'sleeve')&&s==='R')o+=`<path d="${limbD([j.sh[0]+(j.e[0]-j.sh[0])*.1,j.sh[1]+(j.e[1]-j.sh[1])*.1],j.e,10.6,7.9,1.6)}" fill="${clothG(j.sh,j.e,12,c2,c2d,shade(c2,.15))}"/><path d="${limbD(j.e,[j.e[0]+(j.h[0]-j.e[0])*.8,j.e[1]+(j.h[1]-j.e[1])*.8],7.9,5.8,1)}" fill="${clothG(j.e,j.h,9,c2,c2d,shade(c2,.15))}"/>`;
-  if(hasAcc(L,'wrist')){const w0=[j.e[0]+(j.h[0]-j.e[0])*.72,j.e[1]+(j.h[1]-j.e[1])*.72],w1=[j.e[0]+(j.h[0]-j.e[0])*.88,j.e[1]+(j.h[1]-j.e[1])*.88];o+=`<path d="${limbD(w0,w1,6.4,6,0)}" fill="${clothG(w0,w1,7,c2,c2d,shade(c2,.15))}"/>`}
+  if(hasAcc(L,'sleeve')&&s==='R')o+=`<path d="${limbD([j.sh[0]+(j.e[0]-j.sh[0])*.1,j.sh[1]+(j.e[1]-j.sh[1])*.1],j.e,10.6,7.9,1.6)}" fill="${clothG(j.sh,j.e,12,gc_,shade(gc_,-.25),shade(gc_,.15))}"/><path d="${limbD(j.e,[j.e[0]+(j.h[0]-j.e[0])*.8,j.e[1]+(j.h[1]-j.e[1])*.8],7.9,5.8,1)}" fill="${clothG(j.e,j.h,9,gc_,shade(gc_,-.25),shade(gc_,.15))}"/>`;
+  if(hasAcc(L,'wrist')){const w0=[j.e[0]+(j.h[0]-j.e[0])*.72,j.e[1]+(j.h[1]-j.e[1])*.72],w1=[j.e[0]+(j.h[0]-j.e[0])*.88,j.e[1]+(j.h[1]-j.e[1])*.88];o+=`<path d="${limbD(w0,w1,6.4,6,0)}" fill="${clothG(w0,w1,7,gc_,shade(gc_,-.25),shade(gc_,.15))}"/>`}
+  {const wc=[j.e[0]+(j.h[0]-j.e[0])*.66,j.e[1]+(j.h[1]-j.e[1])*.66];if(j.s>0&&hasAcc(L,'bracelet'))o+=`<ellipse cx="${wc[0]}" cy="${wc[1]}" rx="4.2" ry="2.2" fill="none" stroke="${metalOf(L).e}" stroke-width="2.6"/><ellipse cx="${wc[0]}" cy="${wc[1]}" rx="4.2" ry="2.2" fill="none" stroke="${metalOf(L).c}" stroke-width="1.6"/>`;if(j.s<0&&hasAcc(L,'watch'))o+=`<ellipse cx="${wc[0]}" cy="${wc[1]}" rx="4.4" ry="2.4" fill="none" stroke="#1d2026" stroke-width="3.2"/><circle cx="${wc[0]+j.s*-1}" cy="${wc[1]-1.4}" r="2.1" fill="#cfe9ff" stroke="${metalOf(L).c}" stroke-width=".8"/>`}
   /* hand: palm + thumb, along the forearm */
   const dx=j.h[0]-j.e[0],dy2=j.h[1]-j.e[1],l=Math.hypot(dx,dy2)||1,ux=dx/l,uy=dy2/l,ang=Math.atan2(uy,ux)*180/Math.PI,hx=j.h[0]+ux*5,hy=j.h[1]+uy*5;
   o+=`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${ang.toFixed(1)})"><ellipse cx="2" cy="0" rx="9.2" ry="6.4" fill="${grad([-7,0],[11,0],6.4,[[0,sd],[.35,sk],[.55,sl],[1,sd]])}" stroke="${shade(sk,-.45)}" stroke-width=".6" stroke-opacity=".6"/>`+
@@ -84,7 +87,7 @@ function figV2(L,cols,pose,view,num,name){L=normLook(L);const front=view==='fron
   const fs=front?26:34,ny=front?y+42:y+50,stk=shade(c1,-.45);
   o+=`<text x="100" y="${ny}" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="${fs}" font-weight="900" fill="${c2}" stroke="${stk}" stroke-width="2" paint-order="stroke">${num}</text>`;
   if(!front&&name)o+=`<text x="100" y="${y+15}" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="${name.length>8?8:9.5}" font-weight="800" letter-spacing=".6" fill="${c2}" stroke="${stk}" stroke-width="1" paint-order="stroke">${esc(name)}</text>`;
-  o+='</g>';if(hasAcc(L,'chain')&&front)o+=`<path d="M${100-10} ${y-5} Q100 ${y+14} ${100+10} ${y-5}" stroke="#ffd56a" stroke-width="2" fill="none"/><circle cx="100" cy="${y+9}" r="2.4" fill="#ffd56a" stroke="#a87a1a" stroke-width=".5"/>`;
+  o+='</g>';if(hasAcc(L,'chain')&&front)o+=chainSVG(L,100,y-5,10,12.7,1);
   return o};
  const neckS=`<path d="M${100-7.5} ${56+dy} L${100-8} ${shY-6} Q100 ${shY+2} ${100+8} ${shY-6} L${100+7.5} ${56+dy}Z" fill="${grad([92,70],[108,70],8,[[0,sd],[.3,sk],[.5,sl],[1,sd]])}"/>`+
   `<path d="M${100-7.5} ${64+dy} Q100 ${70+dy} ${100+7.5} ${64+dy}" stroke="${sd}" stroke-width="2.2" fill="none" opacity=".45"/>`+tatBox(T.neck,L,100,70.8+dy,12,13,0,.85);

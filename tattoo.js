@@ -9,7 +9,11 @@ const _spark=(x,y,s,k)=>`<path d="M${x} ${_r(y-s)}Q${_r(x+s*.18)} ${_r(y-s*.18)}
 const _sine=(x0,x1,y,amp,per,ph)=>{let d='';for(let x=x0;x<=x1+.01;x+=.5)d+=(d?'L':'M')+_r(x)+' '+_r(y+amp*Math.sin((x/per)*2*Math.PI+ph));return d};
 const _rom=n=>{n=Math.max(0,Math.min(99,n|0));if(!n)return'N';const m=[[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';m.forEach(([v,r])=>{while(n>=v){s+=r;n-=v}});return s};
 const _FONT="'Snell Roundhand','Apple Chancery','Zapfino','Brush Script MT','Segoe Script',cursive";
-const _word=(w,k,sz)=>`<text transform="translate(10.6 15) rotate(90)" text-anchor="middle" dominant-baseline="central" font-family="${_FONT}" font-style="italic" font-weight="700" font-size="${sz||8.6}" fill="${k}" textLength="${Math.min(28,w.length*3.5+3)}" lengthAdjust="spacingAndGlyphs">${w}</text>`;
+const TATX={tt:'',tf:0};
+const _FONTS=[{f:_FONT,s:'italic',w:700},{f:"Georgia,'Times New Roman',serif",s:'normal',w:700},{f:"system-ui,-apple-system,'Segoe UI',sans-serif",s:'normal',w:900},{f:"'Courier New',Courier,monospace",s:'normal',w:700}];
+const _word=(w,k,sz)=>{const F=_FONTS[TATX.tf]||_FONTS[0],n=w.length,fs=sz||(n>9?6.2:n>6?7.4:8.6)*(TATX.tf?.92:1),tl=Math.min(27,n*(TATX.tf===3?3:3.3)+2.6);
+ return`<text transform="translate(10.6 15) rotate(90)" text-anchor="middle" dominant-baseline="central" font-family="${F.f}" font-style="${F.s}" font-weight="${F.w}" font-size="${fs.toFixed(1)}" fill="${k}" textLength="${tl.toFixed(1)}" lengthAdjust="spacingAndGlyphs">${esc2(w)}</text>`};
+const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TATD={
 /* ---------- motifs ---------- */
 mandala:(k,A)=>{let o=`<circle cx="10" cy="15" r="9.6" fill="none" stroke="${k}" stroke-width=".9"/><circle cx="10" cy="15" r="8.7" fill="none" stroke="${k}" stroke-width="1.1" stroke-dasharray=".01 1.15" stroke-linecap="round"/>`;
@@ -161,13 +165,13 @@ const tatName=d=>d;
 /* draw design d. face designs use the bold set. */
 function tatD(d,k,num,A,face){A=A||{m:true,a:k,b:k,c:k,d:k,e:k,sk:null};const f=face?TATF[d]:null;return f?f(k,A,num):(TATD[d]?TATD[d](k,A,num):'')}
 function tatAcc(L){const k=TINK[L.tc]||TINK[0],col=(L.tc||0)>=TCOL,sk=SKIN[L.skin]||SKIN[3];return col?{m:false,a:'#c8323c',b:'#2f8a52',c:'#e8923a',d:'#2f6fc0',e:'#e7bf3a',sk}:{m:true,a:k,b:k,c:k,d:k,e:k,sk}}
-const tatArt=(d,L,face)=>d&&d!=='none'?tatD(d,TINK[L.tc]||TINK[0],L.num,tatAcc(L),face):'';
+const tatArt=(d,L,face)=>{if(!d||d==='none')return'';TATX.tt=L.tt||'';TATX.tf=L.tf||0;return tatD(d,TINK[L.tc]||TINK[0],L.num,tatAcc(L),face)};
 /* put design d in a box of w×h centred on (cx,cy), turned by rot degrees. motifs keep their shape. */
 function tatBox(d,L,cx,cy,w,h,rot,op,face){if(!d||d==='none')return'';let sx,sy;
  if(face)sx=sy=Math.min(w/20,h/30);
  else if(TATM[d]==='p'){sx=w/20;sy=h/30}
  else sx=sy=Math.min(Math.min(w/20,h/30)*.96*(L.ts||1),w/20);
- return`<g transform="translate(${_r(cx)} ${_r(cy)})${rot?` rotate(${_r(rot)})`:''} scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-10 -15)" opacity="${op||.85}">${tatArt(d,L,face)}</g>`}
+ return`<g transform="translate(${_r(cx)} ${_r(cy)})${rot?` rotate(${_r(rot)})`:''} scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-10 -15)" opacity="${((op||.85)*[1,.72,.5][L.ta||0]).toFixed(3)}">${tatArt(d,L,face)}</g>`}
 const tatG=(d,L,tf,op=.82)=>!d||d==='none'?'':`<g transform="${tf}" opacity="${op}">${tatArt(d,L)}</g>`;
 /* a tattoo laid along the limb from (x1,y1) to (x2,y2), width w */
 function tatSeg(d,L,x1,y1,x2,y2,w,part=.85){if(!d||d==='none')return'';const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ang=Math.atan2(-dx,dy)*180/Math.PI;
