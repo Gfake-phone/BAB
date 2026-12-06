@@ -44,7 +44,7 @@ const MGI={tpc:'mgTpcI',dunk:'mgDunkI',shot:'mgShotI',drive:'mgDriveI',read:'mgR
 function mgOpen(spec,cb){spec=Object.assign({},spec,{q:clamp(spec.q,0,1)});
  if(P.mg==='off'){const p=clamp(.3+.6*spec.q,.12,.92),ok=R()<p;cb({ok,score:ok?.62+R()*.38:R()*.55});return}
  if(P.mg==='simple'&&spec.k!=='shot'&&!spec.contest)spec=Object.assign(spec,{k:'shot',spot:'mid',shots:1,def:1});
- MG.spec=spec;MG.cb=cb;MG.res=null;MG.started=0;MG.oL=randLook();MG.oc=oppCols(spec.opp);MG.oN=ri(0,55);MG.me=myLook();MG.mc=jc();
+ MG.spec=spec;MG.cb=cb;MG.res=null;MG.started=0;MG.nd=0;dotsReset();MG.oL=randLook();MG.oc=oppCols(spec.opp);MG.oN=ri(0,55);MG.me=myLook();MG.mc=jc();
  $mg.hidden=false;document.body.classList.add('mgon');
  const ins=spec.k==='timing'?(spec.kind==='reb'?'mgRebI':'mgBlockI'):spec.k==='mash'?(spec.mode==='jump'?'mgJumpI':'mgMashI'):MGI[spec.k];
  $mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc,'',{expr:'focused'})}</div><div class="mgk">${esc(spec.kicker||t('kmT'))}</div><h2>${esc(spec.title)}</h2>${spec.desc?`<p class="mute">${esc(spec.desc)}</p>`:''}<p class="mgi">${t(ins)}</p><button class="btn pri big" id="mgGo" onclick="mgRun()">${t('mgStart')}</button></div>`}
@@ -58,7 +58,12 @@ function mgHome(){const b=document.getElementById('mghome'),lb=b&&b.querySelecto
  else{mgClear();$mg.hidden=true;$mg.innerHTML='';document.body.classList.remove('mgon');MG.cb=null}
  if($mg.hidden)goHome()}
 function mgClose(){$mg.hidden=true;$mg.innerHTML='';document.body.classList.remove('mgon');const cb=MG.cb;MG.cb=null;if(cb)cb(MG.res)}
-const fb=(k,ok)=>{const e=document.getElementById('fb');if(e){e.textContent=t(k);e.className='mgfb '+(ok?'ok':'ko')}if(typeof fbHook==='function')fbHook(k,ok)};
+/* always-visible green/red dots: one per scored attempt, kept on screen for the whole minigame */
+const NODOT=['','mgRun2','mgAir'];
+function dotsEl(){let e=document.getElementById('mgdots');if(!e){e=document.createElement('div');e.id='mgdots';e.setAttribute('aria-hidden','true');document.body.appendChild(e)}return e}
+function dotsReset(){dotsEl().innerHTML=''}
+function dotAdd(k,ok){if(MG.nd||NODOT.includes(k)||!document.body.classList.contains('mgon'))return;const e=dotsEl(),d=document.createElement('i');d.className=ok?'ok':'ko';e.appendChild(d)}
+const fb=(k,ok)=>{dotAdd(k,ok);const e=document.getElementById('fb');if(e){e.textContent=t(k);e.className='mgfb '+(ok?'ok':'ko')}if(typeof fbHook==='function')fbHook(k,ok)};
 const frame=(kick,mid,bottom)=>`<div class="mgp wide"><div class="mgk">${kick}</div><div id="scn" class="scn"></div>${mid||''}<div class="mgfb" id="fb">&nbsp;</div>${bottom||''}</div>`;
 
 /* 1. Shot: release meter + real arc to the rim */
@@ -93,7 +98,7 @@ function mgDrive(){const s=MG.spec,n=4,win=Math.round(750+900*s.q),cones=!!s.con
   if(hit){ok++;beaten=true;const p0=px;tween(220,p=>{px=p0+48*p;dx=px-28;draw('drive')});fb('mgBeat',true)}
   else{beaten=false;dx=px+34;draw('stand');fb('mgStuck',false)}
   later(()=>{if(i<n)step();else finish()},420)};
- const finish=()=>{const good=ok>=3;document.getElementById('arw').textContent='';
+ const finish=()=>{MG.nd=1;const good=ok>=3;document.getElementById('arw').textContent='';
   if(good){const p0=px;tween(650,p=>{px=p0+(292-p0)*p;const dy=-Math.sin(p*Math.PI)*28-(p>.6?10:0);draw(p>.4?'jump':'drive',dy,px+6,150+dy-84)},()=>{tween(220,p=>setBall(314,72+p*28),()=>{fb('mgFinish',true);later(()=>mgEnd({ok:true,score:ok/n}),550)})})}
   else{fb('mgStuck',false);later(()=>mgEnd({ok:false,score:ok/n}),700)}};
  MG.tap=j=>res(j===want);later(step,350)}

@@ -241,6 +241,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .top h2{padding-right:50px}
 #mghome{display:none;z-index:40;background:#ffffff1f;border-color:#ffffff33;color:#fff}
 body.mgon #mghome{display:flex}body.mgon #homeFab{display:none}
+#mgdots{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 14px);z-index:41;display:none;gap:7px;padding:6px 10px;border-radius:99px;background:#0009;pointer-events:none;max-width:70vw;flex-wrap:wrap;justify-content:center}body.mgon #mgdots{display:flex}#mgdots:empty{display:none!important}#mgdots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0007;animation:dotpop .3s ease-out}#mgdots i.ok{background:#2fd566}#mgdots i.ko{background:#f04545}@keyframes dotpop{from{transform:scale(0)}60%{transform:scale(1.35)}to{transform:scale(1)}}
 #mgsnd{display:none;right:auto;left:12px;z-index:40;background:#ffffff1f;border-color:#ffffff33;color:#fff;font-size:18px}body.mgon #mgsnd{display:flex}
 #mghome.arm{background:#d33a3a;border-color:#d33a3a}
 .rebtn{margin-top:10px;width:100%}

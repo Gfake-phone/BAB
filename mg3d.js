@@ -186,7 +186,7 @@ function mgDrive3(){const s=MG.spec,n=4,win=Math.round(750+900*s.q),cones=!!s.co
    if(def){def.pose='stand';movePl(def,{x:nx+(nx>0?-.9:.9),z:nz+.55},260)}if(cones&&sc.cones[i-1])sc.cones[i-1].dim=1;fb('mgBeat',true)}
   else{if(def){def.pose='guard';movePl(def,{x:me.x,z:me.z-.75},180)}fb('mgStuck',false)}
   later(()=>{if(i<n)step();else finish()},430)};
- const finish=()=>{const good=ok>=3;document.getElementById('arw').textContent='';
+ const finish=()=>{MG.nd=1;const good=ok>=3;document.getElementById('arw').textContent='';
   if(!good){fb('mgStuck',false);later(()=>mgEnd({ok:false,score:ok/n}),700);return}
   sc.ball.mode='hip';movePl(me,{x:.15,z:2.35},480,()=>{me.pose='dunk';sc.ball.mode='dunk';
    tw(300,p=>{me.y=p*.95;me.z=2.35-p*.45},()=>{fly(sc.ball.p.slice(),[RIM[0],3.15,RIM[2]],3.3,160,()=>{tw(200,p=>sc.ball.p=[RIM[0],3.15-.6*p,RIM[2]],()=>{fly(sc.ball.p.slice(),[.3,.12,2.2],2.5,300);fb('mgFinish',true);
