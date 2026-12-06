@@ -71,7 +71,7 @@ function develop(){
  C.age++;return{before,after:oC(),spec}}
 function driftTeams(){TIDS.forEach(x=>C.str[x]=clamp(.5+(C.str[x]-.5)*.72+gauss()*.07,.22,.76))}
 function legacy(){const a=k=>C.aw[k]||0,N=C.hist.filter(h=>h.k==='nba'),pts=N.reduce((s,h)=>s+h.ppg*h.gp,0);
- return 14*a('mvp')+9*a('nbaChamp')+6*a('fmvp')+6*a('allNba1')+4*a('allNba2')+3*a('allNba3')+2*a('allStar')+4*a('dpoy')+3*a('roy')+3*a('scoring')+2*a('cup')+a('cupMvp')+.5*a('tpc')+.5*a('dunkC')+a('asgMvp')+pts/1500+N.length*.5}
+ return 14*a('mvp')+9*a('nbaChamp')+6*a('fmvp')+6*a('allNba1')+4*a('allNba2')+3*a('allNba3')+2*a('allStar')+4*a('dpoy')+2*a('clutch')+1.5*a('allDef1')+a('allDef2')+3*a('roy')+3*a('scoring')+2*a('cup')+a('cupMvp')+.5*a('tpc')+.5*a('dunkC')+a('asgMvp')+pts/1500+N.length*.5}
 const legIdx=l=>l>=120?5:l>=80?4:l>=45?3:l>=25?2:l>=10?1:0;
 
 /* ---------- setup & build ---------- */
@@ -340,6 +340,8 @@ function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(C.pos,C.cur)
   if(S.cup&&S.cup.st==='champ'){aw.push('cup');dp++;if(S.cup.mvp)aw.push('cupMvp')}
   if(S.asb&&S.asb.aw){S.asb.aw.forEach(a=>aw.push(a));dp+=S.asb.dp||0}if(rookie&&sc>36+gauss()*4)aw.push('roy');
   const ds=st.spg*3+st.bpg*3+st.rpg*.3+C.cur[C.pos==='E'?6:3]*1.2;if(gp>=65&&ds>24+gauss()*2)aw.push('dpoy');
+  {const ad=ds+gauss()*1.2;if(gp>=65){if(aw.includes('dpoy')||ad>22)aw.push('allDef1');else if(ad>19)aw.push('allDef2')}}
+  if(gp>=65&&C.cur[8]*1.6+st.ppg*.35+wp*5>29+gauss()*1.5)aw.push('clutch');
   if(prev&&st.ppg-prev.ppg>=5&&o-prev.ovr>=4&&R()<.65)aw.push('mip');if(gp>=65&&st.ppg>31+gauss()*1.5)aw.push('scoring');
   dp+=(aw.includes('mvp')?2:0)+(aw.some(a=>a.startsWith('allNba'))?1:0)+(aw.includes('allStar')?1:0)+(aw.includes('roy')?1:0);
   aw.forEach(a=>C.aw[a]=(C.aw[a]||0)+1);C.hist.push(Object.assign({},res));

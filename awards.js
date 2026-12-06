@@ -5,6 +5,8 @@ Object.assign(I18N.en,{awT:'AWARDS NIGHT',awSub:'The voting is in',awOf:v=>`AWAR
 Object.assign(I18N.it,{awT:'SERATA DEI PREMI',awSub:'Le votazioni sono chiuse',awOf:v=>`PREMIO ${v.a} DI ${v.b}`,awNext:'Avanti',awSkip:'Vai al riepilogo',awCount:'Spoglio dei voti…',awYou:'TU',
  awAllT:'Tutti i premi',awMine:v=>v.n?`Hai vinto ${v.n} ${v.n>1?'premi':'premio'}`:'Nessun premio per te quest\'anno',awInd:'Premi individuali',awTeams:'Quintetti',awTm:'Premi di squadra',awCont:'Continua',
  awBest:'Miglior record di regular season',awTitle:'Campioni',awPpg:'PPG',awRec:v=>`${v.w}-${v.l}`,awLead:'Classifica marcatori',awAA:'Quintetto All-America',awFin:'MVP delle Finali',awMopN:'Most Outstanding Player',awConf:'Campioni di conference',awFor:'Voto della lega',awNone:'—'});
+I18N.en.aw.clutch='Clutch Player of the Year';I18N.en.aw.allDef1='All-Defensive First Team';I18N.en.aw.allDef2='All-Defensive Second Team';
+I18N.it.aw.clutch='Clutch Player of the Year';I18N.it.aw.allDef1='Primo quintetto difensivo';I18N.it.aw.allDef2='Secondo quintetto difensivo';
 (()=>{const css=`.awc{text-align:center;overflow:hidden}.awc h2{margin:2px 0 12px;font-size:26px}.awrows{display:grid;gap:9px;text-align:left}
 .awr{display:grid;grid-template-columns:1fr 54px;gap:3px 8px;align-items:center;opacity:0;transform:translateY(8px);animation:awin .45s ease forwards;transition:opacity .4s}
 .awr .awn{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awr .awn small{color:var(--mute);font-weight:600;margin-left:5px}
@@ -36,6 +38,7 @@ function awBuild(){const res=C.last;if(!res||res.bal)return false;const col=res.
  if(!col){
   vote('mvp',awTop(lg,mvpS,6),gp>=50&&sc>60);
   vote('dpoy',awTop(lg,p=>(p.pos==='E'?p.r[6]:p.r[3])*4+p.o*.25+gauss()*2.5,6),gp>=50&&(res.spg*3+res.bpg*3+res.rpg*.3)>=14);
+  vote('clutch',awTop(lg,p=>p.r[8]*2+p.o*.3+gauss()*3,6),gp>=50&&C.cur[8]>=8&&res.ppg>=18);
   vote('mip',awTop(lg.filter(p=>p.o>=66&&p.o<=84),p=>gauss()*5+R()*4,6),!!prev&&res.ppg-prev.ppg>=3);
   if(rookie)vote('roy',awTop(lg.filter(p=>p.o<=74),p=>p.o+gauss()*4,6),sc>30);
   /* scoring leaders */
@@ -52,6 +55,9 @@ function awBuild(){const res=C.last;if(!res||res.bal)return false;const col=res.
   const l15=awTop(lg,p=>mvpS(p)+gauss()*2,15),teams=[0,1,2].map(i=>l15.slice(i*5,i*5+5).map(p=>({n:p.n,t:p.t,me:0})));
   ['allNba1','allNba2','allNba3'].forEach((k,i)=>{if(aw.includes(k)){const j=Math.floor(R()*5);teams[i][j]={n:me.n,t:me.t,me:1};teams[i].sort((a,b)=>b.me-a.me||0)}});
   ['allNba1','allNba2','allNba3'].forEach((k,i)=>{seq.push({type:'team',key:k,ti:awl(k),rows:teams[i],mine:aw.includes(k)});sum.teams.push({k,ti:awl(k),rows:teams[i],mine:aw.includes(k)})});
+  {const dl=awTop(lg,p=>(p.pos==='E'?p.r[6]:p.r[3])*4+p.o*.25+gauss()*2.5,10),dt=[0,1].map(i=>dl.slice(i*5,i*5+5).map(p=>({n:p.n,t:p.t,me:0})));
+   ['allDef1','allDef2'].forEach((k,i)=>{if(aw.includes(k)){dt[i][Math.floor(R()*5)]={n:me.n,t:me.t,me:1};dt[i].sort((a,b)=>b.me-a.me)}});
+   ['allDef1','allDef2'].forEach((k,i)=>{seq.push({type:'team',key:k,ti:awl(k),rows:dt[i],mine:aw.includes(k)});sum.teams.push({k,ti:awl(k),rows:dt[i],mine:aw.includes(k)})})}
   /* team awards */
   const rec=TIDS.map(x=>({x,w:x===res.t?res.w:binom(82,C.str[x])})).sort((a,b)=>b.w-a.w)[0];
   seq.push({type:'tm',key:'best',ti:t('awBest'),n:tname(rec.x),t:rec.x,sub:t('awRec',{w:rec.w,l:82-rec.w}),me:rec.x===res.t?1:0});
