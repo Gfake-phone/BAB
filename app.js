@@ -486,11 +486,11 @@ const HR={E:[183,206],L:[203,224]};
 function setLook(k,v){if(k==='num')v=clamp(parseInt(v)||0,0,99);if(k==='height'){C.height=+v;save();const e=document.getElementById('hv');if(e)e.textContent=v+' '+t('cm');return}C.look[k]=v;save();render()}
 function setAcc(a){const s=C.look.accs||(C.look.accs=[]),i=s.indexOf(a);if(i<0)s.push(a);else s.splice(i,1);save();render()}
 function lookDone(){if(C.phase==='look')phase('build');else go(C.phase)}
-const LTABS=['body','face','eyes','feat','hair','tat','gear'];
+const LTABS=['look','hair','tat','gear'];
 function setTat(z,d){C.look.tat[z]=d;ui.lv=['rl','ll'].includes(z)||['ra','la'].includes(z)?(ui.lv||'front'):ui.lv;save();render()}
 function togAcc(k,v){ui.ac=ui.ac||{};ui.ac[k]=!!v;render()}
 function setTT(v){C.look.tt=String(v||'').slice(0,14);save();render()}
-function scLook(){C.look=normLook(C.look);const L=C.look,cr=C.phase==='look',jc_=jc(),tab=LTABS.includes(ui.lt)?ui.lt:'body';
+function scLook(){C.look=normLook(C.look);const L=C.look,cr=C.phase==='look',jc_=jc(),tab=LTABS.includes(ui.lt)?ui.lt:'look';
  const sw=(k,arr,col)=>`<div class="sws">${arr.map((v,i)=>{const num=['skin','hc','shoe','ec','tc','bc','hc2','gc','sk','so','cs'].includes(k),val=num?i:v,on=num?(L[k]==null?0:L[k])===val:L[k]===val;return`<button class="swb ${on?'on':''}" aria-label="${k} ${i}" style="${col(v,i)}" onclick="setLook('${k}',${num?val:`'${val}'`})"></button>`}).join('')}</div>`;
  const thumbs=(k,arr,names,vb,extra={})=>`<div class="lths">${arr.map((v,i)=>{const Lv=Object.assign({},L,extra,{[k]:v});return`<button class="lth ${(L[k]==null?arr[0]:L[k])===v?'on':''}" onclick="setLook('${k}','${v}')">${portrait(Lv,jc_,'th',{vb,bg:false,expr:k==='expr'?v:extra.expr})}<small>${esc(names[i])}</small></button>`}).join('')}</div>`;
  const bandBg=v=>v==='none'?'background:repeating-linear-gradient(45deg,var(--sf2) 0 6px,var(--ln) 6px 8px)':v==='team'?`background:${jc_[1]};outline:2px dashed ${jc_[0]};outline-offset:-5px`:`background:${v}`;
@@ -500,11 +500,11 @@ function scLook(){C.look=normLook(C.look);const L=C.look,cr=C.phase==='look',jc_
  const chipK=(k,names,def)=>`<div class="lchips">${names.map((n,i)=>`<button class="lchip ${(L[k]==null?def||0:L[k])===i?'on':''}" onclick="setLook('${k}',${i})">${esc(n)}</button>`).join('')}</div>`;
  const hairNm=h=>t('hairN')[HAIRS.indexOf(h)]||h,hcBg=v=>`background:${v}`;
  const VBH='21 3 58 62',VBF='25 17 50 50',VBE='31 29 38 20',VBN='36 38 28 24';
- const P={body:F(t('lk_skin'),sw('skin',SKIN,v=>`background:${v}`))+(cr?`<div class="field"><label for="lh">${t('lk_h')} · <b id="hv">${C.height} ${t('cm')}</b></label><input id="lh" type="range" min="${HR[C.pos][0]}" max="${HR[C.pos][1]}" value="${C.height}" oninput="setLook('height',this.value)"></div>`:'')+
+ const P={body:()=>F(t('lk_skin'),sw('skin',SKIN,v=>`background:${v}`))+(cr?`<div class="field"><label for="lh">${t('lk_h')} · <b id="hv">${C.height} ${t('cm')}</b></label><input id="lh" type="range" min="${HR[C.pos][0]}" max="${HR[C.pos][1]}" value="${C.height}" oninput="setLook('height',this.value)"></div>`:'')+
    `<div class="field"><label for="lnum">${t('lk_num')}</label><input id="lnum" class="inp num" type="number" inputmode="numeric" min="0" max="99" value="${L.num}" onchange="setLook('num',this.value)"></div>`,
-  face:F(t('lk_face'),thumbs('face',FACESH,t('faceN'),VBH,{hair:'bald',beard:'none',band:'none',accs:[]}))+F(t('lk_mark'),thumbs('mark',MARKS,t('markN'),VBF))+F(t('lk_ears'),`<div class="lchips">${[0,1,2].map(i=>`<button class="lchip ${(L.ears==null?1:L.ears)===i?'on':''}" onclick="setLook('ears',${i})">${esc(t('earsN')[i])}</button>`).join('')}</div>`),
-  eyes:F(t('lk_eyes'),thumbs('eyes',EYES,t('eyesN'),VBE,{accs:[]}))+F(t('lk_ec'),sw('ec',EYEC,v=>`background:radial-gradient(circle,#0d0a08 0 22%,${v} 24% 62%,#fbf8f2 64%)`))+F(t('lk_brows'),thumbs('brows',BROWS,t('browsN'),VBE,{accs:[]})),
-  feat:F(t('lk_expr'),thumbs('expr',EXPRS,t('exprN'),VBF))+F(t('lk_nose'),thumbs('nose',NOSES,t('noseN'),VBN))+F(t('lk_mouth'),thumbs('mouth',MOUTHS,t('mouthN'),VBN,{beard:'none'})),
+  face:()=>F(t('lk_face'),thumbs('face',FACESH,t('faceN'),VBH,{hair:'bald',beard:'none',band:'none',accs:[]}))+F(t('lk_mark'),thumbs('mark',MARKS,t('markN'),VBF))+F(t('lk_ears'),`<div class="lchips">${[0,1,2].map(i=>`<button class="lchip ${(L.ears==null?1:L.ears)===i?'on':''}" onclick="setLook('ears',${i})">${esc(t('earsN')[i])}</button>`).join('')}</div>`),
+  eyes:()=>F(t('lk_eyes'),thumbs('eyes',EYES,t('eyesN'),VBE,{accs:[]}))+F(t('lk_ec'),sw('ec',EYEC,v=>`background:radial-gradient(circle,#0d0a08 0 22%,${v} 24% 62%,#fbf8f2 64%)`))+F(t('lk_brows'),thumbs('brows',BROWS,t('browsN'),VBE,{accs:[]})),
+  feat:()=>F(t('lk_expr'),thumbs('expr',EXPRS,t('exprN'),VBF))+F(t('lk_nose'),thumbs('nose',NOSES,t('noseN'),VBN))+F(t('lk_mouth'),thumbs('mouth',MOUTHS,t('mouthN'),VBN,{beard:'none'})),
   hair:(()=>{const ac=t('acN'),hs=L.hair,hgrp=HAIRG.find(g=>g[1].includes(hs)),hcb=v=>`<i class="sw1" style="background:${v}"></i>`;
    const bd={mus:['mustache','handlebar','soulpatch','circle'],goat:['goatee','vandyke','anchor'],full:['chinstrap','full','long','boxed'],side:['sideburns','chops'],stub:['stubble']};
    const thB=ids=>`<div class="lths">${ids.map(v=>{const Lv=Object.assign({},L,{beard:v,accs:[]});return`<button class="lth ${L.beard===v?'on':''}" onclick="setLook('beard','${v}')">${portrait(Lv,jc_,'th',{vb:VBF,bg:false})}<small>${esc(t('beardN')[BEARDS.indexOf(v)])}</small></button>`}).join('')}</div>`;
@@ -534,9 +534,11 @@ function scLook(){C.look=normLook(C.look);const L=C.look,cr=C.phase==='look',jc_
     ['g_neck',acc('g_neck',ac.g_neck,'',()=>chips(['chain'])+F(t('lk_cs'),sw('cs',METAL,v=>`background:${v.c}`))+F(t('lk_cp'),chipK('cp',t('cpN')))+F(t('lk_cst'),chipK('cst',t('cstN'))))],
     ['g_col',acc('g_col',ac.g_col,'',()=>F(t('lk_gc'),sw('gc',GEARC,gcb)))]];
    return sec.map(x=>x[1]).join('')})()};
+ const nmOf=(arr,v,key)=>{const i=arr.indexOf(v==null?arr[0]:v);return i>=0?esc(t(key)[i]||''):''};
+ P.look=acc('l_body',t('lt_body'),'',P.body,1)+acc('l_face',t('lt_face'),nmOf(FACESH,L.face,'faceN'),P.face)+acc('l_eyes',t('lt_eyes'),nmOf(EYES,L.eyes,'eyesN'),P.eyes)+acc('l_feat',t('lt_feat'),nmOf(EXPRS,L.expr,'exprN'),P.feat);
  return`${hdr(t('lookT'),!cr)}
  <section class="card lookprev"><div class="lp1">${portrait(L,jc_,'big')}</div><button class="lp2b" onclick="ui.lv=ui.lv==='back'?'front':'back';render()" aria-label="${t('flip')}">${figV(L,jc_,'stand',ui.lv==='back'?'back':'front',L.num,surname()).replace('<svg ','<svg class="lp3" ')}<small>↻ ${t('flip')}</small></button></section>
- <div class="ltabs" role="tablist">${LTABS.map(k=>`<button role="tab" class="ltab ${k===tab?'on':''}" onclick="ui.lt='${k}';render()">${t('lt_'+k)}</button>`).join('')}</div>
+ <div class="ltabs" role="tablist">${LTABS.map(k=>`<button role="tab" class="ltab ${k===tab?'on':''}" onclick="ui.lt='${k}';render()">${t(k==='look'?'lt_look':'lt_'+k)}</button>`).join('')}</div>
  <section class="card">${P[tab]}</section>
  ${actions(`<button class="btn sm" onclick="C.look=randLook();save();render()">🎲 ${t('random')}</button><button class="btn pri full" id="lookDone" onclick="lookDone()">${cr?t('toWheels'):t('save')}</button>`)}`}
 function scBuild(){const sp=C.spin,n=C.slots.filter(Boolean).length,busy=ui.busy,left=C.slots.map((s,i)=>s?null:i).filter(i=>i!=null),cur=partOvr(slotVals());
