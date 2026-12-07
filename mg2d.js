@@ -241,7 +241,7 @@ function texPoly(c,img,W,Tt){let cs=W.map((P,i)=>({c:toC(P),t:Tt[i]}));const o=[
 function texGrid(c,img,P0,Pu,Pv,nu,nv,tu=1,tv=1,ou=0,ov=0){const iw=img.width/(tu===1&&img.width===2048?2:1),ih=img.height,W=(u,v)=>[P0[0]+Pu[0]*u+Pv[0]*v,P0[1]+Pu[1]*u+Pv[1]*v,P0[2]+Pu[2]*u+Pv[2]*v];
  const cell=(u0,u1,v0,v1,fu,fv,lev)=>{const Q=[W(u0,v0),W(u1,v0),W(u1,v1),W(u0,v1)],z=Q.map(q=>toC(q)[2]);
   if(z.every(d=>d<NEAR))return;const zn=Math.max(NEAR,Math.min(...z)),zf=Math.max(...z);
-  if(lev<4&&zf/zn>1.18){const um=(u0+u1)/2,vm=(v0+v1)/2;cell(u0,um,v0,vm,fu,fv,lev+1);cell(um,u1,v0,vm,fu,fv,lev+1);cell(u0,um,vm,v1,fu,fv,lev+1);cell(um,u1,vm,v1,fu,fv,lev+1);return}
+  if(lev<(FX.lod?2:4)&&zf/zn>(FX.lod?1.4:1.18)){const um=(u0+u1)/2,vm=(v0+v1)/2;cell(u0,um,v0,vm,fu,fv,lev+1);cell(um,u1,v0,vm,fu,fv,lev+1);cell(u0,um,vm,v1,fu,fv,lev+1);cell(um,u1,vm,v1,fu,fv,lev+1);return}
   const tx=u=>(u*tu-fu)*iw+ou,ty=v=>(v*tv-fv)*ih+ov;texPoly(c,img,Q,[[tx(u0),ty(v0)],[tx(u1),ty(v0)],[tx(u1),ty(v1)],[tx(u0),ty(v1)]])};
  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u0=i/nu,v0=j/nv;cell(u0,(i+1)/nu,v0,(j+1)/nv,Math.floor(u0*tu+1e-6),Math.floor(v0*tv+1e-6),0)}}
 M4.rot=(ax,an)=>{const[x,y,z]=v3n(ax),c=Math.cos(an),s=Math.sin(an),t=1-c,m=M4.id();
@@ -391,9 +391,12 @@ function g3render2(){const sc=G3.sc,c=G3.ctx,W=G3.W,H=G3.H;if(!sc||!c)return;bui
  O.sort((a,b)=>b.d-a.d).forEach(o=>{if(o.d>NEAR)o.f()});
  drawParts2();
  /* lighting and lens */
- const top=c.createLinearGradient(0,0,0,H*.5);top.addColorStop(0,'rgba(0,0,0,.35)');top.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=top;c.fillRect(0,0,W,H*.5);
+ /* top shade + vignette are fixed: cached once per size; the warm spot follows the camera */
+ if(!FX.ov||FX.ov.width!==W||FX.ov.height!==H){FX.ov=document.createElement('canvas');FX.ov.width=W;FX.ov.height=H;const o=FX.ov.getContext('2d');
+  const top=o.createLinearGradient(0,0,0,H*.5);top.addColorStop(0,'rgba(0,0,0,.35)');top.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=top;o.fillRect(0,0,W,H*.5);
+  const vg=o.createRadialGradient(W/2,H*.48,H*.3,W/2,H*.5,W*.78);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');o.fillStyle=vg;o.fillRect(0,0,W,H)}
  c.save();c.globalCompositeOperation='lighter';const sp=scr([0,0,5.5]);if(sp){const g=c.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],W*.7);g.addColorStop(0,'rgba(255,236,200,.07)');g.addColorStop(1,'rgba(255,236,200,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}c.restore();
- const vg=c.createRadialGradient(W/2,H*.48,H*.3,W/2,H*.5,W*.78);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');c.fillStyle=vg;c.fillRect(0,0,W,H)}
+ c.drawImage(FX.ov,0,0)}
 
 /* ---------- hooks into the minigames ---------- */
 const _shotFlight=shotFlight;

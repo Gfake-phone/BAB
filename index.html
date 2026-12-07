@@ -288,7 +288,8 @@ body.mgon #mghome{display:flex}body.mgon #homeFab{display:none}
 
 /* pixel arena HUD */
 #mg{--cond:"DIN Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",Impact,sans-serif}
-.cv3 canvas{image-rendering:pixelated}
+.cv3 canvas{image-rendering:pixelated;image-rendering:crisp-edges}.cv3 canvas{image-rendering:pixelated}
+.cv3 .pxscan{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:1;background-image:linear-gradient(to bottom,transparent 0,transparent 62%,rgba(0,0,0,.13) 62%,rgba(0,0,0,.13) 92%,transparent 92%);background-repeat:repeat}
 .pxt{position:absolute;left:0;right:0;top:0;z-index:2;padding:8px 10px;background:linear-gradient(#000c,#0000);pointer-events:none}
 .pxt .mgk{font:700 22px/1 var(--cond);letter-spacing:.06em;color:#fff;text-shadow:0 2px 0 #000}
 .pxc{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;background:#0b0f18e6;border:1px solid #ffffff22;border-radius:99px;padding:6px 16px;font:700 15px/1 var(--cond);letter-spacing:.08em;color:#ffd277;white-space:nowrap;pointer-events:none}

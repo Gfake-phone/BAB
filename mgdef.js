@@ -96,13 +96,13 @@ function mgContest3(){const s=MG.spec,q=s.q,n=3,J=620,ap=J/2,hw=110+170*q;let i=
 function mgCharge3(){const s=MG.spec,q=s.q,n=3,zw=.7+.9*q;let i=0,hits=0,lk=true,me,op,done=false,lo=0,hi=0,stop=0,vz=0;
  g3frame(`<span id="k3">${t('dfRing')}</span>`,'',dfTapBtn(t('dfPlant')));
  const sc=sc3({});
- const setup=()=>{done=false;const x0=(R()<.5?-1:1)*(1+R()*.7);me=ME({x:0,z:2.95,view:'front',pose:'guard'});op=OPP({x:x0,z:10.2,view:'back',pose:'run'});sc.pl=[me,op];
-  sc.ball={p:[x0,1,10],show:true,hold:1,mode:'dribble',spin:0};const cm=()=>({p:[-x0*.55,3.3,Math.max(op.z+4.6,7.6)],t:[x0*.1,1.1,Math.max(op.z-3.5,2.6)]});sc.cam=cm();
+ const setup=()=>{done=false;const x0=(R()<.5?-1:1)*(1+R()*.7);me=ME({x:0,z:2.95,view:'front',pose:'guard'});op=OPP({x:x0,z:9.8,view:'back',pose:'run'});sc.pl=[me,op];
+  sc.ball={p:[x0,1,10],show:true,hold:1,mode:'dribble',spin:0};sc.cam={p:[-x0*.5,3.7,12.2],t:[x0*.1,1.0,4.4]};
   lo=me.z+.75;hi=lo+zw;sc.mark={p:[0,.06,(lo+hi)/2],r:zw/2+.1};pxTop(`<span id="k3">${t('dfRing')}</span>`);pxCap('');dfClear();
   vz=4.6+R()*1.6;stop=R()<.55?(6.2+R()*1.2):0;lk=false;let last=performance.now(),paused=0;
   const loop=()=>{if(done)return;const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
    if(stop&&op.z<=stop&&!paused){paused=now+260+R()*260;op.pose='dribble';stop=0}
-   if(paused&&now<paused){}else{if(paused){paused=0;op.pose='run'}op.z-=vz*dt;op.x+=(0-op.x)*Math.min(1,dt*2.2)}sc.cam=cm();
+   if(paused&&now<paused){}else{if(paused){paused=0;op.pose='run'}op.z-=vz*dt;op.x+=(0-op.x)*Math.min(1,dt*2.2)}
    const inZ=op.z<=hi&&op.z>=lo;if(sc.mark)sc.mark.hot=inZ;dfArw(!lk&&op.z<=hi-.12&&op.z>=lo+.08?0:-1);
    if(op.z<=me.z+.45&&!lk){end(false,'dfFoul');return}MG.raf=requestAnimationFrame(loop)};
   loop()};

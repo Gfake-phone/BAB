@@ -18,20 +18,27 @@ Object.assign(I18N.it,{pxL:'SINISTRA',pxR:'DESTRA',pxKeep:'TIENI',mgHold:'TIENI'
 
 /* ---------- low-res pipeline ---------- */
 const PXW=200,PX={low:null,scan:null};
-g3init=function(){const cv=document.getElementById('cv3');if(!cv)return;const w=Math.round(cv.parentNode.clientWidth||360),h=Math.round(w*.9),d=Math.min(3,window.devicePixelRatio||1);
- cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';
- const lw=PXW,lh=Math.round(PXW*h/w),[low,lc]=cnv(lw,lh);lc.imageSmoothingEnabled=true;lc.imageSmoothingQuality='high';PX.low=low;PX.scan=null;
- Object.assign(G3,{cv,ctx:lc,W:lw,H:lh,F:lw*.74,d:1});FX.parts=[];FX.prevBall=null;FX.netT=-9;FX.rimT=-9;FX.shake={t:-9,a:0};FX.t0=0;FX.bgKey='';FX.bg=null;if(!G3.raf)g3loop()};
-function pxBlit(){const cv=G3.cv;if(!cv||!PX.low)return;const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.drawImage(PX.low,0,0,cv.width,cv.height);
- if(!PX.scan||PX.scan.width!==cv.width||PX.scan.height!==cv.height){const[s,x]=cnv(cv.width,cv.height),ph=cv.height/G3.H;x.fillStyle='rgba(0,0,0,.13)';
-  for(let i=0;i<G3.H;i++)x.fillRect(0,Math.round(i*ph+ph*.66),cv.width,Math.max(1,Math.round(ph*.28)));PX.scan=s}
- c.drawImage(PX.scan,0,0)}
+g3init=function(){const cv=document.getElementById('cv3');if(!cv)return;const w=Math.round(cv.parentNode.clientWidth||360),h=Math.round(w*.9),lw=PXW,lh=Math.round(PXW*h/w);
+ /* draw straight into a low-res visible canvas and let the browser upscale it (pixelated): no full-resolution copy every frame */
+ cv.width=lw;cv.height=lh;cv.style.width=w+'px';cv.style.height=h+'px';const lc=cv.getContext('2d',{alpha:false});lc.imageSmoothingEnabled=true;lc.imageSmoothingQuality='high';PX.low=cv;
+ let sl=cv.parentNode.querySelector('.pxscan');if(!sl){sl=document.createElement('i');sl.className='pxscan';cv.insertAdjacentElement('afterend',sl)}
+ const ph=h/lh;sl.style.backgroundSize=`100% ${ph}px`;sl.style.height=h+'px';
+ Object.assign(G3,{cv,ctx:lc,W:lw,H:lh,F:lw*.74,d:1});FX.parts=[];FX.prevBall=null;FX.netT=-9;FX.rimT=-9;FX.shake={t:-9,a:0};FX.t0=0;FX.bgKey='';FX.bg=null;FX.ledKey='';FX.ovKey='';if(!G3.raf)g3loop()};
+function pxBlit(){}
 function pxMark(){const m=G3.sc&&G3.sc.mark;if(!m)return;const s=scr(m.p);if(!s)return;const c=G3.ctx,r=Math.max(3,(m.r||.32)*G3.F/s[2]),k=.6+.4*Math.sin(performance.now()/90);
  c.save();c.lineWidth=1.6;c.strokeStyle=m.hot?'#7af0a8':`rgba(255,210,90,${.7+.3*k})`;c.beginPath();c.ellipse(s[0],s[1],r,r*.92,0,0,Math.PI*2);c.stroke();c.globalAlpha=.25;c.lineWidth=3.4;c.stroke();c.restore()}
+const _drawLED=drawLED;
+drawLED=function(now){const W=G3.W,H=G3.H,cm=G3.cam,k=[cm.p.map(x=>x.toFixed(2)),cm.f.map(x=>x.toFixed(3)),W,H].join();
+ if(!FX.led||FX.led.width!==W||FX.led.height!==H){FX.led=cnv(W,H)[0];FX.ledKey=''}
+ if(FX.ledKey!==k){const lc=FX.led.getContext('2d'),main=G3.ctx;lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,W,H);G3.ctx=lc;try{_drawLED(now)}finally{G3.ctx=main}FX.ledKey=k}
+ G3.ctx.drawImage(FX.led,0,0)};
 g3render=function(){try{g3render2();pxMark()}catch(e){console.error(e)}pxBlit()};
 bgLayer=function(now){const W=G3.W,H=G3.H,cm=G3.cam,hyp=now-FX.hype<2.6,k=[cm.p.map(x=>x.toFixed(3)),cm.f.map(x=>x.toFixed(4)),W,H,hyp?now:0,(G3.sc&&G3.sc.tc)||''].join();
  if(!FX.bg||FX.bg.width!==W||FX.bg.height!==H){FX.bg=cnv(W,H)[0];FX.bgKey=''}
- if(FX.bgKey!==k){const bc=FX.bg.getContext('2d'),main=G3.ctx;bc.setTransform(1,0,0,1,0,0);bc.imageSmoothingEnabled=true;G3.ctx=bc;try{drawBg(bc,now)}finally{G3.ctx=main}FX.bgKey=k}
+ /* while the camera is moving: rebuild at most ~22 times a second and with a coarser floor mesh; full detail once it settles */
+ const nowMs=performance.now(),chg=FX.bgKey!==k,moving=chg&&FX.bgKey&&nowMs-(FX.bgT||0)<300;
+ if(chg&&FX.bgKey&&nowMs-(FX.bgT||0)<45){G3.ctx.drawImage(FX.bg,0,0);return}
+ if(chg||(FX.bgLod&&nowMs-FX.bgT>140)){const lod=chg&&moving?1:0;FX.bgT=nowMs;FX.bgLod=lod;const bc=FX.bg.getContext('2d'),main=G3.ctx;bc.setTransform(1,0,0,1,0,0);bc.imageSmoothingEnabled=true;G3.ctx=bc;FX.lod=lod;try{drawBg(bc,now)}finally{G3.ctx=main;FX.lod=0}FX.bgKey=k}
  G3.ctx.drawImage(FX.bg,0,0)};
 
 /* ---------- arena: flat maple, dark stands, gold ribbon boards, banners, one spotlight ---------- */
