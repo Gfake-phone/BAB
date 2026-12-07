@@ -455,7 +455,8 @@ function retire(msg){const N=C.hist.filter(h=>h.k==='nba'),tot=k=>N.reduce((a,h)
  store.set(ALBO,albo.sort((x,y)=>y.legacy-x.legacy).slice(0,30));C.S=null;phase('retired')}
 
 /* ---------- development points & camp ---------- */
-const upCost=i=>{const n=C.cur[i]+1;return(n<=6?1:n<=8?2:n<=10?3:4)*(C.age>=30?2:1)};
+/* every step up to A costs 1 point; from A on the cost grows by one per grade: A+ 2, S 3 (doubled from age 30) */
+const upCost=i=>{const g=GR[Math.min(11,C.cur[i]+1)];return(g==='S'?3:g==='A+'?2:1)*(C.age>=30?2:1)};
 function up(i){if(C.cur[i]>=11)return;const c=upCost(i);if(C.dp<c)return;C.dp-=c;C.cur[i]++;if(C.cur[i]>C.pot[i])C.pot[i]=C.cur[i];save();render()}
 function runCamp(){if(C.campSi===C.si)return;const ty=pick(KMT[C.pos]),sp=KMS[ty],q=sp.tr.reduce((a,i)=>a+C.cur[i],0)/sp.tr.length/11;
  mgOpen(Object.assign({},sp,{q,title:t('km_'+ty),desc:t('km_'+ty+'D'),kicker:t('campT'),shots:sp.k==='shot'?3:1}),res=>{C.campSi=C.si;C.campOk=res.ok;if(res.ok)C.dp++;save();render()})}
