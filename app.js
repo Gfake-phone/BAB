@@ -66,7 +66,7 @@ function agg(L,rt){const g=L.length||1,s=k=>L.reduce((a,x)=>a+x[k],0)/g;return{g
 const score=(s,wp,k)=>s.ppg+1.1*s.rpg+1.6*s.apg+2*s.spg+1.5*s.bpg+k*wp;
 
 function develop(){
- const a=C.age,g=a<=19?1:a<=21?.8:a<=23?.55:a<=26?.3:a<=29?.08:a<=31?-.35:a<=33?-.7:-1.1;
+ const a=C.age,g=a<=19?1:a<=21?.8:a<=23?.55:a<=26?.3:a<=29?.08:a<=31?-.2:a<=33?-.4:a<=35?-.6:a<=37?-.85:-1.1;
  const ath=C.pos==='E'?[4,5]:[4];const before=oC();
  C.cur=C.cur.map((v,i)=>{let d=g+gauss()*.45;if(g<0&&ath.includes(i))d+=g*.6;
   const ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);const cap=g>0?C.pot[i]:11;
@@ -76,7 +76,7 @@ function develop(){
 function driftTeams(){TIDS.forEach(x=>C.str[x]=clamp(.5+(C.str[x]-.5)*.72+gauss()*.07,.22,.76))}
 function legacy(){const a=k=>C.aw[k]||0,N=C.hist.filter(h=>h.k==='nba'),pts=N.reduce((s,h)=>s+h.ppg*h.gp,0);
  return 14*a('mvp')+9*a('nbaChamp')+6*a('fmvp')+6*a('allNba1')+4*a('allNba2')+3*a('allNba3')+2*a('allStar')+4*a('dpoy')+2*a('clutch')+1.5*a('allDef1')+a('allDef2')+3*a('roy')+3*a('scoring')+2*a('cup')+a('cupMvp')+.5*a('tpc')+.5*a('dunkC')+a('asgMvp')+pts/1500+N.length*.5}
-const legIdx=l=>l>=260?5:l>=150?4:l>=85?3:l>=40?2:l>=14?1:0;
+const legIdx=l=>l>=280?5:l>=162?4:l>=92?3:l>=43?2:l>=15?1:0;
 
 /* ---------- setup & build ---------- */
 function newCareer(){if(C&&C.phase!=='retired'){ui.dlg={t:(P.lang==='it'?`Iniziare una nuova carriera? Quella di ${C.name} andrà persa.`:`Start a new career? ${C.name}'s career will be lost.`),ok:'reallyNew'};render();return}reallyNew()}
@@ -324,7 +324,7 @@ function asbCard(){const A=C.S.asb;let h=`<section class="card alert asb"><div c
 function calcTier(h){const a=h.aw,lg=legacy(),n=C.hist.filter(z=>z.k==='nba').length,top=a.some(z=>['mvp','allNba1'].includes(z)),mvps=C.aw.mvp||0;let x=0;
  if(a.includes('allStar')||h.ovr>=80||h.ppg>=22)x=1;
  if(lg>=30&&(top||a.includes('allNba2')||(h.ovr>=88&&h.ppg>=26)))x=2;
- if(n>=8&&((x>=1&&lg>=100)||(x===2&&mvps>=2&&lg>=70)))x=3;return x}
+ if(n>=8&&((x>=1&&lg>=110)||(x===2&&mvps>=2&&lg>=75)))x=3;return x}
 function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(C.pos,C.cur),P_=S.post;
  const st=agg(S.L,rt),po=P_&&P_.PL.length?agg(P_.PL,rt):null,wp=S.w/S.n,aw=[];let dp=0;
  const vals={ppg:st.ppg,rpg:st.rpg,apg:st.apg,w:S.w},goals=S.goals.map((g,i)=>[g[0],g[1],vals[g[0]],vals[g[0]]>=g[1],goalLv(S,i)]),met=goals.filter(g=>g[3]).length;dp+=goalDp(S,goals.map(g=>g[3]));
@@ -338,7 +338,7 @@ function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(C.pos,C.cur)
   aw.forEach(a=>C.aw[a]=(C.aw[a]||0)+1);C.dp+=dp;res.dp=dp;res.dev=develop();res.proj=stockPick(bonus);C.proj=res.proj}
  else{const sc=score(st,wp,25),gp=st.gp,prev=[...C.hist].reverse().find(h=>h.k==='nba'),rookie=!prev;
   if(P_.champ)aw.push('nbaChamp');if(P_.champ&&R()<(o>=84?.85:o>=76?.45:.15))aw.push('fmvp');
-  if(gp>=65&&wp>.55&&sc>70+gauss()*4)aw.push('mvp');
+  if(gp>=65&&wp>.55&&sc>70+Math.min(C.aw.mvp||0,8)*1.4+gauss()*4)aw.push('mvp');
   const an=sc+gauss()*1.5;if(gp>=65){if(an>62)aw.push('allNba1');else if(an>57)aw.push('allNba2');else if(an>53)aw.push('allNba3')}
   if(S.asb?S.asb.sel:(gp>=45&&sc>48+gauss()*3))aw.push('allStar');
   if(S.cup&&S.cup.st==='champ'){aw.push('cup');dp++;if(S.cup.mvp)aw.push('cupMvp')}
@@ -371,9 +371,10 @@ function doDraft(){if(isColDraft()&&!C.conv){C.conv={b:oC(),bp:oP()};C.cur=C.cur
 function startNBA(){C.lvl='nba';C.tier=0;C.news=null;phase('ready')}
 
 /* ---------- NBA off-season ---------- */
-function afterNBA(){const o=oC();if(C.age>=40||(C.age>=38&&o<80)){retire({k:'r_age',v:{a:C.age}});return}
+const mustRet=o=>C.hist.filter(h=>h.k==='nba').length>=20||C.age>=42||(C.age>=38&&o<66)||(C.age>=36&&o<56);
+function afterNBA(){const o=oC();if(mustRet(o)){retire({k:'r_age',v:{a:C.age}});return}
  if(C.nba.c.y<=0){C.fa=genFA();if(!C.fa.length){retire({k:'r_noOffers',v:{a:C.age}});return}phase('fa')}else phase('ready')}
-function genFA(){const o=oC();if(o<52||(o<58&&C.age>=33))return[];const base=clamp((o-62)*1.9,1.2,62),yb=C.age<29?ri(3,5):C.age<33?ri(2,3):1;
+function genFA(){const o=oC();if(o<50||(o<56&&C.age>=34)||(o<60&&C.age>=38))return[];const base=clamp((o-62)*1.9,1.2,62),yb=C.age<29?ri(3,5):C.age<33?ri(2,3):1;
  const mk=(tm,k,m)=>{const sal=Math.round(base*m*(.95+R()*.1)*10)/10,p=k==='own'?6:5;return{t:tm,k,y:clamp(yb+ri(-1,1),1,5),sal,base:sal,p,pm:p,st:0,nt:0,w:0}};
  const me=C.nba.t,cont=TIDS.filter(x=>x!==me).sort((a,b)=>C.str[b]-C.str[a]).slice(0,6),c=pick(cont),pay=pick(TIDS.filter(x=>x!==me&&x!==c&&!cont.slice(0,3).includes(x)));
  return[mk(me,'own',1),mk(c,'cont',.85),mk(pay,'pay',1.15)]}
@@ -409,7 +410,7 @@ function doTrade(){if(C.tradeSi===C.si)return;C.tradeSi=C.si;const old=C.nba.t,c
 function askRetire(){ui.dlg={t:t('retireQ'),ok:'retireNow'};render()}
 function retireNow(){retire({k:'r_own'})}
 function retire(msg){const N=C.hist.filter(h=>h.k==='nba'),tot=k=>N.reduce((a,h)=>a+h[k]*h.gp,0),gp=N.reduce((a,h)=>a+h.gp,0),lg=legacy();
- C.ret={msg,gp,pts:tot('ppg'),reb:tot('rpg'),ast:tot('apg'),legacy:Math.round(lg),hof:lg>=100&&N.length>=8,seasons:N.length};
+ C.ret={msg,gp,pts:tot('ppg'),reb:tot('rpg'),ast:tot('apg'),legacy:Math.round(lg),hof:lg>=110&&N.length>=8,seasons:N.length};
  const albo=store.get(ALBO)||[];albo.push({name:C.name,pos:C.pos,legacy:C.ret.legacy,hof:C.ret.hof,ppg:gp?C.ret.pts/gp:0,rings:C.aw.nbaChamp||0,mvp:C.aw.mvp||0,seasons:N.length,teams:[...new Set(N.map(h=>h.t))],pot:oP(),when:Date.now()});
  store.set(ALBO,albo.sort((x,y)=>y.legacy-x.legacy).slice(0,30));C.S=null;phase('retired')}
 

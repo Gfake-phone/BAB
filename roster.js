@@ -64,7 +64,7 @@ const _fsR=finishSeason;finishSeason=function(){const S=C.S;
   aiTrades('off');if(chemOf(me)<35&&C.nba.c.y>1&&!C.nba.c.nt&&R()<.45)C.chemTr=1}
  return _fsR.apply(this,arguments)};
 const _anR=afterNBA;afterNBA=function(){if(C.chemTr){C.chemTr=0;const old=C.nba.t,o=oC();
- if(C.nba.c.y>0&&!(C.age>=40||(C.age>=38&&o<80))){const to=pick(TIDS.filter(x=>x!==old&&chemOf(x)>=50).concat(TIDS.filter(x=>x!==old)).slice(0,12)),cand=plist(to).filter(p=>p.pos===C.pos);
+ if(C.nba.c.y>0&&!mustRet(o)){const to=pick(TIDS.filter(x=>x!==old&&chemOf(x)>=50).concat(TIDS.filter(x=>x!==old)).slice(0,12)),cand=plist(to).filter(p=>p.pos===C.pos);
   if(cand.length){const p=cand.sort((a,b)=>Math.abs(a.o-o)-Math.abs(b.o-o))[0],B=T[to][sp()];B[p.pos].splice(B[p.pos].indexOf(p.q),1);const O=T[old][sp()];O[p.pos].push(p.q);const w=plist(old).pop();if(w&&w.q!==p.q){O[w.pos].splice(O[w.pos].indexOf(w.q),1);B[w.pos].push(w.q)}
    C.tlog.push({si:C.si-1,g:-1,off:1,a:old,b:to,pa:C.name,pb:p.q.n,me:1})}
   C.nba.t=to;chemAdd(old,8);chemAdd(to,-3);_anR.apply(this,arguments);C.news={k:'news_chemTr',v:{o:T[old].name,t:T[to].name}};save();render();return}}

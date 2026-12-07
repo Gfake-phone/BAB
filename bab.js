@@ -255,7 +255,7 @@ scSeason=function(){const h=_scS(),S=C.S;if(!S||S.k!=='col'||S.stage!=='post'||!
 render();
 
 /* ================= season tabs + always-visible player card ================= */
-const LTH=[0,14,40,85,150,260];
+const LTH=[0,15,43,92,162,280];
 Object.assign(I18N.en,{stabs:['SEASON','PLAYER','TEAM','CAREER'],ltN:['ROOKIE','STARTER','STAR','ALL-STAR','SUPERSTAR','LEGEND'],ltT:'LEGACY TIER',ltPts:v=>`${v.n} legacy pts`,ltNext:v=>`${v.n} more points to reach ${v.t}`,ltTop:'Top tier reached',
  ltD:'Legacy grows with awards, rings, All-NBA teams and the points you score in the NBA.',ovrL:'OVR',srcUp:v=>`+${v.n}`,specB:'SPECIALTY',
  pTiles:['AGE','DURABILITY','REPUTATION','UPGRADES'],pHt:'HEIGHT',pCtr:'CONTRACT',pSpec:'SPECIALTY',pSpecD:'Specialties can improve on their own every season. Outside them, growth comes from your training and development points; from 30 the body starts to give some back.',pNone:'None yet',
