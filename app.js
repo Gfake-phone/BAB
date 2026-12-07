@@ -653,6 +653,7 @@ function render(){if(!C&&!['home','setup','albo'].includes(ui.screen))ui.screen=
  const SC={look:scLook,home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,ready:scReady,season:scSeason,sdone:scSDone,combine:scCombine,draft:scDraft,fa:scFA,retired:scRetired,albo:scAlbo,awards:typeof scAwards==='function'?scAwards:scHome};
  const th=theme();document.body.dataset.theme=th;const sc=C&&C.col&&COL[C.col]?COL[C.col].c:'#2f5d50';document.body.style.setProperty('--sc',sc);
  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#f6f1e6';
- $app.innerHTML=(ui.screen!=='home'?`<button class="homefab" id="homeFab" onclick="goHome()" aria-label="Home">${HOMEI}</button>`:'')+(SC[ui.screen]||scHome)()+(ui.dlg?dlg():'')+(ui.xfer?xferDlg():'')}
+ const setOv=ui.sets&&ui.screen!=='home'&&typeof scSettings==='function';
+ $app.innerHTML=(ui.screen!=='home'&&!setOv?`<button class="homefab" id="homeFab" onclick="goHome()" aria-label="Home">${HOMEI}</button><button class="homefab gearfab" id="gearFab" onclick="openSet()" aria-label="${t('setT')}">${(()=>{try{return GEAR}catch(e){return'⚙'}})()}</button>`:'')+(setOv?scSettings():(SC[ui.screen]||scHome)())+(ui.dlg?dlg():'')+(ui.xfer?xferDlg():'')}
 render();
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
