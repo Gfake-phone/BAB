@@ -94,8 +94,9 @@ const score=(s,wp,k)=>s.ppg+1.1*s.rpg+1.6*s.apg+2*s.spg+1.5*s.bpg+k*wp;
 function develop(){
  const a=C.age,g=a<=19?1:a<=21?.8:a<=23?.55:a<=26?.3:a<=29?.08:a<=31?-.2:a<=33?-.4:a<=35?-.6:a<=37?-.85:-1.1;
  const ath=[5,6],df=1.5-(C.dur!=null?C.dur:80)/100;const before=oC();
- C.cur=C.cur.map((v,i)=>{let d=g+gauss()*.45;if(g<0&&ath.includes(i))d+=g*.6*df;
-  const ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);const cap=g>0?C.pot[i]:11;
+ const gc=ncaaScale()&&g>0?g*1.3:g;
+ C.cur=C.cur.map((v,i)=>{let d=gc+gauss()*.45;if(g<0&&ath.includes(i))d+=g*.6*df;
+  const ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);const cap=g>0?(ncaaScale()?Math.min(11,C.pot[i]+2):C.pot[i]):11;
   return ch>0?clamp(v+ch,0,Math.max(v,cap)):clamp(v+ch,0,11)});
  const spec=[];(C.spec||[]).forEach(i=>{if(C.cur[i]<11&&R()<.3){C.cur[i]++;if(C.cur[i]>C.pot[i])C.pot[i]=C.cur[i];spec.push(i)}});
  if(C.dur!=null){const a2=C.age;C.dur=clamp(C.dur+(a2<=24?2:a2<=28?1:a2<=31?-1:a2<=34?-3:-5)+ri(-1,1),10,100)}
@@ -121,7 +122,8 @@ const poolOf=x=>isColDraft()?(CP[x]?CP[x][C.pool][C.pos]:[]):T[x][C.pool][C.pos]
 const wheelIds=()=>(isColDraft()?Object.keys(CP):TIDS).filter(x=>poolOf(x).length);
 const tname=x=>T[x]?T[x].name:x,tcol=x=>T[x]?T[x].c1:COL[x]?COL[x].c:'#888';
 /* college ratings are on a softer scale until the Draft recalibrates them */
-const cvR=v=>clamp(Math.round(v*.8+.3),0,11);
+/* college → NBA recalibration, applied once at the Draft (and to every college player who enters the league) */
+const cvR=v=>clamp(+(v*.7+.3).toFixed(4),0,11);
 const ncaaScale=()=>C.start==='col'&&!C.conv;
 const ovrS=r=>ncaaScale()?ovr(C.pos,r.map(cvR)):ovr(C.pos,r);
 const oCv=()=>ovrS(C.cur),oPv=()=>ovrS(C.pot);
@@ -135,10 +137,10 @@ function spin(mode){if(ui.busy)return;const ok=wheelIds();let tm,p;
  ui.busy=true;C.spin=null;render();
  animateReel('reelT',ok.map(tname),tname(tm),mode==='player'?0:1100,tcol(tm),()=>{
   animateReel('reelP',poolOf(tm).concat(poolOf(pick(ok))).map(x=>x.n),p.n,800,null,()=>{C.spin={t:tm,n:p.n,r:p.r};ui.busy=false;save();render()})})}
-function partOvr(sl){let w=0,s=0;sl.forEach((x,i)=>{if(x==null)return;const v=ncaaScale()?cvR(x):x;w+=WT[C.pos][i];s+=WT[C.pos][i]*v});return w?Math.min(99,Math.round(35+64*(s/w)/11)):null}
+function partOvr(sl){let w=0,s=0;sl.forEach((x,i)=>{if(x==null)return;const v=x;w+=WT[C.pos][i];s+=WT[C.pos][i]*v});return w?Math.min(99,Math.round(35+64*(s/w)/11)):null}
 const slotVals=()=>C.slots.map(s=>s?s.v:null);
 function lock(i){if(!C.spin||C.slots[i])return;const o0=partOvr(slotVals());C.slots[i]={v:C.spin.r[i],n:C.spin.n,t:C.spin.t};C.spin=null;const o1=partOvr(slotVals());ui.od={d:o0==null?0:o1-o0,k:Date.now()};
- if(C.slots.every(Boolean)){C.spec=[];for(let k=0;k<3;k++)if(R()<[.5,.25,.15][k]){const f=[...Array(10).keys()].filter(x=>!C.spec.includes(x)&&C.slots[x].v<11);if(f.length)C.spec.push(pick(f))}ui.specNew=C.spec.length?1:0;C.pot=C.slots.map(s=>s.v);C.dur=clamp(Math.round(74+gauss()*9),45,98);const dn=C.start==='col'?[2,4]:[1,2];C.cur=C.pot.map(v=>Math.max(0,v-ri(dn[0],dn[1])));
+ if(C.slots.every(Boolean)){C.spec=[];for(let k=0;k<3;k++)if(R()<[.5,.25,.15][k]){const f=[...Array(10).keys()].filter(x=>!C.spec.includes(x)&&C.slots[x].v<11);if(f.length)C.spec.push(pick(f))}ui.specNew=C.spec.length?1:0;C.pot=C.slots.map(s=>s.v);C.dur=clamp(Math.round(74+gauss()*9),45,98);const dn=C.start==='col'?[1,3]:[1,2];C.cur=C.pot.map(v=>Math.max(0,v-ri(dn[0],dn[1])));
   phase('built')}else{save();render()}}
 
 /* ---------- college ---------- */
@@ -390,7 +392,7 @@ function toCombine(){if(C.start==='nba'&&!C.col){const s=.6*oC()+.4*oP();C.proj=
 function runDrill(i){const d=C.comb.d[i],x=DRILLS[C.pos][i];if(d.n>=2)return;const q=x[1].tr.reduce((a,j)=>a+C.cur[j],0)/x[1].tr.length/11;
  mgOpen(Object.assign({},x[1],{q,title:t(x[0]),kicker:t('combT'),showScore:true}),res=>{d.n++;d.best=Math.max(d.best==null?0:d.best,res.score);
   if(C.comb.d.every(z=>z.best!=null))C.comb.avg=C.comb.d.reduce((a,z)=>a+z.best,0)/C.comb.d.length;save();render()})}
-function doDraft(){if(isColDraft()&&!C.conv){C.conv={b:oC(),bp:oP()};C.cur=C.cur.map(cvR);C.pot=C.pot.map(cvR);C.conv.a=oC();C.conv.ap=oP()}
+function doDraft(){if(isColDraft()&&!C.conv){C.conv={b:oC(),bp:oP()};C.cur=C.cur.map(cvR);C.pot=C.pot.map((v,i)=>Math.max(C.cur[i],Math.min(11,cvR(v)+1.6)));C.conv.a=oC();C.conv.ap=oP()}
  const base=C.proj||61,cs=C.comb&&C.comb.avg!=null?C.comb.avg:.5;
  const shift=Math.round((cs-.5)*-12*(base<=10?.3:1));let k=clamp(Math.round(base+shift+gauss()*2.5),1,61);if(base>=58&&cs<.6&&R()<.5)k=61;
  const order=TIDS.slice().sort((a,b)=>C.str[a]-C.str[b]);let tm;

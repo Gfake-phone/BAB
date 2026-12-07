@@ -19,7 +19,7 @@ function ageNBA(q,pos){nAge(q,pos);const a=q.a;let g=a<=20?.55:a<=22?.4:a<=24?.2
  q.a++;const o=ovr(pos,q.r);if(o>(q.mo||0)){q.mo=o;q.mr=q.r.slice()}}
 const retChance=(a,o)=>a>=40?1:a>=33?Math.min(.97,(a-32)*.13+Math.max(0,62-o)*.014):(o<44?.3:0);
 function devC(q){const g=([0,.7,.5,.35,.2][q.yr]||.2)*LG.cg;q.r=q.r.map(v=>{const d=g+gauss()*.35,ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);return clamp(v+ch,0,11)})}
-const LG={dq:3,gp:.5,gn:1.3,cg:.5};
+const LG={dq:3,gp:.85,gn:1.2,cg:1};
 function freshman(tpl,pos,dq,u){const r=tpl.map(v=>clamp(Math.round((v-.3)/.8-2-dq+gauss()*.9),1,11));return{n:newName(u),r,yr:1,a:18,ls:ri(1,2e9),pos}}
 function draftOrder(){const asc=TIDS.slice().sort((a,b)=>C.str[a]-C.str[b]+gauss()*.01),lot=asc.slice(0,14),w=[140,140,140,125,105,90,75,60,45,30,20,15,10,5],pool=lot.map((x,i)=>({x,w:w[i]})),first=[];
  for(let k=0;k<4;k++){let tot=pool.reduce((s,p)=>s+p.w,0),r=R()*tot,j=0;for(;j<pool.length-1;j++){r-=pool[j].w;if(r<=0)break}first.push(pool[j].x);pool.splice(j,1)}
