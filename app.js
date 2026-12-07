@@ -395,10 +395,28 @@ function faMod(i,k,d){const f=C.fa[i];if(!f||f.w)return;const cost=FA_COST[k];le
  f.p-=cost+ex;ui.faMsg=ex?t('faMore',{t:T[f.t].name}):null;
  if(k==='sal')f.sal=v;else if(k==='y')f.y=v;else f[k]=v;
  save();render()}
+/* championship odds for a contract offer: Monte Carlo of next season (drift, standings, play-in, 4 playoff rounds) */
+function ringOdds(f){const o=oC();let mn=Math.round(clamp(8+(o-55)*.95,8,37));if(f.st)mn=Math.max(mn,27);
+ const key=f.t+'|'+mn;if(f.ch&&f.ch.k===key)return f.ch.v;
+ const M=Math.random,G=()=>{let u=0,v=0;while(!u)u=M();while(!v)v=M();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)},N=500,me=f.t;let hit=0;
+ for(let n=0;n<N;n++){const e={};TIDS.forEach(x=>e[x]=clamp(.5+(C.str[x]-.5)*.72+G()*.07,.22,.76));
+  const em=clamp(e[me]+(o-70)*.012*(mn+2)/36,.1,.95);e[me]=em;
+  const gp=(a,b,rb)=>clamp(.5+(e[a]-(e[b]+(b!==me&&a===me&&rb?.03*rb:0)))*1.3,.08,.92);
+  const game=(a,b,rb)=>M()<gp(a,b,rb)?a:b;
+  const series=(a,b,rb)=>{let x=0,y=0;while(x<4&&y<4){M()<gp(a,b,rb)?x++:y++}return x>y?a:b};
+  const cw={};
+  ['E','W'].forEach(cf=>{const tm=TIDS.filter(x=>T[x].conf===cf);if(!tm.length)return;
+   const tab=tm.map(x=>({x,w:(()=>{let c=0;for(let i=0;i<82;i++)if(M()<e[x])c++;return c})()})).sort((a,b)=>b.w-a.w).map(z=>z.x);
+   const s7=game(tab[6],tab[7]),l78=s7===tab[6]?tab[7]:tab[6],s8=game(l78,game(tab[8],tab[9]));
+   const sd=[...tab.slice(0,6),s7,s8];
+   const r1=[[0,7],[3,4],[2,5],[1,6]].map(p=>series(sd[p[0]],sd[p[1]],0));
+   const r2=[series(r1[0],r1[1],1),series(r1[2],r1[3],1)];cw[cf]=series(r2[0],r2[1],2)});
+  const ks=Object.keys(cw);if(ks.length<2)continue;if(series(cw[ks[0]],cw[ks[1]],3)===me)hit++}
+ const v=Math.round(hit/N*1000)/10;f.ch={k:key,v};return v}
 function faCard(f,i){const tm=T[f.t],open=ui.fs===i&&!f.w,yw=n=>P.lang==='it'?(n>1?'anni':'anno'):(n>1?'yrs':'yr');
  const dots='●'.repeat(Math.max(0,f.p))+'○'.repeat(Math.max(0,(f.pm||f.p)-f.p));
  const bd=(f.st?`<em class="fab">${t('ctSt')}</em>`:'')+(f.nt?`<em class="fab">${t('ctNt')}</em>`:'');
- const hd=`<button class="offer" style="--oc:${tm.c1}" id="fa${i}" onclick="faSel(${i})" aria-expanded="${open}"><span class="sw"></span><span class="oi"><b>${esc(tm.name)}</b><small>${t('off_'+f.k)}</small>${bd?`<span class="fabs">${bd}</span>`:''}</span><span class="or"><b>$${f1(f.sal)}M</b><small>${f.y} ${yw(f.y)}</small></span></button>`;
+ const hd=`<button class="offer" style="--oc:${tm.c1}" id="fa${i}" onclick="faSel(${i})" aria-expanded="${open}"><span class="sw"></span><span class="oi"><b>${esc(tm.name)}</b><small>${t('off_'+f.k)}</small><span class="ring">🏆 ${t('faRing')}: <em>${f.w?'—':ringOdds(f).toFixed(1)+'%'}</em></span>${bd?`<span class="fabs">${bd}</span>`:''}</span><span class="or"><b>$${f1(f.sal)}M</b><small>${f.y} ${yw(f.y)}</small></span></button>`;
  if(f.w)return`<div class="fac gone">${hd.replace('class="offer"','class="offer" disabled')}<div class="fapat">${t('faWd')}</div></div>`;
  const wr=n=>f.p-n<=0,cs=n=>wr(n)?`<small class="risk">${t('faRisk')}</small>`:`<small>${t('faCost',{n})}</small>`;
  const row=(lb,val,k,cost)=>`<div class="farow"><span>${lb}${cs(cost)}</span><div class="fastep"><button class="btn sm" id="fa${k}m${i}" onclick="faMod(${i},'${k}',-1)">−</button><b>${val}</b><button class="btn sm" id="fa${k}p${i}" onclick="faMod(${i},'${k}',1)">+</button></div></div>`;

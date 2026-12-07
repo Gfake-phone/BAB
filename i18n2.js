@@ -9,7 +9,7 @@ ad(I,'tatN',{amor:'Amor fati',arrowsband:'Fascia di frecce',ballfire:'Pallone in
 const both=(k,e,i)=>{E[k]=e;I[k]=i};
 both('ctSt','Guaranteed starter','Titolare garantito');both('ctNt','No-trade clause','Clausola no trade');
 both('faNeg','Tap an offer to negotiate. Every change costs patience (15–20% of the time, 1 extra), and a team with none left pulls its offer.','Tocca un’offerta per trattare. Ogni modifica costa pazienza (con il 15–20% di probabilità 1 in più) e una squadra che la finisce ritira l’offerta.');
-both('faPat','Patience','Pazienza');both('faSal','Salary','Stipendio');both('faYrs','Years','Anni');
+both('faPat','Patience','Pazienza');both('faRing','Title odds','Probabilità anello');both('faSal','Salary','Stipendio');both('faYrs','Years','Anni');
 both('faCost',v=>`costs ${v.n} patience`,v=>`costa ${v.n} di pazienza`);both('faRisk','the team would walk away','la squadra se ne andrebbe');both('faMore',v=>`The ${v.t} got irritated: 1 extra patience lost.`,v=>`I ${v.t} si sono irritati: persa 1 pazienza in più.`);both('lt_look','Look','Aspetto');both('faOn','Included','Incluso');both('faOff','Add','Aggiungi');
 both('faHint','Starter: at least 27 minutes a game. No-trade: no forced trades or trade events.','Titolare: almeno 27 minuti a partita. No trade: niente cessioni forzate né eventi di scambio.');
 both('faSign','Sign this contract','Firma questo contratto');both('faWd','Offer withdrawn','Offerta ritirata');
