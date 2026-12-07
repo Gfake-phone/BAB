@@ -22,9 +22,16 @@ const ordEn=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 /* grade table: S 99, A+ 95, A 90, A− 86–87, B+ 83–84, B 80 … down to F 40 */
 const GTAB=[[99,'S'],[95,'A+'],[90,'A'],[86,'A−'],[83,'B+'],[80,'B'],[76,'B−'],[73,'C+'],[70,'C'],[66,'C−'],[63,'D+'],[60,'D'],[56,'D−'],[53,'E+'],[50,'E'],[46,'E−'],[43,'F+'],[0,'F']];
 const gradeV=v=>{for(const[m,g]of GTAB)if(v>=m-.001)return g;return'F'};
-const GR=[...Array(12).keys()].map(l=>gradeV(Math.round(35+64*l/11)));
+/* attribute levels live on 0..11 (value 35+64*l/11) but may sit between integers, so every grade with its + and − is reachable.
+   GR[l] gives the letter for any level, whole or fractional. GSTEP = level of the lowest value of each grade, F..S. */
+const lvV=l=>35+64*l/11,vLv=v=>(v-35)*11/64;
+const GASC=GTAB.slice().reverse(),GSTEP=GASC.map(([v])=>v?+vLv(v).toFixed(4):0);
+const GR=new Proxy([],{get:(t,k)=>{if(typeof k==='string'&&k!==''&&!isNaN(+k)){const l=Math.min(11,Math.max(0,+k));return l>=10.999?'S':gradeV(Math.round(lvV(l)))}return k==='length'?12:t[k]}});
+const gIdx=l=>GASC.findIndex(([,g])=>g===GR[l]);
+/* the next grade up from level l (null at S) */
+const nextLv=l=>{const i=gIdx(l);return i<0||i>=GASC.length-1?null:(i+1===GASC.length-1?11:GSTEP[i+1])};
 const gcl=g=>g==='S'?'gs':'g'+({A:'a',B:'b',C:'c',D:'d',E:'e',F:'f'})[g[0]];
-const gcls=v=>gcl(GR[clamp(Math.round(v),0,11)]);
+const gcls=v=>gcl(GR[clamp(v,0,11)]);
 /* attribute categories: s skills, p physical, m mental */
 const CAT={E:['s','s','s','s','s','p','p','p','m','m'],L:['s','s','s','s','s','p','p','p','m','m']},CATS=['s','p','m'],CATC={s:'#14a394',p:'#e2496b',m:'#6a5fe8'};
 const catOf=i=>CAT[C.pos][i];
@@ -456,8 +463,8 @@ function retire(msg){const N=C.hist.filter(h=>h.k==='nba'),tot=k=>N.reduce((a,h)
 
 /* ---------- development points & camp ---------- */
 /* every step up to A costs 1 point; from A on the cost grows by one per grade: A+ 2, S 3 (doubled from age 30) */
-const upCost=i=>{const g=GR[Math.min(11,C.cur[i]+1)];return(g==='S'?3:g==='A+'?2:1)*(C.age>=30?2:1)};
-function up(i){if(C.cur[i]>=11)return;const c=upCost(i);if(C.dp<c)return;C.dp-=c;C.cur[i]++;if(C.cur[i]>C.pot[i])C.pot[i]=C.cur[i];save();render()}
+const upCost=i=>{const n=nextLv(C.cur[i]);if(n==null)return 99;const g=GR[n];return(g==='S'?3:g==='A+'?2:1)*(C.age>=30?2:1)};
+function up(i){const n=nextLv(C.cur[i]);if(n==null)return;const c=upCost(i);if(C.dp<c)return;C.dp-=c;C.cur[i]=n;if(C.cur[i]>C.pot[i])C.pot[i]=C.cur[i];save();render()}
 function runCamp(){if(C.campSi===C.si)return;const ty=pick(KMT[C.pos]),sp=KMS[ty],q=sp.tr.reduce((a,i)=>a+C.cur[i],0)/sp.tr.length/11;
  mgOpen(Object.assign({},sp,{q,title:t('km_'+ty),desc:t('km_'+ty+'D'),kicker:t('campT'),shots:sp.k==='shot'?3:1}),res=>{C.campSi=C.si;C.campOk=res.ok;if(res.ok)C.dp++;save();render()})}
 
@@ -489,7 +496,7 @@ function xferDlg(){const x=ui.xfer;return`<div class="ov" onclick="if(event.targ
 /* ---------- components ---------- */
 function ring(o,p){const r=26,L=2*Math.PI*r,a=o/99,b=p/99,ang=b*2*Math.PI-Math.PI/2;
  return`<div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" class="rf" stroke-dasharray="${a*L} ${L}" transform="rotate(-90 32 32)"/><line x1="${32+20*Math.cos(ang)}" y1="${32+20*Math.sin(ang)}" x2="${32+31*Math.cos(ang)}" y2="${32+31*Math.sin(ang)}" class="rt"/></svg><b>${o}</b><small>OVR</small></div>`}
-const durV=()=>C&&C.dur!=null?C.dur:80,durL11=()=>clamp(Math.round(durV()/100*11),0,11);
+const durV=()=>C&&C.dur!=null?C.dur:80,durL11=()=>clamp(durV()/100*11,0,11);
 const durBar=upOn=>`<div class="br" style="--cc:${CATC.p}"><span>${t('durL')}</span><i><u style="width:${durV()}%"></u></i><b class="g ${gcls(durL11())}">${GR[durL11()]}</b>${upOn?'<span class="up ph"></span>':''}</div>`;
 function card(opt={}){const r=C.cur,p=C.pot,upOn=opt.up&&C.dp>0;
  return`<section class="pc"><div class="pch">${portrait(C.look,jc(),"pcav")}<div class="pcid"><div class="pcn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})} · ${C.height} ${t('cm')}</div><div class="arch">${esc(arch())}</div></div>${ring(oC(),oP())}</div>
@@ -673,7 +680,7 @@ function scSDone(){const h=C.last,isC=h.k==='col',tm=isC?{name:h.t,c1:COL[h.t].c
  ${actions(act)}`}
 function scCombine(){const cb=C.comb;return`${hdr(t('combT'))}<p class="mute pad1">${t('combD')}</p>${card()}
  <section class="card"><div class="drills">${cb.d.map((d,i)=>`<div class="drill"><span><b>${t(d.id)}</b><small>${d.best==null?'—':Math.round(d.best*100)+'/100'}</small></span>${d.n===0?`<button class="btn sm pri" id="dr${i}" onclick="runDrill(${i})">${t('go')}</button>`:d.n===1?`<button class="btn sm" id="dr${i}" onclick="runDrill(${i})">${t('redo')}</button>`:`<span class="pill">${t('done')}</span>`}</div>`).join('')}</div>
- ${cb.avg!=null?`<div class="kv"><span>${t('combGrade',{g:''}).replace(/:\s*$/,'')}</span><b>${GR[Math.round(cb.avg*11)]}</b></div>`:''}</section>
+ ${cb.avg!=null?`<div class="kv"><span>${t('combGrade',{g:''}).replace(/:\s*$/,'')}</span><b>${GR[cb.avg*11]}</b></div>`:''}</section>
  ${actions(`<button class="btn pri full" id="toDraft" ${cb.avg==null?'disabled':''} onclick="doDraft()">${t('toDraft')}</button>`)}`}
 function scDraft(){const d=C.draft,tm=T[d.t];return`<div class="draftbg"><div class="kick">${t('draftT',{y:d.year})}</div><p class="mute small">${t('interviews',{l:d.iv.map(x=>T[x].name).join(', ')})}</p>
  ${d.k<=60?`<p>${t('pickLine',{k:d.k,t:tm.name})}</p><div class="dav">${portrait(C.look,[tm.c1,tm.c2],"big")}</div><h1 class="dn">${esc(C.name)}</h1><div class="dteam" style="--tc:${tm.c1}">${esc(tm.name)}</div><div class="pill">${t(d.k<=30?'round1':'round2')} · #${d.k}</div>`:

@@ -60,7 +60,7 @@ function choiceText(c){return c.p?c.p.map(([q,fx])=>`${Math.round(q*100)}%: ${fx
 /* --- durability --- */
 if(C&&C.dur==null)C.dur=80;
 const _ns=newSeason;newSeason=function(k){if(C.dur==null)C.dur=80;_ns(k);C.S.evT=[]};
-const durG=()=>GR[clamp(Math.round(((C&&C.dur)||80)/100*11),0,11)];
+const durG=()=>GR[clamp(((C&&C.dur)||80)/100*11,0,11)];
 
 /* --- modifiers that start later --- */
 effR=function(){const r=C.cur.slice();((C.S&&C.S.mods)||[]).forEach(m=>{if(m.wait>0)return;for(const i in m.tr)r[i]=clamp(r[i]+m.tr[i],0,11)});return r};
@@ -291,7 +291,7 @@ function tabTeam(){const S=C.S;if(!S||S.k!=='nba'){const s=S?S.ts:.5;return`<sec
  if(C.pos==='E'){sE=[me].concat(E).slice(0,3)}else{sL=[me].concat(L).slice(0,2)}
  const st=sE.concat(sL),bench=E.concat(L).filter(p=>!st.includes(p)).sort((a,b)=>b.o-a.o),avg=a=>a.length?a.reduce((x,p)=>x+p.o,0)/a.length:60;
  const dv=st.filter(p=>!p.me).map(p=>p.d||5),def=dv.reduce((a,b)=>a+b,0)/(dv.length||1);
- const gr=[ovrG(avg(sE)),ovrG(avg(sL)),ovrG(avg(bench.slice(0,5))-3),GR[clamp(Math.round(def),0,11)]],sti=C.str[id]>.6?2:C.str[id]<.45?0:1;
+ const gr=[ovrG(avg(sE)),ovrG(avg(sL)),ovrG(avg(bench.slice(0,5))-3),GR[clamp(def,0,11)]],sti=C.str[id]>.6?2:C.str[id]<.45?0:1;
  const spots=[[50,20],[20,40],[80,40],[32,72],[68,72]];
  return`<section class="card"><div class="mmk">${t('tmAround',{n:esc(C.name.split(' ').slice(-1)[0].toUpperCase())})} — <span style="color:var(--gold)">${t('tmSt')[sti]}</span></div>
  <div class="ptl">${gr.map((g,j)=>`<div class="pt"><small>${t('tmG')[j]}</small><b class="g ${gcl(g)}">${g}</b></div>`).join('')}</div></section>

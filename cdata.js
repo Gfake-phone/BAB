@@ -121,7 +121,10 @@ function cvAttr(pos,o,nm){const q=x=>Math.round(x),r=Array(10).fill(0),j=(hashS(
  for(let i=0;i<10;i++)r[i]=Math.max(0,Math.min(11,r[i]));
  let d=o.slice(0,10).reduce((a,v)=>a+v,0)-r.reduce((a,v)=>a+v,0);const ord=pos==='E'?[9,1,0,6,2,3,8,5,4,7]:[1,6,9,4,0,2,3,8,5,7];
  for(let k=0;d!==0&&k<400;k++){const i=ord[k%10];if(d>0&&r[i]<11){r[i]++;d--}else if(d<0&&r[i]>0){r[i]--;d++}}
- return r}
+ /* spread over the full grade ladder (with + and −): nudge each rating by a fixed per-name amount and snap to the lowest value of a grade */
+ return r.map((v,i)=>{if(v>=11)return 11;const tv=35+64*Math.max(0,Math.min(11,v+((hashS((nm||'')+'g'+i)%1000)/1000-.5)*.9))/11;
+  let best=SNAPV[0];SNAPV.forEach(x=>{if(Math.abs(x-tv)<Math.abs(best-tv))best=x});return best>=99?11:+((best-35)*11/64).toFixed(4)})}
+const SNAPV=[40,43,46,50,53,56,60,63,66,70,73,76,80,83,86,90,95,99];
 const CP={};
 Object.keys(CP_RAW).forEach(sc=>{const r=CP_RAW[sc],p=(s,pos)=>s?s.split('|').map(x=>{const[n,l,tg]=x.split('/');return{n,r:cvAttr(pos,genR(n,+l,(tg||'').split(','),pos),n)}}):[];
  CP[sc]={H:{E:p(r[0],'E'),L:p(r[1],'L')},C:{E:p(r[2],'E'),L:p(r[3],'L')}}});

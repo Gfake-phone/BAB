@@ -168,7 +168,7 @@ mgRun=function(){const f=MG.spec&&PX3[MG.spec.k];if(f){MG.started=1;f();return}_
 /* ---------- intro card: gold title, skill tags, ready / switch off ---------- */
 const _mgOpen=mgOpen;
 mgOpen=function(spec,cb){_mgOpen(spec,cb);if(!document.getElementById('mgGo'))return;const s=MG.spec,lx=LX(),tr=(s.tr||[]).map(i=>lx.tr&&C&&C.pos?lx.tr[C.pos][i]:'').filter(Boolean),
- g=GR[clamp(Math.round(s.q*11),0,11)],camp=s.kicker&&s.kicker===t('campT'),ins=document.querySelector('#mg .mgi'),insH=ins?ins.innerHTML:'';
+ g=GR[clamp(s.q*11,0,11)],camp=s.kicker&&s.kicker===t('campT'),ins=document.querySelector('#mg .mgi'),insH=ins?ins.innerHTML:'';
  $mg.innerHTML=`<div class="mgp pxi"><div class="pxih"><div class="mgk">${esc(s.kicker||t('kmT'))}</div><div class="pxtags">${tr.length?`<span class="pxtag">${esc(tr.join(' · '))} · ${g}</span>`:''}${camp?`<span class="pxtag hot">${esc(t('pxTough'))}</span>`:''}</div></div>
  <h2 class="pxh">${esc(s.title)}</h2>${s.desc?`<p class="pxd">${esc(s.desc)}</p>`:''}<p class="mgi">${insH}</p>
  <button class="btn pri big pxgo" id="mgGo" onclick="mgRun()">${t('mgReadyB')}</button>${s.contest?'':`<button class="btn pxoff" onclick="pxSkip(1)">${t('mgSimKM')}</button>`}</div>`};
