@@ -22,6 +22,18 @@ function c3write(p){window.NBA_PLAYER_BRIDGE=p;try{localStorage.setItem(C3KEY,JS
 function c3refresh(){const b=c3mine();if(!b)return;const a=c3attrs();if(a)b.attributes=a;
  Object.assign(b.identity,{name:C.name,position:C.pos,heightCm:C.height,overall:C.cur?oC():null});b.updatedAt=new Date().toISOString();c3write(b)}
 
+/* ---------- appearance presets (ready-made looks + their badges, kept as data in the bridge) ---------- */
+// Preset ispirato al ragazzo 3D che palleggia in campo
+const COURT_7_PRESET={presetId:'court_7_dribble',label:'Court #7 Dribble',
+ appearance:{skinTone:'#8a4b2b',hairStyle:'twists',hairColor:'#171311',beardStyle:'none',expression:'Focused',headgear:'none',armGearRight:'none',armGearLeft:'wrist',legGear:'kneepads',jerseyName:'ACE',jerseyNumber:'7',jerseyTheme:'vice_teal',shoeTheme:'sunset',currentAnim:'dribble'},
+ skills:{primaryArchetype:'playmaker',
+  badges:[{id:'handle_master',name:'Handle Master',tier:'Gold',group:'skill'},{id:'quick_first_step',name:'Quick First Step',tier:'Silver',group:'physical'},{id:'court_vision',name:'Court Vision',tier:'Gold',group:'mental'}],
+  grades:{skill:'S',physical:'A',mental:'A'}}};
+const C3_PRESETS=[COURT_7_PRESET];
+/* public entry point, same name as in the snippet: applies the preset in the open editor and saves the player to the bridge */
+function apply3DCourtPresetToCustomization(preset=COURT_7_PRESET){if(!C)return null;const ed=c3make();return ed?ed.applyPreset(preset):null}
+window.apply3DCourtPresetToCustomization=apply3DCourtPresetToCustomization;
+
 /* ---------- the editor ---------- */
 let C3=null;
 function c3make(){
@@ -315,8 +327,11 @@ function c3make(){
     grp(it?'Altezza':'Height',`<input type="range" id="c3h" min="${lo[0]}" max="${lo[1]}" value="${state.heightCm}">`,`${state.heightCm} cm`)+
     grp(it?'Apertura alare':'Wingspan',`<input type="range" id="c3w" min="180" max="245" value="${state.wingspanCm}">`,`${state.wingspanCm} cm`)+
     grp(it?'Nome sulla canotta e numero':'Jersey name & number',`<div class="c3in"><input class="c3ib2" id="c3nm" maxlength="10" value="${esc(state.jerseyName)}"><input class="c3ib2 c3num" id="c3no" maxlength="2" inputmode="numeric" value="${esc(state.jerseyNumber)}"></div>`)+
-    grp(it?'Ruolo':'Role',opts(ARCHETYPES,state.archetype,'arch','c3og3')+pills());
+    grp(it?'Ruolo':'Role',opts(ARCHETYPES,state.archetype,'arch','c3og3')+pills())+
+    grp(it?'Preset pronti':'Ready-made looks',`<div class="c3og3">${C3_PRESETS.map(pr=>`<div class="c3oc${state.presetId===pr.presetId?' on':''}" data-preset="${pr.presetId}"><span class="c3oi">🏀</span><span class="c3on">${esc(pr.label)}</span></div>`).join('')}</div>`+
+     (state.skills&&state.skills.badges?`<div class="c3bdg">${state.skills.badges.map(b=>`<span class="c3b c3b${b.tier[0]}">${esc(b.name)} · ${esc(b.tier)}</span>`).join('')}</div>`:''));
    bind('skin',v=>state.skinTone=v);bind('build',v=>state.build=v);bind('arch',v=>state.archetype=v);
+   panel.querySelectorAll('[data-preset]').forEach(el=>el.onclick=()=>applyPreset(C3_PRESETS.find(x=>x.presetId===el.dataset.preset)));
    $('c3h').oninput=e=>{state.heightCm=+e.target.value;applyCharacterState();panel.querySelector('.c3g:nth-child(4) strong').textContent=state.heightCm+' cm'};
    $('c3w').oninput=e=>{state.wingspanCm=+e.target.value;applyCharacterState();panel.querySelector('.c3g:nth-child(5) strong').textContent=state.wingspanCm+' cm'};
    $('c3nm').oninput=e=>{state.jerseyName=e.target.value;applyCharacterState()};$('c3no').oninput=e=>{state.jerseyNumber=e.target.value.replace(/\D/g,'');applyCharacterState()}}
@@ -444,6 +459,13 @@ function c3make(){
   renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';ballMesh.visible=true;floorDisc.visible=true;return url}
 
  /* ---- bridge: everything the career, the player card, the contracts and the minigames need ---- */
+ function applyPreset(pr){if(!pr)return null;const ap=Object.assign({},pr.appearance);
+  /* the snippet names the dribble 'dribble': here that move is 'idle' (Palleggio) */
+  if(ap.currentAnim)ap.currentAnim={dribble:'idle',spin:'stance',celebrate:'stance'}[ap.currentAnim]||ap.currentAnim;
+  Object.assign(state,ap);if(state.jerseyPattern==='v0')state.jerseyPattern='solid';/* show the preset's name and number */
+  state.archetype=pr.skills.primaryArchetype;state.skills=pr.skills;state.presetId=pr.presetId;
+  applyCharacterState();renderPanel();root.querySelectorAll('.c3chip').forEach(c=>c.classList.toggle('on',c.dataset.anim===state.currentAnim));at=0;
+  return root.isConnected?sync():null}
  function sync(){clearTimeout(saveT);C.look3d=JSON.parse(JSON.stringify(state));to2D();
   let portraitDataUrl='',bodyDataUrl='';try{portraitDataUrl=snap('face',240,240);bodyDataUrl=snap('body',220,330)}catch(e){}
   const j=jT(),s=sT(),arch=ARCHETYPES.find(a=>a.id===state.archetype)||ARCHETYPES[0],attrs=c3attrs();
@@ -453,6 +475,7 @@ function c3make(){
    appearance:{skinTone:state.skinTone,hairStyle:state.hairStyle,hairColor:state.hairColor,beardStyle:state.beardStyle,expression:state.expression,headgear:state.headgear,
     headbandColor:state.headgear==='none'?null:state.headgear==='headband_gold'?'#e5a93b':state.headgear==='headband_white'?'#ffffff':'#141615',jerseyTheme:j,shoeTheme:s,tattoos:state.tattoos},
    assets:{portraitDataUrl,bodyDataUrl,arcadeSpriteDataUrl:spriteURL()},rawState:JSON.parse(JSON.stringify(state))};
+  const pr=C3_PRESETS.find(x=>x.presetId===state.presetId);if(pr)p.preset={id:pr.presetId,label:pr.label,skills:pr.skills};
   c3write(p);save();return p}
 
  /* ---- load the career's look (or start one from the current 2D look) ---- */
@@ -462,7 +485,7 @@ function c3make(){
   state.currentAnim={dribble:'idle',spin:'stance',celebrate:'stance'}[state.currentAnim]||state.currentAnim||'stance';state.activeTab=state.activeTab||'body';applyCharacterState();renderPanel();setCrt(!!state.crtEnabled);
   root.querySelectorAll('.c3chip').forEach(c=>c.classList.toggle('on',c.dataset.anim===state.currentAnim))}
  let loadedFor=null;
- C3={root,mount(slot){if(loadedFor!==(C&&C.id)){loadedFor=C&&C.id;load()}slot.appendChild(root);$('c3hint').textContent=IT()?'Trascina o tocca i punti sul corpo':'Drag, or tap the dots on the body';
+ C3={root,applyPreset,mount(slot){if(loadedFor!==(C&&C.id)){loadedFor=C&&C.id;load()}slot.appendChild(root);$('c3hint').textContent=IT()?'Trascina o tocca i punti sul corpo':'Drag, or tap the dots on the body';
    renderTabs();resize();if(!raf){clock.getDelta();animate()}},
   sync,reload(){loadedFor=null},get state(){return state}};
  return C3}
