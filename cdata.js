@@ -112,6 +112,16 @@ const CTAGS={E:['tre','mid','han','pas','spd','ath','def','fin','clu','iq'],L:['
 function hashS(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function genR(name,lvl,tags,pos){const tg=CTAGS[pos],st=tags.filter(x=>x&&x[0]!=='-'),wk=tags.filter(x=>x&&x[0]==='-').map(x=>x.slice(1));
  return tg.map((k,i)=>{const h=hashS(name+k)%100;let v=lvl-3+(h<30?0:h<75?1:2);const si=st.indexOf(k);if(si>=0)v=lvl+(si===0?1:h<50?0:1);if(wk.includes(k))v=lvl-5;return Math.max(2,Math.min(11,v))})}
+/* unified attribute set (both positions): 0 Jump Shot, 1 Finishing, 2 Passing, 3 Handles, 4 Perimeter Defense, 5 Speed, 6 Bounce, 7 Size, 8 Basketball IQ, 9 Leadership/Clutch.
+   Durability lives in C.dur. cvAttr converts the old position-specific ratings and keeps the rating sum (so the OVR does not move). */
+const IMAP={E:[0,0,3,2,5,6,4,1,9,8],L:[1,7,6,4,6,7,0,2,1,8]};
+function cvAttr(pos,o,nm){const q=x=>Math.round(x),r=Array(10).fill(0),j=(hashS((nm||'')+'sz')%3)-1;
+ if(pos==='E'){r[0]=q(.6*o[0]+.4*o[1]);r[1]=o[7];r[2]=o[3];r[3]=o[2];r[4]=o[6];r[5]=o[4];r[6]=o[5];r[7]=q((o[0]+o[1])/2)-1+j;r[8]=o[9];r[9]=o[8]}
+ else{r[0]=o[6];r[1]=q((o[0]+o[8])/2);r[2]=o[7];r[3]=q((o[7]+o[8])/2)-2;r[4]=q((o[3]+o[4])/2)-1;r[5]=o[4]-1;r[6]=q((o[4]+o[2])/2);r[7]=q((o[5]+o[1]+o[3])/3)+1+j;r[8]=o[9];r[9]=q((o[8]+o[9]+o[0])/3)}
+ for(let i=0;i<10;i++)r[i]=Math.max(0,Math.min(11,r[i]));
+ let d=o.slice(0,10).reduce((a,v)=>a+v,0)-r.reduce((a,v)=>a+v,0);const ord=pos==='E'?[9,1,0,6,2,3,8,5,4,7]:[1,6,9,4,0,2,3,8,5,7];
+ for(let k=0;d!==0&&k<400;k++){const i=ord[k%10];if(d>0&&r[i]<11){r[i]++;d--}else if(d<0&&r[i]>0){r[i]--;d++}}
+ return r}
 const CP={};
-Object.keys(CP_RAW).forEach(sc=>{const r=CP_RAW[sc],p=(s,pos)=>s?s.split('|').map(x=>{const[n,l,tg]=x.split('/');return{n,r:genR(n,+l,(tg||'').split(','),pos)}}):[];
+Object.keys(CP_RAW).forEach(sc=>{const r=CP_RAW[sc],p=(s,pos)=>s?s.split('|').map(x=>{const[n,l,tg]=x.split('/');return{n,r:cvAttr(pos,genR(n,+l,(tg||'').split(','),pos),n)}}):[];
  CP[sc]={H:{E:p(r[0],'E'),L:p(r[1],'L')},C:{E:p(r[2],'E'),L:p(r[3],'L')}}});

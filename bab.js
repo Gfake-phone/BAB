@@ -1,7 +1,7 @@
 /* Hoop Builder — mid-season decisions with explicit effects, durability, block recap. Loaded after app.js. */
 
 /* trait roles → index for guards (E) and bigs (L) */
-const RK={pas:[3,7],ath:[5,5],spd:[4,4],fin:[7,0],def:[6,3],sht:[0,6],iq:[9,9],clu:[8,8],hnd:[2,8],reb:[5,1],blk:[6,2],mid:[1,6]};
+const RK={pas:[2,2],ath:[6,6],spd:[5,5],fin:[1,1],def:[4,4],sht:[0,0],iq:[8,8],clu:[9,9],hnd:[3,3],reb:[7,7],blk:[6,6],mid:[0,0]};
 const rix=k=>RK[k][C.pos==='E'?0:1];
 
 /* event table. fx: list of effects {tr:{role:d}, tm:win-prob shift, left:games (999 = rest of season), wait:games before it starts, miss:games out, dur:durability for good}.
@@ -41,8 +41,8 @@ Object.assign(I18N.it,{
  evx_media:['MEDIA','LA DOMANDA SUL CONTRATTO','Un giornalista chiede se resterai. Lo spogliatoio ascolta.',['SVIA','DÌ COSA PENSI']],
  evx_mentor:['VETERANO','IL VETERANO TI VUOLE FARE DA MENTORE','Vuole vederti presto ogni mattina. A modo suo, con i suoi esercizi.',['IMPARA DA LUI','TIENI LA TUA ROUTINE']],
  evx_load:['BACK TO BACK','GIOCHI LA SECONDA SERA?','I medici ti terrebbero fuori. La squadra ha bisogno della vittoria.',['GIOCA','RIPOSA']],
- fxTeam:v=>`squadra ${v.s}`,fxGames:v=>`per ${v.n} partite`,fxSeason:'per il resto della stagione',fxThen:v=>`poi, dopo ${v.n} partite,`,fxMiss:v=>`salti ${v.n} partite`,fxDur:v=>`${v.s} resistenza per sempre`,fxNone:'non cambia nulla',
- fxHappened:'Com\'è andata',evDone:'Hai scelto',mod_wait:v=>`parte tra ${v.n}`,durL:'Resistenza',
+ fxTeam:v=>`squadra ${v.s}`,fxGames:v=>`per ${v.n} partite`,fxSeason:'per il resto della stagione',fxThen:v=>`poi, dopo ${v.n} partite,`,fxMiss:v=>`salti ${v.n} partite`,fxDur:v=>`${v.s} durabilità per sempre`,fxNone:'non cambia nulla',
+ fxHappened:'Com\'è andata',evDone:'Hai scelto',mod_wait:v=>`parte tra ${v.n}`,durL:'Durabilità',
  rcGames:v=>`PARTITE ${v.a}-${v.b}`,rcBest:v=>`Serata migliore: ${v.p} punti, ${v.r} rimbalzi, ${v.a} assist contro ${v.o}`,rcHot:v=>`${v.n} di fila: ${v.t} è in serie`,rcCold:v=>`Cresce la pressione: ${v.n} sconfitte di fila`,rcBox:'Tabellini',rcOut:'Fuori'});
 for(const k in EVD)['en','it'].forEach(l=>I18N[l]['mod_'+k]=I18N[l]['evx_'+k][1]&&typeof I18N[l]['evx_'+k][1]==='object'?I18N[l]['evx_'+k][0]:I18N[l]['evx_'+k][1]);
 
@@ -286,7 +286,7 @@ function tabPlayer(){const ups=C.slots?C.cur.reduce((a,v,i)=>a+Math.max(0,v-(C.s
  return`<section class="card"><div class="ptl">${tiles}</div>${C.lvl==='nba'&&C.nba?`<div class="kv"><span>${t('pCtr')}</span><b>${ctr(C.nba.c)}</b></div>`:''}</section>
  <section class="card"><div class="mmk">${t('pSpec')}</div><div style="margin:8px 0">${spec}</div><p class="small mute">${t('pSpecD')}</p></section>${pCard()}${compCard()}`}
 function tabTeam(){const S=C.S;if(!S||S.k!=='nba'){const s=S?S.ts:.5;return`<section class="card"><p class="mute">${t('tmCol')}</p><div class="pt big"><b>${ovrG(55+s*45)}</b></div></section>`}
- const id=S.team,tm=T[id],pl=T[id][sp()],me={n:C.name,o:oCv(),pos:C.pos,me:1},E=pl.E.map(p=>({n:p.n,o:ovr('E',p.r),pos:'E',d:p.r[6]})),L=pl.L.map(p=>({n:p.n,o:ovr('L',p.r),pos:'L',d:p.r[3]}));
+ const id=S.team,tm=T[id],pl=T[id][sp()],me={n:C.name,o:oCv(),pos:C.pos,me:1},E=pl.E.map(p=>({n:p.n,o:ovr('E',p.r),pos:'E',d:defR('E',p.r)})),L=pl.L.map(p=>({n:p.n,o:ovr('L',p.r),pos:'L',d:defR('L',p.r)}));
  E.sort((a,b)=>b.o-a.o);L.sort((a,b)=>b.o-a.o);let sE=E.slice(0,3),sL=L.slice(0,2);
  if(C.pos==='E'){sE=[me].concat(E).slice(0,3)}else{sL=[me].concat(L).slice(0,2)}
  const st=sE.concat(sL),bench=E.concat(L).filter(p=>!st.includes(p)).sort((a,b)=>b.o-a.o),avg=a=>a.length?a.reduce((x,p)=>x+p.o,0)/a.length:60;

@@ -15,7 +15,7 @@ function usedNames(){const u=new Set([C.name]);TIDS.forEach(x=>['E','L'].forEach
 function newName(u){for(let k=0;k<40;k++){const n=pick(FN)+' '+pick(LNM);if(!u.has(n)){u.add(n);return n}}const n=pick(FN)+' '+pick(LNM)+' Jr.';u.add(n);return n}
 
 function ageNBA(q,pos){nAge(q,pos);const a=q.a;let g=a<=20?.55:a<=22?.4:a<=24?.22:a<=28?.04:a<=31?-.16:a<=33?-.32:a<=35?-.5:-.8;g=g>0?g*LG.gp:g*LG.gn;
- q.r=q.r.map((v,i)=>{let d=g+gauss()*.3;if(g<0&&((pos==='E'&&(i===4||i===5))||(pos==='L'&&i===4)))d+=g*.5;const ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);return clamp(v+ch,0,11)});
+ q.r=q.r.map((v,i)=>{let d=g+gauss()*.3;if(g<0&&(i===5||i===6))d+=g*.5;const ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);return clamp(v+ch,0,11)});
  q.a++;const o=ovr(pos,q.r);if(o>(q.mo||0)){q.mo=o;q.mr=q.r.slice()}}
 const retChance=(a,o)=>a>=40?1:a>=33?Math.min(.97,(a-32)*.13+Math.max(0,62-o)*.014):(o<44?.3:0);
 function devC(q){const g=([0,.7,.5,.35,.2][q.yr]||.2)*LG.cg;q.r=q.r.map(v=>{const d=g+gauss()*.35,ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);return clamp(v+ch,0,11)})}

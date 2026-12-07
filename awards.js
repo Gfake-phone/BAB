@@ -37,8 +37,8 @@ function awBuild(){const res=C.last;if(!res||res.bal)return false;const col=res.
  const vote=(key,ai,near,title)=>{const b=awVote(key,title||awl(key),ai,me,aw.includes(key),near);seq.push(b);sum.ind.push({k:key,ti:b.ti,n:b.rows[0].n,t:b.rows[0].t,me:b.rows[0].me});return b};
  if(!col){
   vote('mvp',awTop(lg,mvpS,6),gp>=50&&sc>60);
-  vote('dpoy',awTop(lg,p=>(p.pos==='E'?p.r[6]:p.r[3])*4+p.o*.25+gauss()*2.5,6),gp>=50&&(res.spg*3+res.bpg*3+res.rpg*.3)>=14);
-  vote('clutch',awTop(lg,p=>p.r[8]*2+p.o*.3+gauss()*3,6),gp>=50&&C.cur[8]>=8&&res.ppg>=18);
+  vote('dpoy',awTop(lg,p=>defR(p.pos,p.r)*4+p.o*.25+gauss()*2.5,6),gp>=50&&(res.spg*3+res.bpg*3+res.rpg*.3)>=14);
+  vote('clutch',awTop(lg,p=>p.r[9]*2+p.o*.3+gauss()*3,6),gp>=50&&C.cur[9]>=8&&res.ppg>=18);
   vote('mip',awTop(lg.filter(p=>p.o>=66&&p.o<=84),p=>gauss()*5+R()*4,6),!!prev&&res.ppg-prev.ppg>=3);
   if(rookie)vote('roy',awTop(lg.filter(p=>p.o<=74),p=>p.o+gauss()*4,6),sc>30);
   /* scoring leaders */
@@ -55,7 +55,7 @@ function awBuild(){const res=C.last;if(!res||res.bal)return false;const col=res.
   const l15=awTop(lg,p=>mvpS(p)+gauss()*2,15),teams=[0,1,2].map(i=>l15.slice(i*5,i*5+5).map(p=>({n:p.n,t:p.t,me:0})));
   ['allNba1','allNba2','allNba3'].forEach((k,i)=>{if(aw.includes(k)){const j=Math.floor(R()*5);teams[i][j]={n:me.n,t:me.t,me:1};teams[i].sort((a,b)=>b.me-a.me||0)}});
   ['allNba1','allNba2','allNba3'].forEach((k,i)=>{seq.push({type:'team',key:k,ti:awl(k),rows:teams[i],mine:aw.includes(k)});sum.teams.push({k,ti:awl(k),rows:teams[i],mine:aw.includes(k)})});
-  {const dl=awTop(lg,p=>(p.pos==='E'?p.r[6]:p.r[3])*4+p.o*.25+gauss()*2.5,10),dt=[0,1].map(i=>dl.slice(i*5,i*5+5).map(p=>({n:p.n,t:p.t,me:0})));
+  {const dl=awTop(lg,p=>defR(p.pos,p.r)*4+p.o*.25+gauss()*2.5,10),dt=[0,1].map(i=>dl.slice(i*5,i*5+5).map(p=>({n:p.n,t:p.t,me:0})));
    ['allDef1','allDef2'].forEach((k,i)=>{if(aw.includes(k)){dt[i][Math.floor(R()*5)]={n:me.n,t:me.t,me:1};dt[i].sort((a,b)=>b.me-a.me)}});
    ['allDef1','allDef2'].forEach((k,i)=>{seq.push({type:'team',key:k,ti:awl(k),rows:dt[i],mine:aw.includes(k)});sum.teams.push({k,ti:awl(k),rows:dt[i],mine:aw.includes(k)})})}
   /* team awards */

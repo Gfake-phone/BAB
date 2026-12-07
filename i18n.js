@@ -137,12 +137,12 @@ en:{
  news_traded:v=>`Request granted: the ${v.o} traded you to the ${v.t}.`,news_fa:v=>`Signed with the ${v.t}: ${v.c}.`,news_resign:v=>`Re-signed with the ${v.t}: ${v.c}.`,
  aw:{ncaaChamp:"National Champion",mop:"Most Outstanding Player",ncaaPoy:"National Player of the Year",allAmerican:"All-American",confPoy:"Conference Player of the Year",foy:"Freshman of the Year",
   nbaChamp:"NBA Champion",fmvp:"Finals MVP",mvp:"MVP",allNba1:"All-NBA First Team",allNba2:"All-NBA Second Team",allNba3:"All-NBA Third Team",allStar:"All-Star",roy:"Rookie of the Year",dpoy:"Defensive Player of the Year",mip:"Most Improved Player",scoring:"Scoring Title",confChamp:"Conference Tournament Champion",cup:"NBA Cup Champion",cupMvp:"NBA Cup MVP",tpc:"3-Point Contest",dunkC:"Slam Dunk Contest",asgMvp:"All-Star Game MVP"},
- tr:{E:["Three-Point","Mid-Range","Ball Handling","Passing","Speed","Athleticism","Perimeter D","Finishing","Clutch","Basketball IQ"],
-     L:["Post Game","Rebounding","Shot Blocking","Interior D","Athleticism","Strength","Shooting","Passing","Hands & Touch","Basketball IQ"]},
- arch:{E:{n:["Sniper","Mid-Range Maestro","Dribble Wizard","Floor General","Blur","Athlete","Lockdown Defender","Slasher","Closer","Professor"],
-          a:["Sharpshooting","Mid-Range","Shifty","Playmaking","Explosive","High-Flying","Two-Way","Rim-Attacking","Ice-Cold","Cerebral"]},
-       L:{n:["Post Scorer","Glass Cleaner","Rim Protector","Anchor","Athletic Big","Bruiser","Stretch Big","Point Center","Finisher","Thinking Big"],
-          a:["Post-Up","Rebounding","Shot-Blocking","Defensive","Athletic","Physical","Floor-Spacing","Playmaking","Soft-Touch","Smart"]},order:"an"}
+ tr:{E:["Jump Shot","Finishing","Passing","Handles","Perimeter Defense","Speed","Bounce","Size","Basketball IQ","Leadership/Clutch"],
+     L:["Jump Shot","Finishing","Passing","Handles","Perimeter Defense","Speed","Bounce","Size","Basketball IQ","Leadership/Clutch"]},
+ arch:{E:{n:["Sharpshooter","Slasher","Floor General","Dribble Wizard","Lockdown Defender","Blur","High Flyer","Big Wing","Professor","Closer"],
+          a:["Sharpshooting","Rim-Attacking","Playmaking","Shifty","Two-Way","Explosive","High-Flying","Oversized","Cerebral","Ice-Cold"]},
+       L:{n:["Stretch Big","Finisher","Point Center","Face-Up Big","Switchable Big","Rim Runner","Lob Threat","Tower","Thinking Big","Anchor"],
+          a:["Floor-Spacing","Soft-Touch","Playmaking","Ball-Handling","Switchable","Mobile","Athletic","Massive","Smart","Clutch"]},order:"an"}
 },
 it:{
  school:"Università",convT:"Dal college ai pro",convD:"Le valutazioni del college sono su una scala più morbida. Al Draft vengono ricalcolate per la NBA, quindi l'OVR scende: succede a tutti.",ncaaScale:"scala college",
@@ -190,7 +190,7 @@ it:{
  toWheels:"Alle ruote",
  buildT:"Costruzione",wheel1:"RUOTA 1",wheel2:"RUOTA 2",franchise:"Franchigia",player:"Giocatore",pickTrait:"Scegli la caratteristica da tenere",
  respinT:v=>`↻ Squadra (${v.n})`,respinP:v=>`↻ Giocatore (${v.n})`,spin:"Gira le ruote",spinning:"Gira…",
- scale:"Voti con + e −: F 40, E 50, D 60, C 70, B 80, A 90, A+ 95 e S solo con 99 perfetto. Ogni scelta mostra come cambierebbe il tuo overall.",catN:{s:"Skills",p:"Physical",m:"Mental"},specT:"Specialità",specT2:"Due specialità!",specT3:"Tre specialità!",specD:"Una specialità ha il 30% di probabilità di crescere da sola ogni stagione. Massimo 3 per carriera. A fine draft: 50% di averne una, 25% la seconda, 15% la terza.",
+ scale:"Voti con + e −: F 40, E 50, D 60, C 70, B 80, A 90, A+ 95 e S solo con 99 perfetto. Ogni scelta mostra come cambierebbe il tuo overall.",catN:{s:"Abilità",p:"Fisico",m:"Mentale"},specT:"Specialità",specT2:"Due specialità!",specT3:"Tre specialità!",specD:"Una specialità ha il 30% di probabilità di crescere da sola ogni stagione. Massimo 3 per carriera. A fine draft: 50% di averne una, 25% la seconda, 15% la terza.",
  builtT:"Ecco il tuo giocatore",ceiling:"Potenziale",fromWho:"Da chi viene ogni caratteristica",
  builtNoteCol:"A 18 anni non sei ancora al massimo: le caratteristiche partono più basse e crescono verso questi valori. Con i punti sviluppo puoi anche superarli.",
  builtNoteNba:"A 20 anni sei vicino al tuo massimo, ma non ci sei ancora. Con i punti sviluppo puoi anche superare questi valori.",
@@ -280,10 +280,10 @@ it:{
  news_traded:v=>`Richiesta accolta: i ${v.o} ti hanno ceduto ai ${v.t}.`,news_fa:v=>`Firmato con i ${v.t}: ${v.c}.`,news_resign:v=>`Rinnovo con i ${v.t}: ${v.c}.`,
  aw:{ncaaChamp:"Campione NCAA",mop:"Most Outstanding Player",ncaaPoy:"Giocatore dell'anno NCAA",allAmerican:"All-American",confPoy:"Giocatore dell'anno di conference",foy:"Freshman of the Year",
   nbaChamp:"Campione NBA",fmvp:"MVP delle Finali",mvp:"MVP",allNba1:"Primo quintetto All-NBA",allNba2:"Secondo quintetto All-NBA",allNba3:"Terzo quintetto All-NBA",allStar:"All-Star",roy:"Rookie dell'anno",dpoy:"Defensive Player of the Year",mip:"Most Improved Player",scoring:"Miglior marcatore",confChamp:"Campione del torneo di conference",cup:"Campione NBA Cup",cupMvp:"MVP della NBA Cup",tpc:"3-Point Contest",dunkC:"Slam Dunk Contest",asgMvp:"MVP dell'All-Star Game"},
- tr:{E:["Tiro da tre","Media distanza","Palleggio","Passaggio","Velocità","Atletismo","Difesa sul perimetro","Attacco al ferro","Freddezza","QI cestistico"],
-     L:["Gioco in post","Rimbalzo","Stoppate","Difesa in area","Atletismo","Fisicità","Tiro","Passaggio","Mani e tocco","QI cestistico"]},
- arch:{E:{n:["Cecchino","Specialista della media","Mago del palleggio","Regista","Fulmine","Atleta","Mastino","Attaccante del ferro","Uomo dei finali","Professore"],
-          a:["dal tiro lungo","dalla media","funambolo","altruista","esplosivo","atletico","difensivo","verticale","glaciale","cerebrale"]},
-       L:{n:["Dominatore del post","Re dei rimbalzi","Stoppatore","Ancora difensiva","Lungo atletico","Colosso","Lungo tiratore","Lungo playmaker","Finalizzatore","Lungo cerebrale"],
-          a:["di post","da rimbalzo","protettore del ferro","difensivo","atletico","fisico","tiratore","passatore","dalle mani morbide","intelligente"]},order:"na"}
+ tr:{E:["Tiro","Conclusione al ferro","Passaggio","Palleggio","Difesa sul perimetro","Velocità","Elevazione","Stazza","QI cestistico","Leadership/Clutch"],
+     L:["Tiro","Conclusione al ferro","Passaggio","Palleggio","Difesa sul perimetro","Velocità","Elevazione","Stazza","QI cestistico","Leadership/Clutch"]},
+ arch:{E:{n:["Cecchino","Penetratore","Regista","Mago del palleggio","Mastino","Fulmine","Volante","Ala gigante","Professore","Uomo dei finali"],
+          a:["dal tiro lungo","verticale","altruista","funambolo","difensivo","esplosivo","atletico","fuori misura","cerebrale","glaciale"]},
+       L:{n:["Lungo tiratore","Finalizzatore","Lungo playmaker","Lungo fronte a canestro","Lungo che cambia","Lungo che corre","Minaccia sugli alley-oop","Torre","Lungo cerebrale","Ancora"],
+          a:["tiratore","dalle mani morbide","passatore","col palleggio","versatile","mobile","atletico","imponente","intelligente","leader"]},order:"na"}
 }};

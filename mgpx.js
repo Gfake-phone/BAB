@@ -150,7 +150,7 @@ function mgFast3(){const s=MG.spec,q=s.q,n=3,win=Math.round(1300+1000*q);let i=0
  MG.tap=j=>res(j);later(setup,300)}
 
 /* ---------- wire the new games in ---------- */
-addEventListener('DOMContentLoaded',()=>{if(typeof KMS==='undefined'||KMS.ft)return;Object.assign(KMS,{ft:{k:'ft',tr:[1,8]},ftb:{k:'ft',tr:[6,8]},glass:{k:'glass',tr:[1,9]},fast:{k:'fast',tr:[3,9]}});
+addEventListener('DOMContentLoaded',()=>{if(typeof KMS==='undefined'||KMS.ft)return;Object.assign(KMS,{ft:{k:'ft',tr:[0,9]},ftb:{k:'ft',tr:[0,9]},glass:{k:'glass',tr:[7,6,8]},fast:{k:'fast',tr:[5,3,2]}});
  KMT.E.push('ft','fast');KMT.L.push('ftb','glass')});
 Object.assign(MGI,{ft:'mgFtI',glass:'mgGlassI',fast:'mgFastI'});
 const PX3={ft:()=>mgFT3(),glass:()=>mgGlass3(),fast:()=>mgFast3()};

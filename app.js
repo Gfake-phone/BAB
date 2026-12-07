@@ -26,16 +26,24 @@ const GR=[...Array(12).keys()].map(l=>gradeV(Math.round(35+64*l/11)));
 const gcl=g=>g==='S'?'gs':'g'+({A:'a',B:'b',C:'c',D:'d',E:'e',F:'f'})[g[0]];
 const gcls=v=>gcl(GR[clamp(Math.round(v),0,11)]);
 /* attribute categories: s skills, p physical, m mental */
-const CAT={E:['s','s','s','s','p','p','s','s','m','m'],L:['s','p','s','s','p','p','s','s','s','m']},CATS=['s','p','m'],CATC={s:'#14a394',p:'#e2496b',m:'#6a5fe8'};
+const CAT={E:['s','s','s','s','s','p','p','p','m','m'],L:['s','s','s','s','s','p','p','p','m','m']},CATS=['s','p','m'],CATC={s:'#14a394',p:'#e2496b',m:'#6a5fe8'};
 const catOf=i=>CAT[C.pos][i];
 const byCat=idx=>CATS.map(c=>[c,idx.filter(i=>catOf(i)===c)]).filter(x=>x[1].length);
 const catH=c=>`<div class="cath" style="--cc:${CATC[c]}">${t('catN')[c]}</div>`;
 const isSpec=i=>!!(C.spec&&C.spec.includes(i));
 const specM=i=>isSpec(i)?`<em class="spm" title="${esc(t('specT'))}">✦</em>`:'';
 const WT={E:[1,1,1,1,1,1,1,1,1,1],L:[1,1,1,1,1,1,1,1,1,1]};
-const SCO={E:[0,1,7],L:[0,6,8]};
+const SCO={E:[0,1,3],L:[1,7,0]};
+/* position fit: guards get more out of shooting/handles/passing, bigs out of size/finishing/bounce (in OVR points, ± around the plain OVR) */
+const WFIT={E:[1.4,1.1,1.2,1.2,1,1,.8,.6,1,.9],L:[.7,1.4,.7,.5,.8,.8,1.2,1.5,1,.8]};
+function fitO(pos,r){let w=0,s=0,m=0;WFIT[pos].forEach((x,i)=>{w+=x;s+=x*(r[i]||0);m+=(r[i]||0)});return(s/w-m/10)*64/11-({E:.15,L:2})[pos]}
+const defR=(pos,r)=>pos==='E'?.6*r[4]+.2*r[5]+.2*r[8]:.45*r[7]+.3*r[6]+.25*r[4];
+const durF=()=>((C&&C.dur!=null?C.dur:80)-80)/100;
+/* extra edge from the non-OVR side of the ratings: IQ and passing lift the team, durability keeps the legs late in the season */
+function attrEdge(r,min){const S=C.S,late=S&&S.g>S.n*.6?durF()*.03:0;return((r[8]-5.5)*.002+(r[2]-5.5)*.0015)*(min/36)+late}
 const dec=s=>[...s].map(c=>parseInt(c,12));
-const T={};TEAMS.forEach(x=>{const p=s=>s?s.split('|').map(y=>{const[n,r]=y.split(':');return{n,r:dec(r)}}):[];T[x[0]]={id:x[0],name:x[1],conf:x[2],c1:x[3],c2:x[4],H:{E:p(x[5]),L:p(x[6])},C:{E:p(x[7]),L:p(x[8])}}});
+const cvp=(a,pos)=>a.map(q=>({n:q.n,r:cvAttr(pos,q.r,q.n)}));
+const T={};TEAMS.forEach(x=>{const p=s=>s?s.split('|').map(y=>{const[n,r]=y.split(':');return{n,r:dec(r)}}):[];T[x[0]]={id:x[0],name:x[1],conf:x[2],c1:x[3],c2:x[4],H:{E:cvp(p(x[5]),'E'),L:cvp(p(x[6]),'L')},C:{E:cvp(p(x[7]),'E'),L:cvp(p(x[8]),'L')}}});
 const TIDS=Object.keys(T);
 const COL={};COLLEGES.forEach(c=>COL[c[0]]={n:c[0],cf:c[1],p:c[2],c:c[3]});
 const BLK=9;
@@ -50,6 +58,17 @@ function arch(){const idx=C.pot.map((v,i)=>[v,WT[C.pos][i],i]).sort((a,b)=>b[0]-
  return X.order==='an'?X.a[idx[1][2]]+' '+X.n[idx[0][2]]:X.n[idx[0][2]]+' '+X.a[idx[1][2]]}
 
 let C=store.get(LS);if(C&&C.look)C.look=normLook(C.look);
+/* saves from before the unified attribute set: convert every rating array once */
+function migAttr(c){if(!c||c.av===2)return;const pos=c.pos||'E',im=IMAP[pos],cv=(arr,nm,ps)=>Array.isArray(arr)&&arr.length>=10?cvAttr(ps||pos,arr,nm):arr;
+ try{if(c.cur)c.cur=cv(c.cur,c.name);if(c.pot)c.pot=cv(c.pot,c.name);if(c.cur&&c.pot)c.pot=c.pot.map((v,i)=>Math.max(v,c.cur[i]));
+  if(c.spin&&c.spin.r)c.spin.r=cv(c.spin.r,c.spin.n);
+  if(c.slots){if(c.slots.every(Boolean)){const v=cv(c.slots.map(x=>x.v),c.name),src=Array(10).fill(null);c.slots.forEach((x,i)=>{if(!src[im[i]])src[im[i]]=x});c.slots=v.map((x,i)=>Object.assign({},src[i]||c.slots[i],{v:x}))}
+   else if(c.phase==='build'){c.slots=Array(10).fill(null);c.spin=null}}
+  if(c.spec)c.spec=[...new Set(c.spec.map(i=>im[i]))];
+  if(c.S&&c.S.mods)c.S.mods.forEach(m=>{if(!m.tr)return;const o={};for(const i in m.tr){const n=im[i];o[n]=(o[n]||0)+m.tr[i]}m.tr=o});
+  [c.rost,c.cr].forEach(R_=>{if(!R_)return;Object.keys(R_).forEach(x=>['E','L'].forEach(ps=>(R_[x][ps]||[]).forEach(q=>{q.r=cv(q.r,q.n,ps);if(q.mr)q.mr=cv(q.mr,q.n,ps)})))})}catch(e){}
+ c.av=2}
+migAttr(C);if(C)store.set(LS,C);
 const ui={screen:'home',busy:false,dlg:null,setup:{name:'',pos:'E',start:'col',pool:'H',hide:false}};
 function save(){store.set(LS,C)}
 function go(s){ui.screen=s;render();window.scrollTo(0,0)}
@@ -57,21 +76,22 @@ function phase(p){C.phase=p;save();go(p)}
 
 /* ---------- stats model ---------- */
 function rates(pos,r){const n=i=>(r[i]||0)/11;
- if(pos==='E'){const sc=.22*n(0)+.2*n(1)+.2*n(7)+.1*n(2)+.08*n(4)+.1*n(8)+.1*n(5);
-  return{pts:6+26*sc,ast:1+9*(.5*n(3)+.25*n(2)+.25*n(9)),reb:2.5+4*(.5*n(5)+.3*n(6)+.2*n(9)),stl:.4+1.8*(.6*n(6)+.2*n(4)+.2*n(9)),blk:.1+.7*n(5)*n(6),fg:.40+.10*(.4*n(7)+.4*n(1)+.2*n(8)),tp:.27+.16*n(0)}}
- const sc=.28*n(0)+.2*n(8)+.18*n(6)+.12*n(5)+.12*n(4)+.1*n(9);
- return{pts:5+24*sc,reb:5+9*(.7*n(1)+.15*n(5)+.15*n(4)),ast:.8+6*(.7*n(7)+.3*n(9)),blk:.3+3*(.8*n(2)+.2*n(4)),stl:.3+1*(.7*n(3)+.3*n(9)),fg:.46+.14*(.5*n(8)+.35*n(0)+.15*n(5)),tp:.22+.17*n(6)}}
+ if(pos==='E'){const sc=.3*n(0)+.2*n(1)+.12*n(3)+.08*n(5)+.1*n(9)+.1*n(6)+.05*n(8)+.05*n(7);
+  return{pts:6+26*sc,ast:1+9*(.45*n(2)+.25*n(3)+.2*n(8)+.1*n(5)),reb:2.5+4*(.35*n(7)+.3*n(6)+.2*n(8)+.15*n(5)),stl:.4+1.8*(.5*n(4)+.2*n(5)+.2*n(8)+.1*n(6)),blk:.1+.7*n(7)*n(6),fg:.40+.10*(.35*n(1)+.25*n(0)+.2*n(8)+.2*n(7)),tp:.27+.16*n(0)}}
+ const sc=.24*n(1)+.2*n(7)+.14*n(0)+.14*n(6)+.1*n(8)+.1*n(9)+.08*n(3);
+ return{pts:5+24*sc,reb:5+9*(.45*n(7)+.3*n(6)+.15*n(8)+.1*n(5)),ast:.8+6*(.55*n(2)+.3*n(8)+.15*n(3)),blk:.3+3*(.45*n(7)+.4*n(6)+.15*n(4)),stl:.3+1*(.5*n(4)+.3*n(5)+.2*n(8)),fg:.46+.14*(.5*n(1)+.25*n(7)+.25*n(8)),tp:.22+.17*n(0)}}
 function gline(rt,min,mult){const f=min/36*mult,c=x=>Math.max(0,Math.round(x*f*Math.exp(gauss()*.3)));return{pts:c(rt.pts),reb:c(rt.reb),ast:c(rt.ast),stl:c(rt.stl),blk:c(rt.blk)}}
 function agg(L,rt){const g=L.length||1,s=k=>L.reduce((a,x)=>a+x[k],0)/g;return{gp:L.length,ppg:s('pts'),rpg:s('reb'),apg:s('ast'),spg:s('stl'),bpg:s('blk'),fg:clamp(rt.fg+gauss()*.015,.3,.7),tp:clamp(rt.tp+gauss()*.02,.15,.5),hi:Math.max(0,...L.map(x=>x.pts))}}
 const score=(s,wp,k)=>s.ppg+1.1*s.rpg+1.6*s.apg+2*s.spg+1.5*s.bpg+k*wp;
 
 function develop(){
  const a=C.age,g=a<=19?1:a<=21?.8:a<=23?.55:a<=26?.3:a<=29?.08:a<=31?-.2:a<=33?-.4:a<=35?-.6:a<=37?-.85:-1.1;
- const ath=C.pos==='E'?[4,5]:[4];const before=oC();
- C.cur=C.cur.map((v,i)=>{let d=g+gauss()*.45;if(g<0&&ath.includes(i))d+=g*.6;
+ const ath=[5,6],df=1.5-(C.dur!=null?C.dur:80)/100;const before=oC();
+ C.cur=C.cur.map((v,i)=>{let d=g+gauss()*.45;if(g<0&&ath.includes(i))d+=g*.6*df;
   const ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);const cap=g>0?C.pot[i]:11;
   return ch>0?clamp(v+ch,0,Math.max(v,cap)):clamp(v+ch,0,11)});
  const spec=[];(C.spec||[]).forEach(i=>{if(C.cur[i]<11&&R()<.3){C.cur[i]++;if(C.cur[i]>C.pot[i])C.pot[i]=C.cur[i];spec.push(i)}});
+ if(C.dur!=null){const a2=C.age;C.dur=clamp(C.dur+(a2<=24?2:a2<=28?1:a2<=31?-1:a2<=34?-3:-5)+ri(-1,1),10,100)}
  C.age++;return{before,after:oC(),spec}}
 function driftTeams(){TIDS.forEach(x=>C.str[x]=clamp(.5+(C.str[x]-.5)*.72+gauss()*.07,.22,.76))}
 function legacy(){const a=k=>C.aw[k]||0,N=C.hist.filter(h=>h.k==='nba'),pts=N.reduce((s,h)=>s+h.ppg*h.gp,0);
@@ -84,7 +104,7 @@ function reallyNew(){ui.dlg=null;ui.setup={name:'',pos:'E',start:'col',pool:'H',
 function setS(k,v){ui.setup[k]=v;render()}
 function startBuild(){const s=ui.setup,n=(s.name||'').trim()||(P.lang==='it'?'Rookie senza nome':'Nameless Rookie');
  const str={};TIDS.forEach(x=>str[x]=clamp(.5+gauss()*.09,.25,.72));
- C={id:Date.now(),name:n.slice(0,28),pos:s.pos,start:s.start,pool:s.pool,sp:'C',hide:s.hide,phase:'build',slots:Array(10).fill(null),resp:{team:1,player:1},spin:null,
+ C={av:2,id:Date.now(),name:n.slice(0,28),pos:s.pos,start:s.start,pool:s.pool,sp:'C',hide:s.hide,phase:'build',slots:Array(10).fill(null),resp:{team:1,player:1},spin:null,
   age:s.start==='col'?18:20,si:0,str,hist:[],aw:{},news:null,dp:0,tier:0,lvl:null,look:randLook(),height:s.pos==='E'?196:211};
  phase('look')}
 const isColDraft=()=>C.start==='col';
@@ -111,7 +131,7 @@ function spin(mode){if(ui.busy)return;const ok=wheelIds();let tm,p;
 function partOvr(sl){let w=0,s=0;sl.forEach((x,i)=>{if(x==null)return;const v=ncaaScale()?cvR(x):x;w+=WT[C.pos][i];s+=WT[C.pos][i]*v});return w?Math.min(99,Math.round(35+64*(s/w)/11)):null}
 const slotVals=()=>C.slots.map(s=>s?s.v:null);
 function lock(i){if(!C.spin||C.slots[i])return;const o0=partOvr(slotVals());C.slots[i]={v:C.spin.r[i],n:C.spin.n,t:C.spin.t};C.spin=null;const o1=partOvr(slotVals());ui.od={d:o0==null?0:o1-o0,k:Date.now()};
- if(C.slots.every(Boolean)){C.spec=[];for(let k=0;k<3;k++)if(R()<[.5,.25,.15][k]){const f=[...Array(10).keys()].filter(x=>!C.spec.includes(x)&&C.slots[x].v<11);if(f.length)C.spec.push(pick(f))}ui.specNew=C.spec.length?1:0;C.pot=C.slots.map(s=>s.v);const dn=C.start==='col'?[2,4]:[1,2];C.cur=C.pot.map(v=>Math.max(0,v-ri(dn[0],dn[1])));
+ if(C.slots.every(Boolean)){C.spec=[];for(let k=0;k<3;k++)if(R()<[.5,.25,.15][k]){const f=[...Array(10).keys()].filter(x=>!C.spec.includes(x)&&C.slots[x].v<11);if(f.length)C.spec.push(pick(f))}ui.specNew=C.spec.length?1:0;C.pot=C.slots.map(s=>s.v);C.dur=clamp(Math.round(74+gauss()*9),45,98);const dn=C.start==='col'?[2,4]:[1,2];C.cur=C.pot.map(v=>Math.max(0,v-ri(dn[0],dn[1])));
   phase('built')}else{save();render()}}
 
 /* ---------- college ---------- */
@@ -154,11 +174,11 @@ const goalDp=(S,mets)=>Math.floor(S.goals.reduce((a,g,i)=>a+(mets[i]?GPT[goalLv(
 function setGoal(i,lv){const S=C.S;if(!S||S.g>0||!S.gb)return;S.gl[i]=lv;S.goals[i]=[S.gb[i][0],goalTarget(S,i)];save();render()}
 function startSeason(){newSeason(C.lvl);C.news=null;phase('season')}
 function simGame(force,km){const S=C.S,r=effR(),o=ovrS(r),out=S.inj>0,isC=S.k==='col';
- const imp=out?0:(o-(isC?62:70))*.012*(S.min/36),p=clamp(S.ts+tMod()+imp,.08,.92),win=force!=null?force:R()<p;
+ const imp=out?0:(o+fitO(C.pos,r)-(isC?62:70))*.012*(S.min/36)+attrEdge(r,S.min),p=clamp(S.ts+tMod()+imp,.08,.92),win=force!=null?force:R()<p;
  const ln=out?null:gline(rates(C.pos,r),S.min,isC?1.05:1);if(ln&&km&&win)ln.pts+=C.pos==='E'?3:2;
  const b=isC?71:113,hi=Math.round(b+gauss()*8),lo=hi-ri(1,17);
  const cg=!!(S.cup&&S.g>=10&&S.g<=13);if(cg)win?S.cup.w++:S.cup.l++;S.log.push({o:S.opp[S.g],win,us:win?hi:lo,th:win?lo:hi,ln,km:km?1:0,cup:cg?1:0});if(ln)S.L.push(ln);
- win?S.w++:S.l++;S.g++;if(out)S.inj--;tickMods()}
+ win?S.w++:S.l++;S.g++;if(out)S.inj--;else if(R()<(100-(C.dur!=null?C.dur:80))/100*.007){S.inj=ri(1,5)}tickMods()}
 function startBlock(){const S=C.S;S.bs=S.g;S.be=Math.min(S.g+BLK,S.n);runBlock()}
 function runBlock(){const S=C.S;
  while(S.g<S.be&&!S.pend){
@@ -175,18 +195,20 @@ function makeEvent(dead){const S=C.S;if(dead)return{t:'ev',e:'dead'};
 const objOf=(ix,v)=>{const o={};ix.forEach(i=>o[i]=v);return o};
 function evChoose(i){const S=C.S,ev=S.pend;if(!ev||ev.t!=='ev')return;const sc=SCO[C.pos],add=(k,tr,tm,left)=>S.mods.push({k,tr,tm,left});
  const best=n=>sc.slice().sort((a,b)=>C.cur[b]-C.cur[a]).slice(0,n);
- if(ev.e==='inj'){if(i===0)S.inj=ev.n;else add('inj',{4:-2,5:-2},0,ev.m)}
+ if(ev.e==='inj'){if(i===0)S.inj=ev.n;else add('inj',{5:-2,6:-2},0,ev.m)}
  else if(ev.e==='sac'){if(i===0)add('sac',objOf(sc,-1),.06,ev.n)}
  else if(ev.e==='hot'){if(i===0){const o=objOf(sc,1);o[best(1)[0]]=2;add('hot',o,-.05,ev.n)}}
  else if(ev.e==='trade'){if(i===0){S.traded=1;add('trade',objOf(best(2),-1),0,ev.n);add('trade',{},.05,999)}}
  else if(ev.e==='dead'){if(i===0)add('buy',{},.07,999);else{const top=[...Array(10).keys()].sort((a,b)=>C.cur[b]-C.cur[a]).slice(0,3);add('sell',{},-.06,999);add('keys',objOf(top,1),0,12)}}
  S.pend=null;runBlock()}
-const KMS={three:{k:'shot',spot:'three',def:1,tr:[0]},pullup:{k:'shot',spot:'mid',def:1,tr:[1]},drive:{k:'drive',tr:[7,2]},pass:{k:'pass',tr:[3,9]},pnr:{k:'read',set:'pnr',tr:[9,3]},closeout:{k:'read',set:'close',tr:[9,0]},
- post:{k:'read',set:'post',tr:[0,9]},hook:{k:'shot',spot:'hook',def:1,tr:[0,8]},putback:{k:'timing',kind:'reb',tr:[1,8]},block:{k:'timing',kind:'block',tr:[2]},dunk:{k:'drive',tr:[4,8]}};
+const KMS={three:{k:'shot',spot:'three',def:1,tr:[0]},pullup:{k:'shot',spot:'mid',def:1,tr:[0,3]},drive:{k:'drive',tr:[1,3,5]},pass:{k:'pass',tr:[2,8]},pnr:{k:'read',set:'pnr',tr:[8,2,3]},closeout:{k:'read',set:'close',tr:[8,0]},
+ post:{k:'read',set:'post',tr:[1,7,8]},hook:{k:'shot',spot:'hook',def:1,tr:[1,7]},putback:{k:'timing',kind:'reb',tr:[6,7]},block:{k:'timing',kind:'block',tr:[6,7,4]},dunk:{k:'drive',tr:[6,1,5]}};
+/* quality of a key moment: its own ratings, plus clutch (always) and IQ, minus tired legs late in the season */
+const kmQ=(tr,r)=>{const S=C.S,late=S&&S.g>S.n*.6?durF()*.06:0;return clamp(tr.reduce((a,i)=>a+r[i],0)/tr.length/11+(r[9]-5)*.012+(r[8]-5)*.005+late,0,1)};
 const KMT={E:['three','pullup','drive','pass','pnr','closeout'],L:['post','hook','putback','block','dunk']};
 function makeKM(o){return{t:'km',ty:pick(KMT[C.pos]),o,x:C.S.k==='col'?ri(58,74):ri(98,118),s:ri(4,14)}}
 const oppName=o=>T[o]?T[o].name:o;
-function kmPlay(){const S=C.S,k=S.pend;if(!k||k.t!=='km')return;const sp=KMS[k.ty],r=effR(),q=sp.tr.reduce((a,i)=>a+r[i],0)/sp.tr.length/11+(r[C.pos==='E'?8:9]-5)*.01;
+function kmPlay(){const S=C.S,k=S.pend;if(!k||k.t!=='km')return;const sp=KMS[k.ty],r=effR(),q=kmQ(sp.tr,r);
  mgOpen(Object.assign({},sp,{q,title:t('km_'+k.ty),desc:t('km_'+k.ty+'D'),opp:k.o,shots:1}),res=>{S.pend=null;
   if(k.cup){S.pend={t:'cup'};cupGame(res.ok,true);return}
   if(S.stage==='reg'){simGame(res.ok,true);runBlock()}else{postGame(res.ok,true);playRound()}})}
@@ -211,7 +233,7 @@ function makeRound(r,lv){const S=C.S,P_=S.post;
  if(!o||o===me)o=pick(TIDS.filter(x=>x!==me));P_.used.push(o);
  return{ri:r,o,str:C.str[o]+.03*Math.max(0,r-1),need:r===0?1:4,tries:r===0&&seed<=8?2:1,a:0,b:0}}
 function postGame(force,km){const S=C.S,P_=S.post,r=P_.rounds[P_.idx],ef=effR(),o=ovrS(ef),out=S.inj>0,isC=S.k==='col';
- const e=clamp(S.ts+tMod()+(out?0:(o-(isC?62:70))*.012*((S.min+2)/36)),.1,.95),p=clamp(.5+(e-r.str)*(isC?1.4:1.3),.08,.92);
+ const e=clamp(S.ts+tMod()+(out?0:(o+fitO(C.pos,ef)-(isC?62:70))*.012*((S.min+2)/36)+attrEdge(ef,S.min+2)),.1,.95),clt=!out&&(r.a===r.need-1||r.b===r.need-1)?(ef[9]-5.5)*.008:0,p=clamp(.5+(e-r.str)*(isC?1.4:1.3)+clt,.08,.92);
  const win=force!=null?force:R()<p;
  if(!out){const ln=gline(rates(C.pos,ef),S.min+2,isC?1.05:1);if(km&&win)ln.pts+=2;P_.PL.push(ln)}else S.inj--;
  tickMods();
@@ -240,7 +262,7 @@ function cupRound(r){const S=C.S,c=S.cup,me=S.team,cf=T[me].conf,used=c.rounds.m
  const o=pool[0]||pick(TIDS.filter(x=>x!==me));return{lv:'cup',ri:r,o,str:C.str[o]+.02*r,need:1,a:0,b:0}}
 function cupGame(force,km){const S=C.S,c=S.cup,r=c.rounds[c.idx];if(!r||r.done||c.st!=='ko')return;
  if(force==null&&P.mg!=='off'&&r.ri===2&&S.inj===0&&!r.km){r.km=1;S.pend=Object.assign(makeKM(r.o),{cup:1});save();render();return}
- const ef=effR(),o=ovrS(ef),out=S.inj>0,e=clamp(S.ts+tMod()+(out?0:(o-70)*.012*((S.min+2)/36)),.1,.95),p=clamp(.5+(e-r.str)*1.3,.08,.92),win=force!=null?force:R()<p;
+ const ef=effR(),o=ovrS(ef),out=S.inj>0,e=clamp(S.ts+tMod()+(out?0:(o+fitO(C.pos,ef)-70)*.012*((S.min+2)/36)+attrEdge(ef,S.min+2)),.1,.95),p=clamp(.5+(e-r.str)*1.3,.08,.92),win=force!=null?force:R()<p;
  const ln=out?null:gline(rates(C.pos,ef),S.min+2,1);if(ln&&km&&win)ln.pts+=2;const hi=Math.round(113+gauss()*8),lo=hi-ri(1,15);
  Object.assign(r,{done:1,win,a:win?1:0,b:win?0:1,us:win?hi:lo,th:win?lo:hi,ln});
  if(!win)c.st='out';else if(r.ri===2){c.st='champ';c.mvp=!out&&R()<clamp(.35+(o-74)*.035,.15,.9)}else{c.idx++;c.rounds.push(cupRound(r.ri+1))}
@@ -343,9 +365,9 @@ function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(C.pos,C.cur)
   if(S.asb?S.asb.sel:(gp>=45&&sc>48+gauss()*3))aw.push('allStar');
   if(S.cup&&S.cup.st==='champ'){aw.push('cup');dp++;if(S.cup.mvp)aw.push('cupMvp')}
   if(S.asb&&S.asb.aw){S.asb.aw.forEach(a=>aw.push(a));dp+=S.asb.dp||0}if(rookie&&sc>36+gauss()*4)aw.push('roy');
-  const ds=st.spg*3+st.bpg*3+st.rpg*.3+C.cur[C.pos==='E'?6:3]*1.2;if(gp>=65&&ds>24+gauss()*2)aw.push('dpoy');
+  const ds=st.spg*3+st.bpg*3+st.rpg*.3+defR(C.pos,C.cur)*1.2;if(gp>=65&&ds>24+gauss()*2)aw.push('dpoy');
   {const ad=ds+gauss()*1.2;if(gp>=65){if(aw.includes('dpoy')||ad>22)aw.push('allDef1');else if(ad>19)aw.push('allDef2')}}
-  if(gp>=65&&C.cur[8]*1.6+st.ppg*.35+wp*5>29+gauss()*1.5)aw.push('clutch');
+  if(gp>=65&&C.cur[9]*1.6+st.ppg*.35+wp*5>29+gauss()*1.5)aw.push('clutch');
   if(prev&&st.ppg-prev.ppg>=5&&o-prev.ovr>=4&&R()<.65)aw.push('mip');if(gp>=65&&st.ppg>31+gauss()*1.5)aw.push('scoring');
   dp+=(aw.includes('mvp')?2:0)+(aw.some(a=>a.startsWith('allNba'))?1:0)+(aw.includes('allStar')?1:0)+(aw.includes('roy')?1:0);
   aw.forEach(a=>C.aw[a]=(C.aw[a]||0)+1);C.hist.push(Object.assign({},res));
@@ -355,7 +377,7 @@ function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(C.pos,C.cur)
  C.hist.push(slim);C.last=res;C.S=null;C.si++;C.news=null;phase('sdone')}
 
 /* ---------- combine & draft ---------- */
-const DRILLS={E:[['d_shoot',{k:'shot',shots:5,tr:[0]}],['d_lane',{k:'drive',cones:1,tr:[2,4]}],['d_sprint',{k:'mash',mode:'run',tr:[4]}]],L:[['d_post',{k:'read',set:'post',tr:[0,9]}],['d_vert',{k:'mash',mode:'jump',tr:[4]}],['d_sprint',{k:'mash',mode:'run',tr:[4,5]}]]};
+const DRILLS={E:[['d_shoot',{k:'shot',shots:5,tr:[0]}],['d_lane',{k:'drive',cones:1,tr:[3,5]}],['d_sprint',{k:'mash',mode:'run',tr:[5]}]],L:[['d_post',{k:'read',set:'post',tr:[1,7,8]}],['d_vert',{k:'mash',mode:'jump',tr:[6]}],['d_sprint',{k:'mash',mode:'run',tr:[5,6]}]]};
 function toCombine(){if(C.start==='nba'&&!C.col){const s=.6*oC()+.4*oP();C.proj=clamp(Math.round(61-(s-58)*2),1,61)}
  C.comb={d:DRILLS[C.pos].map(x=>({id:x[0],best:null,n:0})),avg:null};phase('combine')}
 function runDrill(i){const d=C.comb.d[i],x=DRILLS[C.pos][i];if(d.n>=2)return;const q=x[1].tr.reduce((a,j)=>a+C.cur[j],0)/x[1].tr.length/11;
@@ -371,7 +393,7 @@ function doDraft(){if(isColDraft()&&!C.conv){C.conv={b:oC(),bp:oP()};C.cur=C.cur
 function startNBA(){C.lvl='nba';C.tier=0;C.news=null;phase('ready')}
 
 /* ---------- NBA off-season ---------- */
-const mustRet=o=>C.hist.filter(h=>h.k==='nba').length>=20||C.age>=42||(C.age>=38&&o<66)||(C.age>=36&&o<56);
+const mustRet=o=>C.hist.filter(h=>h.k==='nba').length>=20||C.age>=42||(C.age>=38&&o<66)||(C.age>=36&&o<56)||(C.age>=35&&(C.dur!=null?C.dur:80)<20);
 function afterNBA(){const o=oC();if(mustRet(o)){retire({k:'r_age',v:{a:C.age}});return}
  if(C.nba.c.y<=0){C.fa=genFA();if(!C.fa.length){retire({k:'r_noOffers',v:{a:C.age}});return}phase('fa')}else phase('ready')}
 function genFA(){const o=oC();if(o<50||(o<56&&C.age>=34)||(o<60&&C.age>=38))return[];const base=clamp((o-62)*1.9,1.2,62),yb=C.age<29?ri(3,5):C.age<33?ri(2,3):1;
@@ -454,7 +476,7 @@ function xferCopy(){const c=ui.xfer.code;try{navigator.clipboard.writeText(c).th
 function selCode(){const e=document.getElementById('xcode');if(e){e.focus();e.select()}}
 function xferFile(){const b=new Blob([ui.xfer.code],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hoop-builder-save.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function xferPick(inp){const f=inp.files&&inp.files[0];if(!f)return;f.text().then(x=>{const e=document.getElementById('xcode');if(e)e.value=x})}
-async function xferApply(){const e=document.getElementById('xcode');try{const o=await unpackSave(e?e.value:'');if(o.c)store.set(LS,o.c);store.set(ALBO,o.a||[]);C=store.get(LS);if(C&&C.look)C.look=normLook(C.look);ui.xfer=null;ui.screen='home';render();toast(t('xOk'))}catch(err){ui.xfer.err=t('xBad');render()}}
+async function xferApply(){const e=document.getElementById('xcode');try{const o=await unpackSave(e?e.value:'');if(o.c)store.set(LS,o.c);store.set(ALBO,o.a||[]);C=store.get(LS);migAttr(C);if(C)store.set(LS,C);if(C&&C.look)C.look=normLook(C.look);ui.xfer=null;ui.screen='home';render();toast(t('xOk'))}catch(err){ui.xfer.err=t('xBad');render()}}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function xferDlg(){const x=ui.xfer;return`<div class="ov" onclick="if(event.target===this){ui.xfer=null;render()}"><div class="dlg xfer" role="dialog">
  <h3>${t(x.mode==='out'?'xOutT':'xInT')}</h3><p class="mute small">${t(x.mode==='out'?'xOutD':'xInD')}</p>
@@ -466,10 +488,12 @@ function xferDlg(){const x=ui.xfer;return`<div class="ov" onclick="if(event.targ
 /* ---------- components ---------- */
 function ring(o,p){const r=26,L=2*Math.PI*r,a=o/99,b=p/99,ang=b*2*Math.PI-Math.PI/2;
  return`<div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" class="rf" stroke-dasharray="${a*L} ${L}" transform="rotate(-90 32 32)"/><line x1="${32+20*Math.cos(ang)}" y1="${32+20*Math.sin(ang)}" x2="${32+31*Math.cos(ang)}" y2="${32+31*Math.sin(ang)}" class="rt"/></svg><b>${o}</b><small>OVR</small></div>`}
+const durV=()=>C&&C.dur!=null?C.dur:80,durL11=()=>clamp(Math.round(durV()/100*11),0,11);
+const durBar=upOn=>`<div class="br" style="--cc:${CATC.p}"><span>${t('durL')}</span><i><u style="width:${durV()}%"></u></i><b class="g ${gcls(durL11())}">${GR[durL11()]}</b>${upOn?'<span class="up ph"></span>':''}</div>`;
 function card(opt={}){const r=C.cur,p=C.pot,upOn=opt.up&&C.dp>0;
  return`<section class="pc"><div class="pch">${portrait(C.look,jc(),"pcav")}<div class="pcid"><div class="pcn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})} · ${C.height} ${t('cm')}</div><div class="arch">${esc(arch())}</div></div>${ring(oC(),oP())}</div>
  <div class="pcm"><span>${t('ceilingN',{n:oP()})}${ncaaScale()?` · <b class="ncaa">${t('ncaaScale')}</b>`:''}</span>${C.lvl==='nba'?`<span class="tier t${C.tier}">${t('tiers')[C.tier]}</span>`:''}</div>
- <div class="bars">${byCat([...Array(10).keys()]).map(([cg,ix])=>catH(cg)+ix.map(i=>{const v=r[i],c=upCost(i);return`<div class="br${isSpec(i)?' spec':''}${opt.shine&&isSpec(i)?' shine':''}" style="--cc:${CATC[cg]}"><span>${trn(i)}${specM(i)}</span><i><u style="width:${v/11*100}%"></u><s style="left:${p[i]/11*100}%"></s></i><b class="g ${gcls(v)}">${GR[v]}</b>${upOn?(v<11?`<button class="up" ${C.dp<c?'disabled':''} onclick="up(${i})" aria-label="+">+${c}</button>`:'<span class="up ph"></span>'):''}</div>`}).join('')).join('')}</div>
+ <div class="bars">${byCat([...Array(10).keys()]).map(([cg,ix])=>catH(cg)+ix.map(i=>{const v=r[i],c=upCost(i);return`<div class="br${isSpec(i)?' spec':''}${opt.shine&&isSpec(i)?' shine':''}" style="--cc:${CATC[cg]}"><span>${trn(i)}${specM(i)}</span><i><u style="width:${v/11*100}%"></u><s style="left:${p[i]/11*100}%"></s></i><b class="g ${gcls(v)}">${GR[v]}</b>${upOn?(v<11?`<button class="up" ${C.dp<c?'disabled':''} onclick="up(${i})" aria-label="+">+${c}</button>`:'<span class="up ph"></span>'):''}</div>`}).join('')+(cg==='p'?durBar(upOn):'')).join('')}</div>
  <div class="legend">${t('barLegend')}${C.spec&&C.spec.length?` · ✦ ${t('specT')}`:''}</div></section>`}
 const tiles=s=>`<div class="tiles">${[['st_pts',f1(s.ppg)],['st_reb',f1(s.rpg)],['st_ast',f1(s.apg)],['st_stl',f1(s.spg)],['st_blk',f1(s.bpg)],['st_fg',pct(s.fg)]].map(x=>`<div class="tile"><b>${x[1]}</b><small>${t(x[0])}</small></div>`).join('')}</div>`;
 const awl=a=>t('aw')[a]||a;
