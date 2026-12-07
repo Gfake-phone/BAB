@@ -19,8 +19,12 @@ const pct=x=>f1(x*100)+'%';
 const ordEn=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 
 /* ---------- data ---------- */
-const GR=['F','E','D','C','C+','B−','B','B+','A−','A','A+','S'];
-const gcls=v=>v>=11?'gs':v>=8?'ga':v>=5?'gb':v>=3?'gc':v>=2?'gd':v>=1?'ge':'gf';
+/* grade table: S 99, A+ 95, A 90, A− 86–87, B+ 83–84, B 80 … down to F 40 */
+const GTAB=[[99,'S'],[95,'A+'],[90,'A'],[86,'A−'],[83,'B+'],[80,'B'],[76,'B−'],[73,'C+'],[70,'C'],[66,'C−'],[63,'D+'],[60,'D'],[56,'D−'],[53,'E+'],[50,'E'],[46,'E−'],[43,'F+'],[0,'F']];
+const gradeV=v=>{for(const[m,g]of GTAB)if(v>=m-.001)return g;return'F'};
+const GR=[...Array(12).keys()].map(l=>gradeV(Math.round(35+64*l/11)));
+const gcl=g=>g==='S'?'gs':'g'+({A:'a',B:'b',C:'c',D:'d',E:'e',F:'f'})[g[0]];
+const gcls=v=>gcl(GR[clamp(Math.round(v),0,11)]);
 /* attribute categories: s skills, p physical, m mental */
 const CAT={E:['s','s','s','s','p','p','s','s','m','m'],L:['s','p','s','s','p','p','s','s','s','m']},CATS=['s','p','m'],CATC={s:'#14a394',p:'#e2496b',m:'#6a5fe8'};
 const catOf=i=>CAT[C.pos][i];

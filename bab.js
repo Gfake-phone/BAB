@@ -268,7 +268,7 @@ Object.assign(I18N.it,{stabs:['STAGIONE','GIOCATORE','SQUADRA','CARRIERA'],ltN:[
  crTiles:['PPG','RPG','APG','ANELLI','MVP','ALL-STAR','ALL-NBA'],crTop:'LE TUE CARRIERE MIGLIORI',crNone:'Finisci una carriera per iniziare la tua classifica di tutti i tempi.',crMore:v=>`Ancora ${v.n} punti legacy per entrare nella tua top ${v.k}`,crStory:'LA STORIA',crCur:'ORA'});
 I18N.it.tmG[0]='ESTERNI';
 const lastN=n=>{const w=n.split(' ');let x=w.pop();if(/^(Jr\.?|Sr\.?|II|III|IV)$/.test(x)&&w.length)x=w.pop();return x};
-const ovrG=o=>GR[o>=99?11:clamp(Math.floor((o-52)/4.18),0,10)];
+const ovrG=o=>gradeV(o);
 function legBar(){const l=legacy(),i=legIdx(l),nx=LTH[i+1],a=LTH[i],pc=nx?clamp((l-a)/(nx-a),0,1):1;
  return`<section class="lgb"><div class="row2"><span class="lgk">${t('ltT')} · <b>${t('ltN')[i]}</b></span><span class="lgp">${t('ltPts',{n:Math.round(l)})}</span></div><div class="lgt"><i style="width:${pc*100}%"></i>${LTH.slice(1).map((x,j)=>`<s style="left:${(j+1)/5*100}%"></s>`).join('')}</div>
  <small>${nx?t('ltNext',{n:Math.ceil(nx-l),t:t('ltN')[i+1]}):t('ltTop')}</small></section>`}
@@ -294,7 +294,7 @@ function tabTeam(){const S=C.S;if(!S||S.k!=='nba'){const s=S?S.ts:.5;return`<sec
  const gr=[ovrG(avg(sE)),ovrG(avg(sL)),ovrG(avg(bench.slice(0,5))-3),GR[clamp(Math.round(def),0,11)]],sti=C.str[id]>.6?2:C.str[id]<.45?0:1;
  const spots=[[50,20],[20,40],[80,40],[32,72],[68,72]];
  return`<section class="card"><div class="mmk">${t('tmAround',{n:esc(C.name.split(' ').slice(-1)[0].toUpperCase())})} — <span style="color:var(--gold)">${t('tmSt')[sti]}</span></div>
- <div class="ptl">${gr.map((g,j)=>`<div class="pt"><small>${t('tmG')[j]}</small><b class="g ${gcls(GR.indexOf(g))}">${g}</b></div>`).join('')}</div></section>
+ <div class="ptl">${gr.map((g,j)=>`<div class="pt"><small>${t('tmG')[j]}</small><b class="g ${gcl(g)}">${g}</b></div>`).join('')}</div></section>
  <section class="card"><div class="mmk">${t('tmStart')}</div><div class="crt">${st.map((p,j)=>`<div class="cp${p.me?' bme':''}" style="left:${spots[j][0]}%;top:${spots[j][1]}%">${jerI(tm.c1,tm.c2)}<b>${p.o}</b><small>${esc(lastN(p.n))}</small></div>`).join('')}</div></section>
  <section class="card"><div class="mmk">${t('tmBench')}</div>${bench.map(p=>`<div class="kv"><span>${esc(p.n)} <small class="mute">${t('posSh')[p.pos]}</small></span><b>${p.o}</b></div>`).join('')}</section>`}
 function tabCareer(){const N=C.hist.filter(h=>h.k==='nba'),gp=N.reduce((a,h)=>a+(h.gp||0),0),av=k=>gp?f1(N.reduce((a,h)=>a+(h[k]||0)*(h.gp||0),0)/gp):'–',a=k=>C.aw[k]||0;

@@ -42,7 +42,7 @@ const _ttC=tabTeam;tabTeam=function(){const S=C.S;if(!S||S.k!=='col'||!CP[S.team
  const gr=[ovrG(avg(sE)),ovrG(avg(sL)),ovrG(avg(bench.slice(0,4))-3),GR[clamp(Math.round(def),0,11)]],sti=S.ts>.62?2:S.ts<.5?0:1;
  const spots=[[50,20],[20,40],[80,40],[32,72],[68,72]];
  return chemCardV(cchemGet(id))+`<section class="card"><div class="mmk">${t('tmAround',{n:esc(C.name.split(' ').slice(-1)[0].toUpperCase())})} — <span style="color:var(--gold)">${t('tmSt')[sti]}</span></div>
- <div class="ptl">${gr.map((g,j)=>`<div class="pt"><small>${t('tmG')[j]}</small><b class="g ${gcls(GR.indexOf(g))}">${g}</b></div>`).join('')}</div></section>
+ <div class="ptl">${gr.map((g,j)=>`<div class="pt"><small>${t('tmG')[j]}</small><b class="g ${gcl(g)}">${g}</b></div>`).join('')}</div></section>
  <section class="card"><div class="mmk">${t('tmStart')}</div><div class="crt">${st.map((p,j)=>`<div class="cp${p.me?' bme':''}" style="left:${spots[j][0]}%;top:${spots[j][1]}%">${jerI(col.c,'#fff')}<b>${p.o}</b><small>${esc(lastN(p.n))}</small></div>`).join('')}</div></section>
  <section class="card"><div class="mmk">${t('tmBench')} <small class="mute">· ${t('rost10')}</small></div>${bench.map(p=>`<div class="kv"><span>${esc(p.n)} <small class="mute">${t('posSh')[p.pos]}</small></span><b>${p.o}</b></div>`).join('')}</section>`};
 
