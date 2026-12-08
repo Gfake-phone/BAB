@@ -639,7 +639,8 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  let rigNow='custom';function setRig(k){if(rigNow===k)return;rigNow=k;RIGPOS[k].forEach(([g,x,y,z])=>g.position.set(x,y,z));ANK=k==='scan'?.13:.16}
  function applyModelKind(){setRig(scanOn()?'scan':'custom');if(scanMesh)scanMesh.visible=scanOn()}
  function scanLayers(){const on=scanOn();bodyRig.traverse(o=>{if(o.isMesh&&o!==scanMesh)o.layers.set(on?1:0)})}
- (function loadScan(){const base=(typeof location!=='undefined'?'':'');Promise.all([fetch(base+'model/hoop.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),
+ (function loadScan(){const base=(typeof location!=='undefined'?'':'');Promise.all([new Promise((ok,ko)=>{const fin=()=>{const b=atob(window.HOOP_MESH_B64||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);window.HOOP_MESH_B64=null;u.length?ok(u.buffer):ko()};
+     if(window.HOOP_MESH_B64)return fin();const sc=document.createElement('script');sc.src='model/hoop_mesh.js';sc.onload=fin;sc.onerror=ko;document.head.appendChild(sc)}),
    new Promise((ok,ko)=>new THREE.TextureLoader().load('model/hoop_d.jpg',ok,undefined,ko)),new Promise((ok,ko)=>new THREE.TextureLoader().load('model/hoop_n.jpg',ok,undefined,ko))]).then(([buf,tD,tN])=>{
    const h=new Uint32Array(buf,0,4),nv=h[1],nf=h[2];let o=16;const take=(T,n,sz)=>{const a=new T(buf,o,n);o+=n*sz;o+=(4-o%4)%4;return a};
    const P=take(Float32Array,nv*3,4),N=take(Int16Array,nv*3,2),U=take(Float32Array,nv*2,4),I=take(Uint16Array,nf*3,2),SI=take(Uint8Array,nv*4,1),SW=take(Uint8Array,nv*4,1);
