@@ -66,6 +66,7 @@ function c3make(){
  const root=document.createElement('div');root.className='c3';root.id='c3root';
  root.innerHTML=`<div class="c3stage" id="c3stage"><div class="c3crt" id="c3crt"></div><div class="c3hint" id="c3hint"></div>
   <div class="c3tools"><button class="c3ib" id="c3crtB" title="CRT">📺</button><button class="c3ib" id="c3zoom" title="Zoom">🔍</button><button class="c3turn" id="c3turn">↻</button></div>
+  <div class="c3zm"><button class="c3ib" id="c3zin" title="Zoom +" aria-label="Zoom +">＋</button><button class="c3ib" id="c3zout" title="Zoom −" aria-label="Zoom −">－</button></div>
   <div id="c3cv"></div>
   ${[['hair','hair',''],['face','face',''],['neck','tattoos','neck'],['chest','tattoos','chest'],['torso','body',''],['armR','tattoos','rightArm'],['armL','tattoos','leftArm'],['legR','tattoos','rightLeg'],['legL','tattoos','leftLeg'],['shoes','gear','']].map(([id,tab,z])=>`<div class="c3hs${z?' tat':''}" id="c3hs-${id}" data-tab="${tab}"${z?` data-zone="${z}"`:''}></div>`).join('')}
   <div class="c3anims" id="c3anims">${[['stance','🧍 Posa'],['idle','🏀 Palleggio'],['crossover','⚡ Crossover'],['jumpshot','🎯 Tiro'],['dunk','💥 Schiacciata'],['stepback','↩️ Step-back'],['celebrate','🎉 Esultanza'],['gesture','🙌 Gesti'],['run','🏃 Corsa'],['turnaround','↻ 360°']].map(([k,l],i)=>`<button class="c3chip${i?'':' on'}" data-anim="${k}">${l}</button>`).join('')}</div>
@@ -598,7 +599,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  window.addEventListener('pointermove',e=>{if(!drag)return;targetRotY+=(e.clientX-px0)*.012;px0=e.clientX});window.addEventListener('pointerup',()=>drag=false);
  $('c3turn').onclick=()=>targetRotY+=Math.PI/2;
  const CAMN={full:['Fronte','Front'],threeQuarter:['3/4','3/4'],side:['Profilo','Side'],low:['Dal basso','Low'],face:['Volto','Face'],tattoos:['Tatuaggi','Tattoos']};
- $('c3zoom').onclick=()=>{const o=Object.keys(CAMN);state.cameraMode=o[(o.indexOf(state.cameraMode)+1)%o.length];const h=$('c3hint');h.textContent='🎥 '+CAMN[state.cameraMode][IT()?0:1];clearTimeout(h._t);h._t=setTimeout(()=>h.textContent=IT()?'Trascina o tocca i punti sul corpo':'Drag, or tap the dots on the body',1600)};
+ $('c3zoom').onclick=()=>{zoomF=1;const o=Object.keys(CAMN);state.cameraMode=o[(o.indexOf(state.cameraMode)+1)%o.length];const h=$('c3hint');h.textContent='🎥 '+CAMN[state.cameraMode][IT()?0:1];clearTimeout(h._t);h._t=setTimeout(()=>h.textContent=IT()?'Trascina o tocca i punti sul corpo':'Drag, or tap the dots on the body',1600)};
  function setCrt(on){state.crtEnabled=on;$('c3crt').classList.toggle('on',on);container.classList.toggle('px',on);resize()}
  $('c3crtB').onclick=()=>setCrt(!state.crtEnabled);
  root.querySelectorAll('.c3chip').forEach(ch=>ch.onclick=()=>{root.querySelectorAll('.c3chip').forEach(c=>c.classList.remove('on'));ch.classList.add('on');state.currentAnim=ch.dataset.anim;at=0;playing=true;$('c3play').textContent='⏸'});
@@ -763,7 +764,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
    g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4,true));g.setIndex(new THREE.BufferAttribute(I,1));g.setAttribute('hairW',new THREE.BufferAttribute(HW,1,false));
    tD.encoding=THREE.sRGBEncoding;tD.anisotropy=4;tD.flipY=true;tN.flipY=true;
-   const m=new THREE.MeshStandardMaterial({map:tD,normalMap:tN,normalScale:new THREE.Vector2(.8,.8),roughness:.62,metalness:0,envMapIntensity:.5,skinning:true});scanCustomize(m,[k1,k2,k3]);
+   const m=new THREE.MeshStandardMaterial({map:tD,normalMap:tN,normalScale:new THREE.Vector2(.8,.8),roughness:.62,metalness:0,envMapIntensity:.5,skinning:true,side:THREE.DoubleSide});scanCustomize(m,[k1,k2,k3]);
    const mesh=new THREE.SkinnedMesh(g,m);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
    /* bind in the rest pose with the scanned joint layout */
    const keep=rigNow,bs=bodyRig.scale.clone(),br=bodyRig.rotation.clone();resetPose();hips.position.set(-0.0056,1.0132,-0.0197);bodyRig.scale.set(1,1,1);setRig('scan');
@@ -917,6 +918,13 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    look(0,2.7,3.2,.6)}}
  const CAMS={full:[V(0,1.05,4.35),V(0,.78,0)],threeQuarter:[V(2.55,1.15,3.45),V(0,.8,0)],side:[V(4.1,1.05,0),V(0,.8,0)],low:[V(.95,.4,3.5),V(0,1,0)],face:[V(0,1.76,.92),V(0,1.73,0)],tattoos:[V(0,1.3,2.05),V(0,1.2,0)],_hR:[V(-.45,1.3,1.0),V(-.5,1.22,0)],_mid:[V(.9,1.25,2.3),V(0,1.05,0)],_hR2:[V(-.55,.95,.6),V(-.28,.87,.05)],_hL2:[V(.65,1.15,.7),V(.3,1.0,.08)],_low:[V(.5,.75,2.0),V(-.1,.6,0)],_hL:[V(.45,1.0,1.0),V(.32,.95,0)]};
  const camT=V(0,1,0),camL=V(0,1,0);
+ /* free zoom: buttons, pinch with two fingers, mouse wheel (1 = preset framing) */
+ var zoomF=1;const setZoom=z=>{zoomF=Math.min(3,Math.max(.55,z));const h=$('c3hint');if(h){h.textContent='🔍 '+Math.round(zoomF*100)+'%';clearTimeout(h._t);h._t=setTimeout(()=>h.textContent=IT()?'Trascina o tocca i punti sul corpo':'Drag or tap the body points',1400)}};
+ {const zi=$('c3zin'),zo=$('c3zout');let rep=null;const hold=(el,k)=>{if(!el)return;const go=e=>{e.preventDefault();e.stopPropagation();setZoom(zoomF*k);clearInterval(rep);rep=setInterval(()=>setZoom(zoomF*Math.pow(k,.35)),90)};
+   el.addEventListener('pointerdown',go);['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>clearInterval(rep)))};hold(zi,1.15);hold(zo,1/1.15);
+  const st=$('c3stage');let pd=0,pz=1;if(st){st.addEventListener('touchstart',e=>{if(e.touches.length===2){pd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pz=zoomF}},{passive:true});
+   st.addEventListener('touchmove',e=>{if(e.touches.length===2&&pd){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(pz*d/pd);e.preventDefault()}},{passive:false});
+   st.addEventListener('touchend',e=>{if(e.touches.length<2)pd=0},{passive:true});st.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoomF*Math.exp(-e.deltaY*.0015))},{passive:false})}}
  /* ---- crossfade between animations (and at the loop of one-shot moves): every joint slerps from where it was ---- */
  let lastAnim=null,xfT=1,camFollow=0,ballPrev=null;const _bv=new THREE.Vector3(),_ba=new THREE.Vector3(),XF=[];
  const xfJoints=()=>[bodyRig,...BG,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle];
@@ -937,7 +945,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   if(!ANIMS.includes(state.currentAnim))state.currentAnim='stance';
   if(playing){const dur=ADUR[state.currentAnim]||2.4,na=(at+dt*speed/dur)%1;if(na<at&&/jumpshot|dunk|stepback|celebrate/.test(state.currentAnim))xfStart();at=na;const tl=$('c3tl');if(tl)tl.value=at.toFixed(3)}
   playerRoot.rotation.y+=(targetRotY-playerRoot.rotation.y)*.12;const hs=state.heightCm/196,[cp,lk]=CAMS[state.cameraMode]||CAMS.full;
-  camT.set(cp.x*hs,cp.y*hs,cp.z*hs);camL.lerp(V(lk.x,lk.y*hs,lk.z),.12);camera.position.lerp(camT,.1);camera.lookAt(camL);
+  camT.set(cp.x*hs,cp.y*hs,cp.z*hs);if(zoomF!==1){const L=V(lk.x,lk.y*hs,lk.z);camT.sub(L).multiplyScalar(1/zoomF).add(L)}camL.lerp(V(lk.x,lk.y*hs,lk.z),.12);camera.position.lerp(camT,.1);camera.lookAt(camL);
   if(state.currentAnim!==lastAnim){if(lastAnim)xfStart();lastAnim=state.currentAnim}
   applyModelKind();pose(at,state.currentAnim);distSpine();twistUpdate();if(!rightArm.fset)fingers(rightArm,true,.24,.14,.2);if(!leftArm.fset)fingers(leftArm,false,.24,.14,.2);if(!/gesture|run/.test(state.currentAnim))girdleFK();xfApply(dt);springApply(dt,playing);adaptQuality(dt);hairUpdate(dt);
   /* camera rides up with jumps so the head stays in frame */
