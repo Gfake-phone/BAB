@@ -624,17 +624,19 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  const tmp=new THREE.Vector3();
  function ballAt(jnt,x,y,z){jnt.updateWorldMatrix(true,false);tmp.set(x,y,z);jnt.localToWorld(tmp);ballMesh.position.copy(tmp)}
  function ballLocal(x,y,z){bodyRig.updateWorldMatrix(true,false);tmp.set(x,y,z);bodyRig.localToWorld(tmp);ballMesh.position.copy(tmp)}
- function resetPose(){bodyRig.rotation.set(0,0,0);bodyRig.position.set(0,0,0);hips.position.set(0,1.03,0);hips.rotation.set(0,0,0);spine.rotation.set(0,0,0);neck.rotation.set(0,0,0);head.rotation.set(0,0,0);
+ function resetPose(){bodyRig.rotation.set(0,0,0);bodyRig.position.set(0,0,0);hips.position.set(0,1.03,0);hips.rotation.set(0,0,0);spine.rotation.set(0,0,0);neck.rotation.set(0,0,0); head.rotation.set(0,0,0);if(rightArm.clav){rightArm.clav.rotation.set(0,0,0);leftArm.clav.rotation.set(0,0,0)}
   [rightArm,leftArm].forEach(a=>{a.shoulder.rotation.set(0,0,0);a.elbow.rotation.set(0,0,0);a.wrist.rotation.set(0,0,0)});[rightLeg,leftLeg].forEach(l=>{l.hipJoint.rotation.set(0,0,0);l.knee.rotation.set(0,0,0);l.ankle.rotation.set(0,0,0)})}
  function refPose(){hips.rotation.z=-.035;spine.rotation.z=.04;rightArm.shoulder.rotation.set(.14,.25,-.52);rightArm.elbow.rotation.set(-.35,-.4,-1.28);rightArm.wrist.rotation.set(0,.3,-.35);
   leftArm.shoulder.rotation.set(.12,-.15,.24);leftArm.elbow.rotation.set(-.28,.2,.36);leftArm.wrist.rotation.set(0,-.2,.25)}
  let blinkT=2.5,clk=0;
+ /* ---- clavicles: a joint between the chest and each shoulder so the whole shoulder girdle can lift and roll forward ---- */
+ [rightArm,leftArm].forEach((a,i)=>{const out=i?1:-1,c=new THREE.Group();c.position.set(out*.06,a.shoulder.position.y-.015,a.shoulder.position.z);a.shoulder.parent.add(c);a.shoulder.position.sub(c.position);c.add(a.shoulder);a.clav=c});
  /* ===================== SCANNED MODEL (user file): textured mesh, auto-skinned to the rig ===================== */
  var scanMesh=null,scanOn=()=>state.modelKind!=='custom'&&!!scanMesh;
- const SCAN_GROUPS=()=>[hips,spine,neck,head,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle];
+ const SCAN_GROUPS=()=>[hips,spine,neck,head,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle,rightArm.clav,leftArm.clav];
  /* joint layout measured on the scanned body (procedural layout kept to switch back) */
  const /* joint layout taken from the bind pose of the user's rigged file */
- RIGPOS={custom:null,scan:[[spine,0.0013,0.2329,-0.0181],[neck,-0.0014,0.2994,-0.0341],[head,-0.0014,0.0845,0.0241],[rightArm.shoulder,-0.1637,0.1834,-0.0319],[leftArm.shoulder,0.1636,0.1905,-0.0353],[rightArm.elbow,-0.0657,-0.222,0.0211],[leftArm.elbow,0.0661,-0.2223,0.0156],[rightArm.wrist,-0.0478,-0.2273,0.062],[leftArm.wrist,0.0486,-0.2419,0.0717],[rightLeg.hipJoint,-0.1006,-0.0605,0.0032],[leftLeg.hipJoint,0.1028,-0.0619,0.0058],[rightLeg.knee,-0.03,-0.4233,-0.0179],[leftLeg.knee,0.0378,-0.4222,-0.0228],[rightLeg.ankle,-0.0279,-0.3791,-0.0382],[leftLeg.ankle,0.0386,-0.3779,-0.0368]]};
+ RIGPOS={custom:null,scan:[[spine,0.0013,0.2329,-0.0181],[neck,-0.0014,0.2994,-0.0341],[head,-0.0014,0.0845,0.0241],[rightArm.clav,-0.0537,0.2603,-0.0353],[leftArm.clav,0.0553,0.2628,-0.0365],[rightArm.shoulder,-0.1101,-0.0769,0.0034],[leftArm.shoulder,0.1084,-0.0722,0.0011],[rightArm.elbow,-0.0657,-0.222,0.0211],[leftArm.elbow,0.0661,-0.2223,0.0156],[rightArm.wrist,-0.0478,-0.2273,0.062],[leftArm.wrist,0.0486,-0.2419,0.0717],[rightLeg.hipJoint,-0.1006,-0.0605,0.0032],[leftLeg.hipJoint,0.1028,-0.0619,0.0058],[rightLeg.knee,-0.03,-0.4233,-0.0179],[leftLeg.knee,0.0378,-0.4222,-0.0228],[rightLeg.ankle,-0.0279,-0.3791,-0.0382],[leftLeg.ankle,0.0386,-0.3779,-0.0368]]};
  RIGPOS.custom=RIGPOS.scan.map(([g])=>[g,g.position.x,g.position.y,g.position.z]);
  let rigNow='custom';function setRig(k){if(rigNow===k)return;rigNow=k;RIGPOS[k].forEach(([g,x,y,z])=>g.position.set(x,y,z));ANK=k==='scan'?0.150:.16}
  function applyModelKind(){const on=scanOn();setRig(on?'scan':'custom');if(scanMesh)scanMesh.visible=on;
@@ -686,8 +688,8 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
      vec3 rc(vec3 c,vec3 t,vec3 r,float avg,float e,float lo,float hi){float k=smoothstep(.0005,.01,dot(abs(t-r),vec3(1.)));vec3 o=t*clamp(pow(max(lu(c),.00001)/avg,e),lo,hi);return mix(c,o,k);}
      vec2 cyl(vec3 p,vec3 a,vec3 b,out float ok){vec3 ab=b-a;float t=dot(p-a,ab)/dot(ab,ab);vec3 q=p-a-ab*t;float ph=atan(q.x,q.z);ok=step(-.05,t)*step(t,1.05);return vec2(fract(ph/6.2831853),1.-clamp(t,0.,1.));}
      vec3 tatF(vec3 p,float bn){float ok=0.;vec2 uv;float cell=-1.;
-      if(bn<.5||bn>15.5)return vec3(1.);
-      if(abs(bn-1.)<.5){uv=vec2(fract(atan(p.x,p.z)/6.2831853),clamp((p.y-1.)/.55,0.,1.));ok=1.;cell=1.;}
+      if(bn<.5||bn>17.5)return vec3(1.);
+      if(abs(bn-1.)<.5||bn>15.5){uv=vec2(fract(atan(p.x,p.z)/6.2831853),clamp((p.y-1.)/.55,0.,1.));ok=1.;cell=1.;}
       else if(abs(bn-2.)<.5||(abs(bn-3.)<.5&&p.y<1.66)){uv=vec2(fract(atan(p.x,p.z)/6.2831853),clamp((p.y-1.55)/.12,0.,1.));ok=1.;cell=0.;}
       else if(abs(bn-4.)<.5&&uSkipR<.5){uv=cyl(p,vec3(-.168,1.4295,-.0697),vec3(-.2337,1.2075,-.0486),ok);cell=2.;}
       else if(abs(bn-5.)<.5&&uSkipR<.5){uv=cyl(p,vec3(-.2337,1.2075,-.0486),vec3(-.2815,.9802,.0134),ok);cell=3.;}
@@ -759,7 +761,13 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   /* keep the sole flat to the floor (or pitched for toe-off) whatever the leg does */
   bodyRig.updateWorldMatrix(true,true);bodyRig.getWorldQuaternion(WQ);l.knee.getWorldQuaternion(KQ);KQ.premultiply(WQ.invert());
   _q.setFromEuler(new THREE.Euler(pitch,yaw,0));l.ankle.quaternion.copy(KQ.invert()).multiply(_q)}
- function hand(a,x,y,z,isR,px,py,pz){const out=isR?-1:1;ik(a.shoulder,a.elbow,a.wrist,x,y,z,-1,px!==undefined?px:out*.6,py!==undefined?py:-.3,pz!==undefined?pz:-1)}
+ /* scapulohumeral rhythm: when the hand goes above the shoulder line the clavicle lifts, when it reaches forward or across it rolls forward,
+    when it goes back the shoulder blade pulls back. Done before the arm IK so the hand still lands exactly on its target. */
+ const _gv=new THREE.Vector3();
+ function girdle(a,isR,x,y,z){const c=a.clav;if(!c)return;const out=isR?-1:1;bodyRig.updateWorldMatrix(true,true);_gv.set(x,y,z);bodyRig.localToWorld(_gv);c.parent.worldToLocal(_gv);_gv.sub(c.position).sub(a.shoulder.position);
+  const L=_gv.length()||1,up=_gv.y/L,fw=_gv.z/L,across=-_gv.x*out/L,elev=Math.acos(cl(-up,-1,1));
+  const lift=ss((elev-1.05)/1.5)*.34,pro=cl(fw*.7+across*.6,-.5,1)*.2;c.rotation.set(0,-out*pro,out*lift)}
+ function hand(a,x,y,z,isR,px,py,pz){const out=isR?-1:1;girdle(a,isR,x,y,z);ik(a.shoulder,a.elbow,a.wrist,x,y,z,-1,px!==undefined?px:out*.6,py!==undefined?py:-.3,pz!==undefined?pz:-1)}
  function look(x,y,z,k=1){bodyRig.updateWorldMatrix(true,true);_v.set(x,y,z);bodyRig.localToWorld(_v);neck.worldToLocal(_v);_v.sub(head.position);
   head.rotation.y+=cl(Math.atan2(_v.x,_v.z),-.7,.7)*k*.8;head.rotation.x+=cl(-Math.atan2(_v.y,Math.hypot(_v.x,_v.z)),-.5,.6)*k*.8}
  /* athletic crouch: hips drop AND sit back, pelvis tips forward, chest stays over the knees (lean = total trunk angle) */
@@ -806,7 +814,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   spine.rotation.x+=-.12*flex;spine.rotation.y+=.15*Math.sin(t*Math.PI*2)*rest;head.rotation.x-=.32*flex+.15*pump;
   ballLocal(.55-.1*t,R,.45-.05*t)}
  /* actions baked from the user's rigged file: per frame hips position + 16 local joint rotations, slerped between frames */
- const CLIPJ=()=>[hips,spine,neck,head,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle];
+ const CLIPJ=()=>[hips,spine,neck,head,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle,rightArm.clav,leftArm.clav];
  const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
  /* Catmull-Rom between the 4 nearest frames (quaternions kept in one hemisphere, then renormalised): no visible steps between 30 fps keys */
  const cr=(p0,p1,p2,p3,f)=>{const f2=f*f,f3=f2*f;return .5*((2*p1)+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f2+(-p0+3*p1-3*p2+p3)*f3)};
@@ -815,6 +823,8 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   hips.position.set(cr(a0[0],a[0],b[0],b1[0],f),cr(a0[1],a[1],b[1],b1[1],f),cr(a0[2],a[2],b[2],b1[2],f));
   js.forEach((j,k)=>{const o=3+k*4,sg=(r)=>(r[o]*a[o]+r[o+1]*a[o+1]+r[o+2]*a[o+2]+r[o+3]*a[o+3])<0?-1:1,s0=sg(a0),s1=sg(b),s2=sg(b1);
    _qa.set(cr(s0*a0[o],a[o],s1*b[o],s2*b1[o],f),cr(s0*a0[o+1],a[o+1],s1*b[o+1],s2*b1[o+1],f),cr(s0*a0[o+2],a[o+2],s1*b[o+2],s2*b1[o+2],f),cr(s0*a0[o+3],a[o+3],s1*b[o+3],s2*b1[o+3],f)).normalize();j.quaternion.copy(_qa)})}
+ function girdleFK(){[[rightArm,true],[leftArm,false]].forEach(([a,isR])=>{if(!a.clav||a.clav.rotation.z||a.clav.rotation.y)return;bodyRig.updateWorldMatrix(true,true);
+   a.wrist.getWorldPosition(_gv);bodyRig.worldToLocal(_gv);const keep=a.shoulder.quaternion.clone();girdle(a,isR,_gv.x,_gv.y,_gv.z);a.shoulder.quaternion.copy(keep)})}
  function pose(t,anim){resetPose();ballMesh.visible=anim!=='none';ballMesh.scale.set(1,1,1);const R=.122;
   if(anim==='stepback'){const back=ss((t-.17)/.21)*-.44;bodyRig.position.z=back;if(t<.42){stepPose(t,back,R);return}t=.05+(t-.42)/.58*.95;anim='jumpshot'}
   if(anim==='celebrate'){celebratePose(t,R);return}
@@ -876,7 +886,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  const camT=V(0,1,0),camL=V(0,1,0);
  /* ---- crossfade between animations (and at the loop of one-shot moves): every joint slerps from where it was ---- */
  let lastAnim=null,xfT=1,camFollow=0,ballPrev=null;const _bv=new THREE.Vector3(),_ba=new THREE.Vector3(),XF=[];
- const xfJoints=()=>[bodyRig,hips,spine,neck,head,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle];
+ const xfJoints=()=>[bodyRig,hips,spine,neck,head,rightArm.clav,leftArm.clav,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle];
  function xfStart(){const js=xfJoints();XF.length=0;js.forEach(j=>XF.push([j,j.quaternion.clone(),j.position.clone()]));XF.push([ballMesh,ballMesh.quaternion.clone(),ballMesh.position.clone()]);xfT=0}
  function xfApply(dt){if(xfT>=1)return;xfT=Math.min(1,xfT+dt/.38);const k=ss(xfT);XF.forEach(([j,q,p])=>{if(j===ballMesh){j.position.lerpVectors(p,j.position,k);return}j.quaternion.slerpQuaternions?j.quaternion.copy(q.clone().slerp(j.quaternion,k)):THREE.Quaternion.slerp(q,j.quaternion,j.quaternion,k);
    if(j===hips||j===bodyRig)j.position.lerpVectors(p,j.position,k)})}
@@ -896,7 +906,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   playerRoot.rotation.y+=(targetRotY-playerRoot.rotation.y)*.12;const hs=state.heightCm/196,[cp,lk]=CAMS[state.cameraMode]||CAMS.full;
   camT.set(cp.x*hs,cp.y*hs,cp.z*hs);camL.lerp(V(lk.x,lk.y*hs,lk.z),.12);camera.position.lerp(camT,.1);camera.lookAt(camL);
   if(state.currentAnim!==lastAnim){if(lastAnim)xfStart();lastAnim=state.currentAnim}
-  applyModelKind();pose(at,state.currentAnim);xfApply(dt);springApply(dt,playing);adaptQuality(dt);
+  applyModelKind();pose(at,state.currentAnim);if(!/gesture|run/.test(state.currentAnim))girdleFK();xfApply(dt);springApply(dt,playing);adaptQuality(dt);
   /* camera rides up with jumps so the head stays in frame */
   {const lift=Math.max(0,hips.position.y-1.03)*.75*hs;camFollow+=(lift-camFollow)*.15;camera.position.y+=camFollow*.12;camL.y+=camFollow*.08}
   /* ball spin from its motion (rolling-style), plus shot backspin */
