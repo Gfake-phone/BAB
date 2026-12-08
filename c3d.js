@@ -641,6 +641,21 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  [rightLeg,leftLeg].forEach((l,i)=>{const t=new THREE.Group(),r=REST[i?51:50];t.position.set(r[0],r[1],r[2]);l.ankle.add(t);l.toe=t});
  const BG=[hips,spine,neck,head,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle,rightArm.clav,leftArm.clav,spine0,chest,
    ...rightArm.fing.flatMap(f=>f.ch),...leftArm.fing.flatMap(f=>f.ch),rightLeg.toe,leftLeg.toe];
+ /* helper bones: forearm twist (shares the hand's roll along the forearm so the wrist never pinches) and an afro spring bone */
+ [rightArm,leftArm].forEach(a=>{const t=new THREE.Group();t.position.copy(a.wrist.position).multiplyScalar(.5);a.elbow.add(t);a.twist=t});
+ const hairBone=new THREE.Group();hairBone.position.set(0,.11,-.02);head.add(hairBone);
+ BG.push(rightArm.twist,leftArm.twist,hairBone);
+ REST.push([...rightArm.twist.position.toArray()],[...leftArm.twist.position.toArray()],[0,.11,-.02]);
+ const _tw=new THREE.Vector3(),_tq=new THREE.Quaternion();
+ function twistUpdate(){[rightArm,leftArm].forEach(a=>{const q=a.wrist.quaternion;_tw.copy(a.wrist.position).normalize();const d=q.x*_tw.x+q.y*_tw.y+q.z*_tw.z;
+   _tq.set(_tw.x*d,_tw.y*d,_tw.z*d,q.w).normalize();const ang=2*Math.atan2(Math.hypot(_tq.x,_tq.y,_tq.z)*Math.sign(d||1),_tq.w);a.twist.quaternion.setFromAxisAngle(_tw,ang*.6)})}
+ /* afro spring: a virtual tip above the head chases its rest point; the bone leans toward it (bounces on jumps and dribbles, settles) */
+ const hairSim={x:null,v:new THREE.Vector3()},_ht=new THREE.Vector3(),_hl=new THREE.Vector3(),_hu=new THREE.Vector3(0,1,0);
+ function hairUpdate(dt){if(state.hairStyle!=='afro'||!scanOn()){hairBone.quaternion.set(0,0,0,1);hairSim.x=null;return}head.updateWorldMatrix(true,false);_ht.set(0,.24,-.02);head.localToWorld(_ht);
+   if(!hairSim.x||dt>.1){hairSim.x=_ht.clone();hairSim.v.set(0,0,0)}const h=Math.min(dt,.033);
+   hairSim.v.addScaledVector(_hl.subVectors(_ht,hairSim.x),140*h).multiplyScalar(Math.exp(-9*h));hairSim.x.addScaledVector(hairSim.v,h);
+   _hl.copy(hairSim.x);head.worldToLocal(_hl);_hl.sub(hairBone.position).normalize();_tq.setFromUnitVectors(_hu,_hl);
+   const ang=2*Math.acos(Math.min(1,Math.abs(_tq.w)));if(ang>.3)_tq.slerp(new THREE.Quaternion(),1-.3/ang);hairBone.quaternion.copy(_tq)}
  const HN=[new THREE.Vector3(.969,-.023,-.245).normalize(),new THREE.Vector3(-.971,0,-.238).normalize()],_fq=new THREE.Quaternion(),_fs=new THREE.Quaternion();
  /* fingers: curl (each joint a bit more than the one before, like a real grip), thumb separately, spread around the palm normal */
  function fingers(a,isR,curl,thumb,spread=0){a.fset=true;a.fing.forEach((f,fi)=>{const c=fi?curl:thumb;[1,1.15,.85].forEach((w,k)=>{_fq.setFromAxisAngle(f.ax,c*w*(fi?1:.8));
@@ -802,12 +817,13 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   hand(arm,C[0]-_hn.x*Rb-_hp.x,C[1]-_hn.y*Rb-_hp.y,C[2]-_hn.z*Rb-_hp.z,isR,pole[0],pole[1],pole[2]);
   bodyRig.updateWorldMatrix(true,true);bodyRig.getWorldQuaternion(_hw);arm.elbow.getWorldQuaternion(_hk);_hk.premultiply(_hw.invert());arm.wrist.quaternion.copy(_hk.invert()).multiply(_hq);
   fingers(arm,isR,mix(.42,.12,cl(gap/.1)),mix(.3,.1,cl(gap/.1)),mix(.9,.4,cl(gap/.1)))}
+ var lookCam=false;const _lc=new THREE.Vector3();
  function stanceBody(t){const w=Math.sin(t*Math.PI*2),b=Math.sin(t*Math.PI*4);
   hips.position.set(-.028+w*.006,1.008+b*.002,0);hips.rotation.set(.02,-.08+w*.02,-.045+w*.008);spine.rotation.set(.01+b*.006,.1-w*.02,.05-w*.006);neck.rotation.set(-.02,0,-.02);
   foot(rightLeg,-.11,ANK,-.01,-.14,0,true);foot(leftLeg,.15,ANK,.09,.28,0,false);
   hand(rightArm,-.265,.95+b*.004,.07,true,-.5,0,-1);rightArm.wrist.rotation.set(.12,0,-.08);
   hold(leftArm,false,[.31,.99+b*.003,.08],[-.3,-.75,-.45],[-.1,-.35,1],[1,-.3,-.6]);
-  look(0,1.62,3.5,.9);head.rotation.z+=.03}
+  if(lookCam&&camera){bodyRig.updateWorldMatrix(true,false);_lc.copy(camera.position);bodyRig.worldToLocal(_lc);look(_lc.x,Math.min(_lc.y,1.9),_lc.z,.55)}else look(0,1.62,3.5,.9);head.rotation.z+=.03}
  var ballSpin=0;
  /* step-back: hard dribble, push off the front foot, hop back ~45 cm, gather into the jumper */
  function stepPose(t,back,R){const hop=ss((t-.17)/.21),air=Math.sin(Math.PI*cl((t-.17)/.21))*.07;
@@ -831,7 +847,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   spine.rotation.x+=-.12*flex;spine.rotation.y+=.15*Math.sin(t*Math.PI*2)*rest;head.rotation.x-=.32*flex+.15*pump;
   ballLocal(.55-.1*t,R,.45-.05*t)}
  /* actions baked from the user's rigged file: per frame hips position + 16 local joint rotations, slerped between frames */
- const CLIPJ=()=>BG;
+ const CLIPJ=()=>BG.slice(0,52);
  const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
  /* Catmull-Rom between the 4 nearest frames (quaternions kept in one hemisphere, then renormalised): no visible steps between 30 fps keys */
  const cr=(p0,p1,p2,p3,f)=>{const f2=f*f,f3=f2*f;return .5*((2*p1)+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f2+(-p0+3*p1-3*p2+p3)*f3)};
@@ -846,7 +862,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   if(anim==='stepback'){const back=ss((t-.17)/.21)*-.44;bodyRig.position.z=back;if(t<.42){stepPose(t,back,R);return}t=.05+(t-.42)/.58*.95;anim='jumpshot'}
   if(anim==='celebrate'){celebratePose(t,R);return}
   if((anim==='gesture'||anim==='run')){const c=window.HOOP_ANIMS&&window.HOOP_ANIMS[anim];if(c){playClip(c,t);ballMesh.visible=false;return}stanceBody(t);ballLocal(.31,.99,.08);return}
-  if(anim==='stance'||anim==='none'){stanceBody(t);ballLocal(.31,.99,.08)}
+  if(anim==='stance'||anim==='none'){lookCam=anim==='stance';stanceBody(t);lookCam=false;ballLocal(.31,.99,.08)}
   else if(anim==='turnaround'){bodyRig.rotation.y=t*Math.PI*2;stanceBody(t*3);ballLocal(.31,.99,.08)}
   else if(anim==='idle'){/* triple-threat-low dribble: 3 bounces per loop, ball pushed down from the fingertips, knees load with each push */
    const ph=(t*3)%1,hb=.8,bx=-.31,bz=.3;let by;if(ph<.4){const p=ph/.4;by=hb-(hb-R)*p*p}else{const q=(ph-.4)/.6;by=R+(hb-R)*(1-(1-q)*(1-q))}
@@ -923,7 +939,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   playerRoot.rotation.y+=(targetRotY-playerRoot.rotation.y)*.12;const hs=state.heightCm/196,[cp,lk]=CAMS[state.cameraMode]||CAMS.full;
   camT.set(cp.x*hs,cp.y*hs,cp.z*hs);camL.lerp(V(lk.x,lk.y*hs,lk.z),.12);camera.position.lerp(camT,.1);camera.lookAt(camL);
   if(state.currentAnim!==lastAnim){if(lastAnim)xfStart();lastAnim=state.currentAnim}
-  applyModelKind();pose(at,state.currentAnim);distSpine();if(!rightArm.fset)fingers(rightArm,true,.24,.14,.2);if(!leftArm.fset)fingers(leftArm,false,.24,.14,.2);if(!/gesture|run/.test(state.currentAnim))girdleFK();xfApply(dt);springApply(dt,playing);adaptQuality(dt);
+  applyModelKind();pose(at,state.currentAnim);distSpine();twistUpdate();if(!rightArm.fset)fingers(rightArm,true,.24,.14,.2);if(!leftArm.fset)fingers(leftArm,false,.24,.14,.2);if(!/gesture|run/.test(state.currentAnim))girdleFK();xfApply(dt);springApply(dt,playing);adaptQuality(dt);hairUpdate(dt);
   /* camera rides up with jumps so the head stays in frame */
   {const lift=Math.max(0,hips.position.y-1.03)*.75*hs;camFollow+=(lift-camFollow)*.15;camera.position.y+=camFollow*.12;camL.y+=camFollow*.08}
   /* ball spin from its motion (rolling-style), plus shot backspin */
