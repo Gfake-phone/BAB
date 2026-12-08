@@ -678,46 +678,53 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  function hand(a,x,y,z,isR,px,py,pz){const out=isR?-1:1;ik(a.shoulder,a.elbow,a.wrist,x,y,z,-1,px!==undefined?px:out*.6,py!==undefined?py:-.3,pz!==undefined?pz:-1)}
  function look(x,y,z,k=1){bodyRig.updateWorldMatrix(true,true);_v.set(x,y,z);bodyRig.localToWorld(_v);neck.worldToLocal(_v);_v.sub(head.position);
   head.rotation.y+=cl(Math.atan2(_v.x,_v.z),-.7,.7)*k*.8;head.rotation.x+=cl(-Math.atan2(_v.y,Math.hypot(_v.x,_v.z)),-.5,.6)*k*.8}
- function stanceBody(t){const w=Math.sin(t*Math.PI*2);hips.position.set(w*.014,1.012+Math.abs(w)*.004,0);hips.rotation.set(0,w*.03,-.035+w*.018);spine.rotation.set(Math.sin(t*Math.PI*4)*.008,-w*.03,.04-w*.02);refPose();
-  foot(rightLeg,-.135,ANK,-.025,-.16,0,true);foot(leftLeg,.125,ANK,.05,.14,0,false);head.rotation.set(.03,.05,-w*.02)}
+ /* athletic crouch: hips drop AND sit back, pelvis tips forward, chest stays over the knees (lean = total trunk angle) */
+ function crouch(c,lean,x=0){hips.position.set(x,1.02-c*.2,-c*.1);hips.rotation.x=c*.3;spine.rotation.x=lean-c*.3}
+ /* relaxed standing: weight on the right leg (hip hikes on that side, shoulders counter-tilt), ball tucked on the left hip, right arm hanging loose */
+ function stanceBody(t){const w=Math.sin(t*Math.PI*2),b=Math.sin(t*Math.PI*4);
+  hips.position.set(-.028+w*.006,1.008+b*.002,0);hips.rotation.set(.02,-.08+w*.02,-.045+w*.008);spine.rotation.set(.01+b*.006,.1-w*.02,.05-w*.006);neck.rotation.set(-.02,0,-.02);
+  foot(rightLeg,-.11,ANK,-.01,-.14,0,true);foot(leftLeg,.15,ANK,.09,.28,0,false);
+  hand(rightArm,-.265,.95+b*.004,.07,true,-.5,0,-1);rightArm.wrist.rotation.set(.12,0,-.08);
+  hand(leftArm,.24,1.03,.17,false,1,-.15,-.5);leftArm.wrist.rotation.set(-.1,0,.55);
+  look(0,1.62,3.5,.9);head.rotation.z+=.03}
  function pose(t,anim){resetPose();ballMesh.visible=anim!=='none';ballMesh.scale.set(1,1,1);const R=.122;
-  if(anim==='stance'||anim==='none'){stanceBody(t);ballAt(leftArm.wrist,.03,-.06,.04)}
-  else if(anim==='turnaround'){bodyRig.rotation.y=t*Math.PI*2;stanceBody(t*3);ballAt(leftArm.wrist,.03,-.06,.04)}
+  if(anim==='stance'||anim==='none'){stanceBody(t);ballLocal(.3,1.0,.06)}
+  else if(anim==='turnaround'){bodyRig.rotation.y=t*Math.PI*2;stanceBody(t*3);ballLocal(.3,1.0,.06)}
   else if(anim==='idle'){/* triple-threat-low dribble: 3 bounces per loop, ball pushed down from the fingertips, knees load with each push */
    const ph=(t*3)%1,hb=.8,bx=-.31,bz=.3;let by;if(ph<.4){const p=ph/.4;by=hb-(hb-R)*p*p}else{const q=(ph-.4)/.6;by=R+(hb-R)*(1-(1-q)*(1-q))}
-   const push=Math.exp(-Math.pow((ph-.06)/.12,2));hips.position.set(-.02,.9-push*.025,0);hips.rotation.set(0,-.14,0);spine.rotation.set(.24+push*.03,.06,.03);
-   foot(rightLeg,-.215,ANK,-.06,-.25,0,true);foot(leftLeg,.2,ANK,.15,.1,0,false);
+   const push=Math.exp(-Math.pow((ph-.06)/.12,2));crouch(.52+push*.1,.36+push*.03,-.02);hips.rotation.y=-.14;spine.rotation.y=.06+.04*Math.sin(ph*Math.PI*2);spine.rotation.z=.03;
+   foot(rightLeg,-.22,ANK,-.04,-.28,0,true);foot(leftLeg,.21,ANK,.16,.12,0,false);
    const hy=Math.max(by,hb-.2)+.125;hand(rightArm,bx+.005,hy+.06,bz-.035,true,-.7,.1,-.8);rightArm.wrist.rotation.set(.35+(by>hb-.2?.25*(1-(by-(hb-.2))/.2):0),0,.1);
    hand(leftArm,.16,1.12-push*.02,.42,false,.9,-.6,-.3);leftArm.wrist.rotation.set(-.2,0,.5);
-   ballLocal(bx,by,bz);ballMesh.rotation.x+=.1;look(bx*.4,.9,1.6,.6)}
+   ballLocal(bx,by,bz);ballMesh.rotation.x+=.1;look(0,1.45,4,1)}
   else if(anim==='crossover'){/* low crossover: ball bounced across the body, hips and shoulders swing with it, hands meet the ball at the side */
    const ph=(t*2)%1,sd=Math.floor(t*2)%2?-1:1,m=ss(ph),bx=-sd*.3*(1-2*m),by=R+.6*Math.pow(2*ph-1,2),bz=.32;
-   hips.position.set(-sd*.08*(1-2*m),.86+.035*Math.abs(2*ph-1),0);hips.rotation.set(0,-sd*.2*(1-2*m),0);spine.rotation.set(.3,sd*.1*(1-2*m),sd*.07*(1-2*m));
+   crouch(.66-.12*Math.abs(2*ph-1),.42,-sd*.08*(1-2*m));hips.rotation.y=-sd*.2*(1-2*m);hips.rotation.z=sd*.05*(1-2*m);spine.rotation.y=sd*.1*(1-2*m);spine.rotation.z=sd*.04*(1-2*m);
    foot(rightLeg,-.25,ANK,.0,-.3,0,true);foot(leftLeg,.24,ANK,.08,.3,0,false);
    const sendR=sd>0,rx=-.32,lx=.32,ry=.68,rz=.28;
    const tR=sendR?(ph<.35?1-ss(ph/.35)*.0:0):(ph>.62?ss((ph-.62)/.25):0),tL=sendR?(ph>.62?ss((ph-.62)/.25):0):(ph<.35?1:0);
    const contactR=sendR?1-ss((ph-.25)/.12):ss((ph-.62)/.2),contactL=sendR?ss((ph-.62)/.2):1-ss((ph-.25)/.12);
    hand(rightArm,mix(rx,bx-.1,contactR),mix(ry,by+.13,contactR),mix(rz,bz-.02,contactR),true,-.8,0,-.6);hand(leftArm,mix(lx,bx+.1,contactL),mix(ry,by+.13,contactL),mix(rz,bz-.02,contactL),false,.8,0,-.6);
-   rightArm.wrist.rotation.set(.4,0,.35);leftArm.wrist.rotation.set(.4,0,-.35);ballLocal(bx,by,bz);ballMesh.rotation.z-=sd*.12;look(bx*.3,1,1.5,.5)}
+   rightArm.wrist.rotation.set(.4,0,.35);leftArm.wrist.rotation.set(.4,0,-.35);ballLocal(bx,by,bz);ballMesh.rotation.z-=sd*.12;look(bx*.2,1.4,4,1)}
   else if(anim==='jumpshot'){/* gather -> dip -> rise -> release near the apex -> held follow-through -> soft landing */
    const tr=.6;let hy,air=0;
    if(t<.28)hy=mix(1.0,.85,ss(t/.28));else if(t<.42)hy=mix(.85,1.03,ss((t-.28)/.14));else if(t<.82){const p=(t-.42)/.4;air=Math.sin(p*Math.PI)*.34;hy=1.03+air}else{const p=(t-.82)/.18;hy=p<.4?mix(1.03,.9,ss(p/.4)):mix(.9,1.0,ss((p-.4)/.6))}
-   hips.position.set(0,hy,0);hips.rotation.y=-.12;spine.rotation.set(t<.28?.12*ss(t/.28):mix(.12,-.04,ss((t-.28)/.2)),.1,0);
+   const dip=cl((1.02-hy)/.2,0,1);crouch(dip,mix(-.03,.28,dip));hips.position.y=hy;hips.rotation.y=-.12;spine.rotation.y=.1;
    const toe=t>.36&&t<.84?ss((t-.36)/.06)*(1-ss((t-.78)/.06)):0,tuck=air>0?ss(air/.2)*.06:0;
-   foot(rightLeg,-.12,ANK+air+toe*.05+tuck,-.02-tuck*.4,-.12,toe*.75,true);foot(leftLeg,.12,ANK+air+toe*.05+tuck*.8,.06-tuck*.3,.08,toe*.75,false);
+   const drift=air>0?ss(air/.3)*.06:0;foot(rightLeg,-.12,ANK+air+toe*.05+tuck,-.02+drift-tuck*.4,-.15,toe*.75,true);foot(leftLeg,.13,ANK+air+toe*.05+tuck*.8,.07+drift-tuck*.3,.12,toe*.75,false);
    /* ball path: hip pocket -> set point above the forehead -> release */
-   const g=ss(t/.4),set=ss((t-.34)/.24);let bx=mix(-.12,-.1,g),by=mix(.98,1.6,g)+set*.18+(hy-1.0),bz=mix(.32,.18,g)-set*.06;
+   const g=ss(t/.4),set=ss((t-.34)/.24);let bx=mix(-.1,-.15,g),by=mix(.98,1.58,g)+set*.17+(hy-1.0),bz=mix(.32,.27,g)-set*.02;
    if(t<tr){ballLocal(bx,by,bz);hand(rightArm,bx+.005,by-.135,bz-.045,true,-.25,-.6,.75);rightArm.wrist.rotation.set(-.55,0,0);
      hand(leftArm,bx+.135,by-.02,bz-.01,false,.9,-.4,-.2);leftArm.wrist.rotation.set(.1,0,-1.1)}
    else{const f=(t-tr)/(1-tr),hold=1-ss((t-.86)/.14);
-     hand(rightArm,mix(-.1,-.14,hold),mix(1.4,2.08,hold)+(hy-1.0)*hold,mix(.25,.36,hold),true,-.25,-.6,.75);rightArm.wrist.rotation.set(mix(.2,1.1,hold),0,0);
-     hand(leftArm,mix(.25,.2,hold),mix(1.15,1.75,hold)+(hy-1.0)*hold,mix(.2,.2,hold),false,.9,-.4,-.2);leftArm.wrist.rotation.set(0,0,-.6*hold);
+     hand(rightArm,mix(-.27,-.14,hold),mix(.98,2.08,hold)+(hy-1.0)*hold,mix(.1,.36,hold),true,mix(-.5,-.25,hold),mix(0,-.6,hold),mix(-1,.75,hold));rightArm.wrist.rotation.set(mix(.15,1.1,hold),0,0);
+     hand(leftArm,mix(.27,.2,hold),mix(.98,1.75,hold)+(hy-1.0)*hold,mix(.1,.2,hold),false,mix(.5,.9,hold),mix(0,-.4,hold),mix(-1,-.2,hold));leftArm.wrist.rotation.set(.1*(1-hold),0,-.6*hold);
      ballLocal(-.1,1.78+hy-1+f*1.6-f*f*.9,.3+f*1.9);ballMesh.rotation.x-=.3}
    look(0,2.6,4,.5)}
   else if(anim==='dunk'){/* two-step gather, left-knee drive, ball cocked behind the head, tomahawk slam, landing */
    let hy,air=0;const zf=mix(-.3,.35,ss(t/.75));
    if(t<.22)hy=mix(1.0,.84,ss(t/.22));else if(t<.32)hy=mix(.84,1.05,ss((t-.22)/.1));else if(t<.8){const p=(t-.32)/.48;air=Math.sin(p*Math.PI)*.38;hy=1.05+air}else{const p=(t-.8)/.2;hy=p<.45?mix(1.05,.86,ss(p/.45)):mix(.86,1.0,ss((p-.45)/.55))}
-   hips.position.set(0,hy,zf);hips.rotation.y=.08;const lean=t<.22?.2*ss(t/.22):t<.62?mix(.2,-.18,ss((t-.32)/.25)):mix(-.18,.32,ss((t-.62)/.1))*(1-ss((t-.85)/.15));spine.rotation.set(lean,0,0);
+   const dp=cl((1.02-hy)/.2,0,1);hips.position.set(0,hy,zf-dp*.1);hips.rotation.set(dp*.3,.08,0);const lean=t<.22?.2*ss(t/.22):t<.62?mix(.2,-.18,ss((t-.32)/.25)):mix(-.18,.32,ss((t-.62)/.1))*(1-ss((t-.85)/.15));spine.rotation.set(lean-dp*.3+dp*.25,0,0);
    if(air<=0.001){foot(rightLeg,-.12,ANK,zf-.02,-.1,0,true);foot(leftLeg,.12,ANK,zf+.08,.1,0,false)}
    else{const k=ss(air/.25);rightLeg.hipJoint.rotation.set(mix(0,.3,k),0,-.06);rightLeg.knee.rotation.set(mix(.1,.75,k),0,0);rightLeg.ankle.rotation.set(.5*k,0,0);
      leftLeg.hipJoint.rotation.set(mix(0,-1.15,k),0,.06);leftLeg.knee.rotation.set(mix(.1,1.45,k),0,0);leftLeg.ankle.rotation.set(.35*k,0,0)}
