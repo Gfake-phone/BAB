@@ -253,7 +253,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    const start=idx.length;
    rows.forEach(([r,dy,t],ri)=>{const y=H[k]+dy,wt=weight(y);for(let j=0;j<=seg;j++){const ph=j/seg*Math.PI*2;let d=0;
      (g.bul||[]).forEach(b=>{let da=Math.abs(((ph-b.a)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);const ga=Math.max(0,Math.cos(Math.min(Math.PI/2,da/b.w*Math.PI/2))),gt=Math.exp(-Math.pow((t-b.y)/b.s,2));d+=b.amp*mult*ga*ga*gt});
-     const rr=r+d*Math.min(1,r/(r0*.5+1e-4));pos.push(rr*Math.sin(ph),-y,rr*Math.cos(ph));nrm.push(0,0,0);uv.push(j/seg,1-(ri/(rows.length-1)));
+     const rr=r+d*Math.min(1,r/(r0*.5+1e-4)),ov=g.oval?g.oval(Math.min(1,Math.max(0,t))):1;pos.push(rr*Math.sin(ph),-y,rr*Math.cos(ph)*ov);nrm.push(0,0,0);uv.push(j/seg,1-(ri/(rows.length-1)));
      si.push(groups.indexOf(groups[wt[0][0]]),wt[1]?wt[1][0]:0,0,0);sw.push(wt[0][1],wt[1]?wt[1][1]:0,0,0)}});
    for(let ri=0;ri<rows.length-1;ri++)for(let j=0;j<seg;j++){const a=vbase+ri*(seg+1)+j,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1)}
    geo.addGroup(start,idx.length-start,k);rowsAt.push([vbase,rows.length]);vbase+=rows.length*(seg+1)});
@@ -275,9 +275,11 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   const IN=isR?Math.PI/2:-Math.PI/2,OUT=-IN;
   const elbow=new THREE.Group();elbow.position.y=-.27;sh.add(elbow);
   const wrist=new THREE.Group();wrist.position.y=-.25;elbow.add(wrist);
-  const armSegs=[{radii:[.065,.068,.069,.065,.058,.051,.047],h:.27,bul:[{a:0,w:1.2,y:.45,s:.2,amp:.011},{a:Math.PI,w:1.3,y:.32,s:.24,amp:.01},{a:OUT,w:1,y:.12,s:.14,amp:.007},{a:Math.PI,w:.6,y:.97,s:.05,amp:.005}]},
-   {radii:[.046,.049,.05,.045,.038,.033,.03],h:.25,bul:[{a:OUT*.6,w:1,y:.22,s:.16,amp:.006},{a:IN*.5,w:1.1,y:.26,s:.2,amp:.004},{a:Math.PI,w:.5,y:.03,s:.06,amp:.004}]}];
-  skinTube(armSegs,[sh,elbow,wrist],[zMat[z+'U'],zMat[z+'L']]);
+  const armSegs=[{radii:[.066,.068,.07,.067,.06,.052,.048],h:.27,bul:[{a:0,w:1.1,y:.5,s:.17,amp:.016},{a:IN*.35,w:.7,y:.42,s:.22,amp:.005},{a:Math.PI,w:1.3,y:.33,s:.22,amp:.012},{a:Math.PI+OUT*.4,w:.7,y:.25,s:.16,amp:.006},
+     {a:OUT,w:.45,y:.55,s:.2,amp:-.004},{a:IN,w:.45,y:.6,s:.2,amp:-.003},{a:OUT,w:1,y:.1,s:.12,amp:.007},{a:IN*.3,w:.12,y:.55,s:.28,amp:.0014},{a:Math.PI,w:.6,y:.97,s:.05,amp:.005}],oval:t=>1-.06*t},
+   {radii:[.047,.051,.053,.05,.044,.038,.034,.032],h:.25,bul:[{a:OUT*.55,w:.9,y:.18,s:.14,amp:.011},{a:IN*.6,w:.9,y:.24,s:.17,amp:.008},{a:Math.PI+OUT*.5,w:.8,y:.3,s:.2,amp:.006},{a:Math.PI,w:.5,y:.03,s:.06,amp:.004},
+     {a:IN*.25,w:.12,y:.5,s:.3,amp:.0013},{a:OUT*.15,w:.1,y:.62,s:.22,amp:.001},{a:OUT,w:.4,y:.92,s:.06,amp:.003}],oval:t=>1-.28*Math.max(0,(t-.45)/.55)}];
+  skinTube(armSegs,[sh,elbow,wrist],[zMat[z+'U'],zMat[z+'L']],1,64,34);
   const handM=zR[z+'L'];const palm=new THREE.Mesh(new THREE.BoxGeometry(.058,.072,.024),handM);palm.position.y=-.034;palm.castShadow=true;wrist.add(palm);
   for(let f=0;f<4;f++){const fi=new THREE.Mesh(capsule(.0065,.036),handM);fi.position.set(-.021+f*.014,-.084,.003);fi.rotation.x=.25;wrist.add(fi)}
   const th=new THREE.Mesh(capsule(.0075,.03),handM);th.position.set(isR?.034:-.034,-.042,.012);th.rotation.z=isR?-.55:.55;wrist.add(th);
@@ -374,15 +376,35 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    const k=1+.11*pec+.05*lat-.03*waist;v.x*=k;v.z*=k;P.setXYZ(i,v.x,v.y,v.z)}torsoGeo.computeVertexNormals()})();
  /* trapezius: slope from the neck to the shoulders, in neck skin */
  const trap=new THREE.Mesh(new THREE.CylinderGeometry(.06,.2,.09,28,1,true),zMat.chest);trap.scale.set(1.06,1,.62);trap.position.y=.47;trap.rotation.y=-Math.PI/2;/* trapezius slope kept off: it read as a bib */
- /* -- hands: two-phalanx fingers with a natural curl, knuckles -- */
- [rightArm,leftArm].forEach((a,ai)=>{const w=a.wrist,hm=w.children.find(c=>c.geometry&&c.geometry.type==='BoxGeometry').material;
-   w.children.filter(c=>c.geometry&&c.geometry.type==='LatheGeometry').forEach(c=>w.remove(c));
-   const palm=w.children.find(c=>c.geometry&&c.geometry.type==='BoxGeometry');palm.geometry.dispose();palm.geometry=new THREE.SphereGeometry(.036,16,12);palm.scale.set(.82,1.05,.36);
-   for(let f=0;f<4;f++){const base=new THREE.Group();base.position.set(-.021+f*.014,-.068+Math.abs(f-1.5)*.004,.002);base.rotation.x=.22;w.add(base);
-    const L1=.024-Math.abs(f-1.5)*.002;const p1=new THREE.Mesh(capsule(.0066,L1),hm);p1.position.y=-L1/2;base.add(p1);
-    const j=new THREE.Group();j.position.y=-L1-.004;j.rotation.x=.38;base.add(j);const p2=new THREE.Mesh(capsule(.006,L1*.85),hm);p2.position.y=-L1*.42;j.add(p2)}
-   const tb=new THREE.Group();tb.position.set(ai?-.03:.03,-.03,.012);tb.rotation.z=ai?.55:-.55;tb.rotation.x=.3;w.add(tb);const t1=new THREE.Mesh(capsule(.0078,.026),hm);t1.position.y=-.013;tb.add(t1);
-   const t2=new THREE.Mesh(capsule(.007,.02),hm);t2.position.y=-.036;t2.rotation.x=.2;tb.add(t2)});
+ /* -- hands: sculpted palm (thenar pad, knuckle row, cupped center), 3-phalanx tapered fingers with nails, opposable thumb -- */
+ const nailMat=new THREE.MeshStandardMaterial({color:0xf6e2d8,roughness:.25,transparent:true,opacity:.5,depthWrite:false});
+ function taper(r0,r1,L,seg=12){const pts=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i/5*Math.PI/2;pts.push(new THREE.Vector2(Math.max(.0003,Math.cos(a)*r1),-L+Math.sin(a)*r1*.9+r1*.9))}
+  for(let i=0;i<=5;i++){const a=i/5*Math.PI/2;pts.push(new THREE.Vector2(Math.max(.0003,Math.cos(a)*r0),Math.sin(a)*r0*.9))}pts.reverse();
+  const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p.x,p.y)).reverse(),seg);g.scale(1,1,.86);return g}
+ function palmGeo(th){const g=new THREE.SphereGeometry(1,28,22),P=g.attributes.position,v=new THREE.Vector3();
+  for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k);let x=v.x*.031,y=v.y*.037,z=v.z*.0135;
+   const top=Math.max(0,v.y);x*=1+.08*top;z*=1-.25*top*top;                               /* flatter and wider at the knuckles */
+   if(v.z<0){z*=.85;z-=.003*Math.exp(-Math.pow((v.y-.75)/.18,2))*(.6+.4*Math.cos(v.x*9))}   /* knuckle row on the back */
+   else{z-=.0035*Math.exp(-(v.x*v.x+v.y*v.y)/.18);                                          /* cupped palm */
+    z+=.006*Math.exp(-(Math.pow(v.x-th*.55,2)+Math.pow(v.y+.35,2))/.12);                    /* thenar pad */
+    z+=.0035*Math.exp(-(Math.pow(v.x+th*.6,2)+Math.pow(v.y+.3,2))/.1)}                      /* hypothenar */
+   P.setXYZ(k,x,y,z)}g.computeVertexNormals();return g}
+ [rightArm,leftArm].forEach((a,ai)=>{const w=a.wrist,hm=w.children.find(c=>c.geometry&&c.geometry.type==='BoxGeometry').material,th=ai?-1:1;
+   [...w.children].filter(c=>c.isMesh&&c.material===hm).forEach(c=>w.remove(c));
+   const hand=new THREE.Group();hand.position.y=-.004;w.add(hand);
+   const palm=new THREE.Mesh(palmGeo(th),hm);palm.position.y=-.04;palm.castShadow=true;hand.add(palm);
+   const heel=new THREE.Mesh(new THREE.SphereGeometry(.026,18,14),hm);heel.scale.set(1.12,.7,.62);heel.position.set(0,-.006,.001);hand.add(heel);
+   const F=[[.92,.0077],[1,.0079],[.95,.0075],[.78,.0067]];
+   F.forEach(([ln,r],f)=>{const xo=(f-1.5)*.0148*th*-1;const base=new THREE.Group();base.position.set(xo,-.074+Math.abs(f-1.5)*.0035+(f===3?.004:0),.001);base.rotation.set(.26+f*.05,0,(f-1.5)*.03*th*-1);hand.add(base);
+    const kn=new THREE.Mesh(new THREE.SphereGeometry(r*1.15,12,10),hm);kn.scale.set(1,1,.9);base.add(kn);
+    let par=base;[[.026,1,.2],[.017,.92,.42],[.0125,.84,.3]].forEach(([L,rs,curl],i)=>{const Ls=L*ln,ph=new THREE.Mesh(taper(r*rs,r*rs*.9,Ls),hm);ph.castShadow=i===0;par.add(ph);
+     if(i===2){const nl=new THREE.Mesh(new THREE.SphereGeometry(r*.8,12,8,0,Math.PI*2,0,Math.PI/2),nailMat);nl.rotation.x=-Math.PI/2;nl.scale.set(.85,1.4,.35);nl.position.set(0,-Ls*.55,-r*.62);ph.add(nl)}
+     if(i<2){const j=new THREE.Group();j.position.y=-Ls;j.rotation.x=[.3,.36][i];par.add(j);par=j}})});
+   const tb=new THREE.Group();tb.position.set(.026*th,-.026,.01);tb.rotation.set(.35,-.25*th,-.62*th);hand.add(tb);
+   const mc=new THREE.Mesh(taper(.0105,.0085,.026),hm);tb.add(mc);
+   const tj=new THREE.Group();tj.position.y=-.026;tj.rotation.set(.15,0,.12*th);tb.add(tj);const t1=new THREE.Mesh(taper(.0082,.0076,.02),hm);tj.add(t1);
+   const tj2=new THREE.Group();tj2.position.y=-.02;tj2.rotation.x=.25;tj.add(tj2);const t2=new THREE.Mesh(taper(.0076,.0068,.017),hm);tj2.add(t2);
+   const tn=new THREE.Mesh(new THREE.SphereGeometry(.0062,12,8,0,Math.PI*2,0,Math.PI/2),nailMat);tn.rotation.x=-Math.PI/2;tn.scale.set(.9,1.4,.35);tn.position.set(0,-.011,-.0048);t2.add(tn)});
  /* -- sneakers: rounded sole with toe spring, high-top upper, collar, laces and a side stripe -- */
  const sneakerGeo=(()=>{const sh=new THREE.Shape();sh.moveTo(-.105,0);sh.lineTo(.09,0);sh.quadraticCurveTo(.125,.003,.128,.03);sh.lineTo(.12,.032);sh.lineTo(-.108,.03);sh.quadraticCurveTo(-.118,.015,-.105,0);
    const sole=new THREE.ExtrudeGeometry(sh,{depth:.088,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:3,curveSegments:10});sole.translate(0,0,-.044);sole.rotateY(-Math.PI/2);
@@ -622,7 +644,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    rightArm.shoulder.rotation.set(-2.85*Math.min(1,t*1.5),0,-.15);rightArm.elbow.rotation.set(-.35,0,0);leftArm.shoulder.rotation.set(.4*fl,0,.45);leftArm.elbow.rotation.set(-.6,0,0);
    rightLeg.hipJoint.rotation.x=-.55*fl;rightLeg.knee.rotation.x=.95*fl;leftLeg.hipJoint.rotation.x=.35*fl;leftLeg.knee.rotation.x=.45*fl;ballAt(rightArm.wrist,0,-.08,.06)}
   else if(anim==='turnaround'){bodyRig.rotation.y=t*Math.PI*2;refPose();ballAt(leftArm.wrist,.03,-.06,.04)}}
- const CAMS={full:[V(0,1.05,4.35),V(0,.78,0)],threeQuarter:[V(2.55,1.15,3.45),V(0,.8,0)],side:[V(4.1,1.05,0),V(0,.8,0)],low:[V(.95,.4,3.5),V(0,1,0)],face:[V(0,1.76,.92),V(0,1.73,0)],tattoos:[V(0,1.3,2.05),V(0,1.2,0)]};
+ const CAMS={full:[V(0,1.05,4.35),V(0,.78,0)],threeQuarter:[V(2.55,1.15,3.45),V(0,.8,0)],side:[V(4.1,1.05,0),V(0,.8,0)],low:[V(.95,.4,3.5),V(0,1,0)],face:[V(0,1.76,.92),V(0,1.73,0)],tattoos:[V(0,1.3,2.05),V(0,1.2,0)],_hR:[V(-.45,1.3,1.0),V(-.5,1.22,0)],_hL:[V(.45,1.0,1.0),V(.32,.95,0)]};
  const camT=V(0,1,0),camL=V(0,1,0);
  function animate(){if(!root.isConnected){raf=0;return}raf=requestAnimationFrame(animate);const dt=Math.min(.1,clock.getDelta());eyes.forEach(e=>e.scale.y=e.userData.sy||e.scale.y);
   if(!ANIMS.includes(state.currentAnim))state.currentAnim='stance';
@@ -679,7 +701,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   state.currentAnim={dribble:'idle',spin:'stance',celebrate:'stance'}[state.currentAnim]||state.currentAnim||'stance';state.activeTab=state.activeTab||'body';applyCharacterState();renderPanel();setCrt(!!state.crtEnabled);
   root.querySelectorAll('.c3chip').forEach(c=>c.classList.toggle('on',c.dataset.anim===state.currentAnim))}
  let loadedFor=null;
- C3={root,applyPreset,mount(slot){if(loadedFor!==(C&&C.id)){loadedFor=C&&C.id;load()}slot.appendChild(root);$('c3hint').textContent=IT()?'Trascina o tocca i punti sul corpo':'Drag, or tap the dots on the body';
+ C3={root,applyPreset,_cam(m){state.cameraMode=m},mount(slot){if(loadedFor!==(C&&C.id)){loadedFor=C&&C.id;load()}slot.appendChild(root);$('c3hint').textContent=IT()?'Trascina o tocca i punti sul corpo':'Drag, or tap the dots on the body';
    renderTabs();resize();if(!raf){clock.getDelta();animate()}},
   sync,reload(){loadedFor=null},get state(){return state}};
  return C3}
