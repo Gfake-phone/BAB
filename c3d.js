@@ -765,11 +765,24 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  /* athletic crouch: hips drop AND sit back, pelvis tips forward, chest stays over the knees (lean = total trunk angle) */
  function crouch(c,lean,x=0){hips.position.set(x,1.02-c*.2,-c*.1);hips.rotation.x=c*.3;spine.rotation.x=lean-c*.3}
  /* relaxed standing: weight on the right leg (hip hikes on that side, shoulders counter-tilt), ball tucked on the left hip, right arm hanging loose */
+ /* ---- hands on the ball: the palm is placed ON the ball surface with a real hand orientation.
+    Palm frame measured on the rigged file (finger direction and palm normal of each hand in the rest pose). ---- */
+ const HL=[[.06,-.943,.328,.969,-.023,-.245],[-.073,-.952,.296,-.971,0,-.238]].map(([dx,dy,dz,nx,ny,nz])=>{const d=new THREE.Vector3(dx,dy,dz).normalize(),n=new THREE.Vector3(nx,ny,nz);n.addScaledVector(d,-n.dot(d)).normalize();
+   const b=new THREE.Vector3().crossVectors(n,d),M=new THREE.Matrix4().makeBasis(n,d,b);return{d,n,MT:M.clone().transpose()}});
+ const _hq=new THREE.Quaternion(),_hm=new THREE.Matrix4(),_hn=new THREE.Vector3(),_hd=new THREE.Vector3(),_hb=new THREE.Vector3(),_hp=new THREE.Vector3(),_hw=new THREE.Quaternion(),_hk=new THREE.Quaternion();
+ const nmix=(a,b,f)=>[mix(a[0],b[0],f),mix(a[1],b[1],f),mix(a[2],b[2],f)];
+ /* C = ball centre, n = direction palm -> ball centre, d = where the fingers point (bodyRig space); pole = elbow hint */
+ function hold(arm,isR,C,n,d,pole,gap=0){const L=HL[isR?0:1],Rb=.122/bodyRig.scale.y+gap;
+  _hn.set(n[0],n[1],n[2]).normalize();_hd.set(d[0],d[1],d[2]);_hd.addScaledVector(_hn,-_hd.dot(_hn));if(_hd.lengthSq()<1e-6)_hd.set(0,0,1).addScaledVector(_hn,-_hn.z);_hd.normalize();_hb.crossVectors(_hn,_hd);
+  _hm.makeBasis(_hn,_hd,_hb).multiply(L.MT);_hq.setFromRotationMatrix(_hm);
+  _hp.copy(L.d).multiplyScalar(.085).addScaledVector(L.n,.024).applyQuaternion(_hq);
+  hand(arm,C[0]-_hn.x*Rb-_hp.x,C[1]-_hn.y*Rb-_hp.y,C[2]-_hn.z*Rb-_hp.z,isR,pole[0],pole[1],pole[2]);
+  bodyRig.updateWorldMatrix(true,true);bodyRig.getWorldQuaternion(_hw);arm.elbow.getWorldQuaternion(_hk);_hk.premultiply(_hw.invert());arm.wrist.quaternion.copy(_hk.invert()).multiply(_hq)}
  function stanceBody(t){const w=Math.sin(t*Math.PI*2),b=Math.sin(t*Math.PI*4);
   hips.position.set(-.028+w*.006,1.008+b*.002,0);hips.rotation.set(.02,-.08+w*.02,-.045+w*.008);spine.rotation.set(.01+b*.006,.1-w*.02,.05-w*.006);neck.rotation.set(-.02,0,-.02);
   foot(rightLeg,-.11,ANK,-.01,-.14,0,true);foot(leftLeg,.15,ANK,.09,.28,0,false);
   hand(rightArm,-.265,.95+b*.004,.07,true,-.5,0,-1);rightArm.wrist.rotation.set(.12,0,-.08);
-  hand(leftArm,.24,1.03,.17,false,1,-.15,-.5);leftArm.wrist.rotation.set(-.1,0,.55);
+  hold(leftArm,false,[.31,.99+b*.003,.08],[-.3,-.75,-.45],[-.1,-.35,1],[1,-.3,-.6]);
   look(0,1.62,3.5,.9);head.rotation.z+=.03}
  var ballSpin=0;
  /* step-back: hard dribble, push off the front foot, hop back ~45 cm, gather into the jumper */
@@ -779,8 +792,8 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   const fz=-back+(-.44)*hop,lift=Math.sin(Math.PI*hop)*.06;foot(rightLeg,-.21,ANK+lift,fz-.05,-.3,lift*3,true);foot(leftLeg,.2,ANK+lift*.8,fz+.15+(1-hop)*.04,.1,lift*3,false);
   const ph=cl(t/.17),hb=.8;let by=ph<.4?hb-(hb-R)*Math.pow(ph/.4,2):R+(hb-R)*(1-Math.pow(1-(ph-.4)/.6,2));
   const g=ss((t-.2)/.2);let bx=mix(-.3,-.1,g),bz=mix(.3,.32,g);by=mix(by,1.0,g);ballLocal(bx,by,bz);
-  hand(rightArm,bx+.005*(1-g),mix(Math.max(by,hb-.2)+.185,by-.02,g),bz-.035,true,-.7,.1,-.8);rightArm.wrist.rotation.set(mix(.45,.2,g),0,.1);
-  hand(leftArm,mix(.16,.1,g),mix(1.1,1.0,g),mix(.42,.34,g),false,.9,-.6,-.3);leftArm.wrist.rotation.set(-.2,0,mix(.5,-.6,g));look(0,1.5,4,1)}
+  hold(rightArm,true,[bx,g>0?by:Math.max(by,hb-.2),bz],nmix([.12,-1,0],[1,-.1,0],g),nmix([.05,-.2,1],[0,-.4,1],g),[-.7,.1,-.8]);
+  if(g<.05){hand(leftArm,.14,1.12,.42,false,.9,-.6,-.3);leftArm.wrist.rotation.set(-.15,0,.45)}else hold(leftArm,false,[bx,by,bz],[-1,-.1,0],[0,-.4,1],[.9,-.4,-.2],(1-g)*.25);look(0,1.5,4,1)}
  /* celebration: load, hop with a fist pump, land, double-biceps flex with a roar, settle */
  function celebratePose(t,R){const load=ss(t/.12)*(1-ss((t-.12)/.06)),land=Math.exp(-Math.pow((t-.44)/.05,2)),air=Math.sin(Math.PI*cl((t-.18)/.24))*.26;
   crouch(load*.45+land*.35,(load+land)*.25);hips.position.y+=air;
@@ -805,25 +818,27 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  function pose(t,anim){resetPose();ballMesh.visible=anim!=='none';ballMesh.scale.set(1,1,1);const R=.122;
   if(anim==='stepback'){const back=ss((t-.17)/.21)*-.44;bodyRig.position.z=back;if(t<.42){stepPose(t,back,R);return}t=.05+(t-.42)/.58*.95;anim='jumpshot'}
   if(anim==='celebrate'){celebratePose(t,R);return}
-  if((anim==='gesture'||anim==='run')){const c=window.HOOP_ANIMS&&window.HOOP_ANIMS[anim];if(c){playClip(c,t);ballMesh.visible=false;return}stanceBody(t);ballLocal(.3,1.0,.06);return}
-  if(anim==='stance'||anim==='none'){stanceBody(t);ballLocal(.3,1.0,.06)}
-  else if(anim==='turnaround'){bodyRig.rotation.y=t*Math.PI*2;stanceBody(t*3);ballLocal(.3,1.0,.06)}
+  if((anim==='gesture'||anim==='run')){const c=window.HOOP_ANIMS&&window.HOOP_ANIMS[anim];if(c){playClip(c,t);ballMesh.visible=false;return}stanceBody(t);ballLocal(.31,.99,.08);return}
+  if(anim==='stance'||anim==='none'){stanceBody(t);ballLocal(.31,.99,.08)}
+  else if(anim==='turnaround'){bodyRig.rotation.y=t*Math.PI*2;stanceBody(t*3);ballLocal(.31,.99,.08)}
   else if(anim==='idle'){/* triple-threat-low dribble: 3 bounces per loop, ball pushed down from the fingertips, knees load with each push */
    const ph=(t*3)%1,hb=.8,bx=-.31,bz=.3;let by;if(ph<.4){const p=ph/.4;by=hb-(hb-R)*p*p}else{const q=(ph-.4)/.6;by=R+(hb-R)*(1-(1-q)*(1-q))}
    const push=Math.exp(-Math.pow((ph-.06)/.12,2));crouch(.52+push*.1,.36+push*.03,-.02);hips.rotation.y=-.14;spine.rotation.y=.06+.04*Math.sin(ph*Math.PI*2);spine.rotation.z=.03;
    foot(rightLeg,-.22,ANK,-.04,-.28,0,true);foot(leftLeg,.21,ANK,.16,.12,0,false);
-   const hy=Math.max(by,hb-.2)+.125;hand(rightArm,bx+.005,hy+.06,bz-.035,true,-.7,.1,-.8);rightArm.wrist.rotation.set(.35+(by>hb-.2?.25*(1-(by-(hb-.2))/.2):0),0,.1);
-   hand(leftArm,.16,1.12-push*.02,.42,false,.9,-.6,-.3);leftArm.wrist.rotation.set(-.2,0,.5);
+   /* palm rides the top of the ball, waits at the top of the bounce, wrist flexes on the push */
+   const hy=Math.max(by,hb-.2),fl=by>hb-.2?1-(by-(hb-.2))/.2:0;hold(rightArm,true,[bx,hy,bz],[.12,-1,-.1+fl*.35],[.05,-.1-fl*.5,1],[-.7,.1,-.8]);
+   hand(leftArm,.14,1.13-push*.02,.42,false,.9,-.6,-.3);leftArm.wrist.rotation.set(-.15,0,.45);
    ballLocal(bx,by,bz);look(0,1.45,4,1)}
   else if(anim==='crossover'){/* low crossover: ball bounced across the body, hips and shoulders swing with it, hands meet the ball at the side */
-   const ph=(t*2)%1,sd=Math.floor(t*2)%2?-1:1,m=ss(ph),bx=-sd*.3*(1-2*m),by=R+.6*Math.pow(2*ph-1,2),bz=.32;
-   crouch(.66-.12*Math.abs(2*ph-1),.42,-sd*.08*(1-2*m));hips.rotation.y=-sd*.2*(1-2*m);hips.rotation.z=sd*.05*(1-2*m);spine.rotation.y=sd*.1*(1-2*m);spine.rotation.z=sd*.04*(1-2*m);
+   const ph=(t*2)%1,sd=Math.floor(t*2)%2?-1:1,m=ss(ph),bx=-sd*.3*(1-2*m),by=R+.72*Math.pow(2*ph-1,2),bz=.32;
+   crouch(.72-.1*Math.abs(2*ph-1),.5,-sd*.08*(1-2*m));hips.rotation.y=-sd*.2*(1-2*m);hips.rotation.z=sd*.05*(1-2*m);spine.rotation.y=sd*.1*(1-2*m);spine.rotation.z=-bx*.5;
    foot(rightLeg,-.25,ANK,.0,-.3,0,true);foot(leftLeg,.24,ANK,.08,.3,0,false);
    const sendR=sd>0,rx=-.32,lx=.32,ry=.68,rz=.28;
    const tR=sendR?(ph<.35?1-ss(ph/.35)*.0:0):(ph>.62?ss((ph-.62)/.25):0),tL=sendR?(ph>.62?ss((ph-.62)/.25):0):(ph<.35?1:0);
-   const contactR=sendR?1-ss((ph-.25)/.12):ss((ph-.62)/.2),contactL=sendR?ss((ph-.62)/.2):1-ss((ph-.25)/.12);
-   hand(rightArm,mix(rx,bx-.1,contactR),mix(ry,by+.13,contactR),mix(rz,bz-.02,contactR),true,-.8,0,-.6);hand(leftArm,mix(lx,bx+.1,contactL),mix(ry,by+.13,contactL),mix(rz,bz-.02,contactL),false,.8,0,-.6);
-   rightArm.wrist.rotation.set(.4,0,.35);leftArm.wrist.rotation.set(.4,0,-.35);ballLocal(bx,by,bz);look(bx*.2,1.4,4,1)}
+   const out=1-ss((ph-.02)/.07),inn=ss((ph-.9)/.07),contactR=sendR?out:inn,contactL=sendR?inn:out;
+   /* each hand meets the ball on its outer-top side; when free it waits low at its side with the same orientation */
+   const cR=[mix(rx,bx,contactR),mix(ry-.05,by,contactR),mix(rz,bz,contactR)],cL=[mix(lx,bx,contactL),mix(ry-.05,by,contactL),mix(rz,bz,contactL)];
+   hold(rightArm,true,cR,[.7,-.62,.1],[.1,-.25,1],[-.8,0,-.6],(1-contactR)*.02);hold(leftArm,false,cL,[-.7,-.62,.1],[-.1,-.25,1],[.8,0,-.6],(1-contactL)*.02);ballLocal(bx,by,bz);look(bx*.2,1.4,4,1)}
   else if(anim==='jumpshot'){/* gather -> dip -> rise -> release near the apex -> held follow-through -> soft landing */
    const tr=.6;let hy,air=0;
    if(t<.28)hy=mix(1.0,.85,ss(t/.28));else if(t<.42)hy=mix(.85,1.03,ss((t-.28)/.14));else if(t<.82){const p=(t-.42)/.4;air=Math.sin(p*Math.PI)*.34;hy=1.03+air}else{const p=(t-.82)/.18;hy=p<.4?mix(1.03,.9,ss(p/.4)):mix(.9,1.0,ss((p-.4)/.6))}
@@ -832,8 +847,10 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    const drift=air>0?ss(air/.3)*.06:0;foot(rightLeg,-.12,ANK+air+toe*.05+tuck,-.02+drift-tuck*.4,-.15,toe*.75,true);foot(leftLeg,.13,ANK+air+toe*.05+tuck*.8,.07+drift-tuck*.3,.12,toe*.75,false);
    /* ball path: hip pocket -> set point above the forehead -> release */
    const g=ss(t/.4),set=ss((t-.34)/.24);let bx=mix(-.1,-.15,g),by=mix(.98,1.58,g)+set*.17+(hy-1.0),bz=mix(.32,.27,g)-set*.02;
-   if(t<tr){ballLocal(bx,by,bz);hand(rightArm,bx+.005,by-.135,bz-.045,true,-.25,-.6,.75);rightArm.wrist.rotation.set(-.55,0,0);
-     hand(leftArm,bx+.135,by-.02,bz-.01,false,.9,-.4,-.2);leftArm.wrist.rotation.set(.1,0,-1.1)}
+   if(t<tr){ballLocal(bx,by,bz);const s2=ss((t-.12)/.3);
+     /* gather: both palms on the sides -> set: shooting palm under/behind the ball, fingers up; guide hand on the side */
+     hold(rightArm,true,[bx,by,bz],nmix([1,-.1,0],[.05,.72,.69],s2),nmix([0,-.4,1],[0,.69,-.72],s2),nmix([-.8,-.3,-.5],[-.15,-.6,.8],s2));
+     hold(leftArm,false,[bx,by,bz],nmix([-1,-.1,0],[-1,-.05,.05],s2),nmix([0,-.4,1],[0,1,.15],s2),[.9,-.4,-.2])}
    else{const f=(t-tr)/(1-tr),hold=1-ss((t-.86)/.14);
      hand(rightArm,mix(-.27,-.14,hold),mix(.98,2.08,hold)+(hy-1.0)*hold,mix(.1,.36,hold),true,mix(-.5,-.25,hold),mix(0,-.6,hold),mix(-1,.75,hold));rightArm.wrist.rotation.set(mix(.15,1.1,hold),0,0);
      hand(leftArm,mix(.27,.2,hold),mix(.98,1.75,hold)+(hy-1.0)*hold,mix(.1,.2,hold),false,mix(.5,.9,hold),mix(0,-.4,hold),mix(-1,-.2,hold));leftArm.wrist.rotation.set(.1*(1-hold),0,-.6*hold);
@@ -850,11 +867,12 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    const up=ss((t-.25)/.22),cock=ss((t-.42)/.18),slam=ss((t-.62)/.09);
    let bx=mix(-.05,-.14,up),by=mix(1.0,1.85,up)+cock*.12-slam*.38+(hy-1),bz=mix(.3,.05,up)-cock*.3+slam*.75+zf;
    ballLocal(bx,by,bz);
-   if(t<.84){hand(rightArm,bx+.01,by+.07,bz-.07,true,-.5,-.5,cock>.5?-.4:.6);rightArm.wrist.rotation.set(slam>.3?.9:-.4,0,0)}
+   if(t<.84){const nR=up<.5?nmix([1,-.1,0],[.2,-.2,.95],up*2):nmix([.2,-.2,.95],[0,-.75,.65],slam),dR=up<.5?nmix([0,-.4,1],[0,1,0],up*2):nmix([0,1,0],[0,.6,.8],slam);
+     hold(rightArm,true,[bx,by,bz],nR,dR,[-.5,-.5,cock>.5?-.4:.6])}
    else{const f=ss((t-.84)/.16);hand(rightArm,-.3,mix(1.85,.95,f)+(hy-1),zf+mix(.4,.12,f),true);rightArm.wrist.rotation.set(.2,0,0);ballLocal(mix(bx,-.05,f),mix(by,R,f*f),mix(bz,zf+.55,f))}
-   if(t<.3)hand(leftArm,bx+.13,by,bz-.02,false,.8,-.3,-.4);else{const f=ss((t-.3)/.15);leftArm.shoulder.rotation.set(mix(-.6,.35,f),0,mix(.3,.75,f));leftArm.elbow.rotation.set(-.55,0,0)}
+   if(t<.3)hold(leftArm,false,[bx,by,bz],[-1,-.1,0],[0,-.4,1],[.8,-.3,-.4]);else{const f=ss((t-.3)/.15);leftArm.shoulder.rotation.set(mix(-.6,.35,f),0,mix(.3,.75,f));leftArm.elbow.rotation.set(-.55,0,0)}
    look(0,2.7,3.2,.6)}}
- const CAMS={full:[V(0,1.05,4.35),V(0,.78,0)],threeQuarter:[V(2.55,1.15,3.45),V(0,.8,0)],side:[V(4.1,1.05,0),V(0,.8,0)],low:[V(.95,.4,3.5),V(0,1,0)],face:[V(0,1.76,.92),V(0,1.73,0)],tattoos:[V(0,1.3,2.05),V(0,1.2,0)],_hR:[V(-.45,1.3,1.0),V(-.5,1.22,0)],_hL:[V(.45,1.0,1.0),V(.32,.95,0)]};
+ const CAMS={full:[V(0,1.05,4.35),V(0,.78,0)],threeQuarter:[V(2.55,1.15,3.45),V(0,.8,0)],side:[V(4.1,1.05,0),V(0,.8,0)],low:[V(.95,.4,3.5),V(0,1,0)],face:[V(0,1.76,.92),V(0,1.73,0)],tattoos:[V(0,1.3,2.05),V(0,1.2,0)],_hR:[V(-.45,1.3,1.0),V(-.5,1.22,0)],_mid:[V(.9,1.25,2.3),V(0,1.05,0)],_low:[V(.5,.75,2.0),V(-.1,.6,0)],_hL:[V(.45,1.0,1.0),V(.32,.95,0)]};
  const camT=V(0,1,0),camL=V(0,1,0);
  /* ---- crossfade between animations (and at the loop of one-shot moves): every joint slerps from where it was ---- */
  let lastAnim=null,xfT=1,camFollow=0,ballPrev=null;const _bv=new THREE.Vector3(),_ba=new THREE.Vector3(),XF=[];
@@ -867,7 +885,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  const SPK=[[()=>hips,40],[()=>spine,26],[()=>neck,18],[()=>head,13],[()=>rightArm.shoulder,30],[()=>rightArm.elbow,34],[()=>rightArm.wrist,26],[()=>leftArm.shoulder,30],[()=>leftArm.elbow,34],[()=>leftArm.wrist,26],
    [()=>rightLeg.hipJoint,40],[()=>rightLeg.knee,40],[()=>rightLeg.ankle,40],[()=>leftLeg.hipJoint,40],[()=>leftLeg.knee,40],[()=>leftLeg.ankle,40]];
  const SPS=new Map();let spOn=false;
- function springApply(dt,on){if(!on){spOn=false;return}SPK.forEach(([g,k])=>{const j=g();let st=SPS.get(j);if(!st||!spOn){SPS.set(j,{q:j.quaternion.clone(),p:j.position.clone()});return}
+ function springApply(dt,on){if(!on){spOn=false;return}const armsFree=!ballMesh.visible;SPK.forEach(([g,k],ix)=>{const j=g();if(!armsFree&&ix>=4&&ix<=9){SPS.delete(j);return}let st=SPS.get(j);if(!st||!spOn){SPS.set(j,{q:j.quaternion.clone(),p:j.position.clone()});return}
    const a=1-Math.exp(-k*Math.min(dt,.05));st.q.slerp(j.quaternion,a);j.quaternion.copy(st.q);if(j===hips){st.p.lerp(j.position,a);j.position.copy(st.p)}});spOn=true}
  /* ---- adaptive resolution: if the phone can't hold ~45 fps the canvas renders a little smaller so motion stays fluid ---- */
  var ftEma=16,qScale=1,qT=0;function adaptQuality(dt){if(state.crtEnabled||dt<=0||dt>.25)return;ftEma+=(dt*1000-ftEma)*.05;qT+=dt;
