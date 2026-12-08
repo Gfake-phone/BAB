@@ -54,7 +54,7 @@ function leagueTurn(){if(!lgOn())return;crInit();crApply();const u=usedNames(),y
    const ps=f.pos;delete f.pos;C.cr[x][ps].push(f)}});
  crApply();
  /* 6 · remember what happened */
- ret.sort((a,b)=>b.o-a.o);C.lg={si:C.si,y:yr,ret:ret.slice(0,8),nr:ret.length,dr:picks.slice(0,6)};
+ ret.sort((a,b)=>b.o-a.o);C.lg={si:C.si,y:yr,ret:ret.slice(0,8),nr:ret.length,dr:picks.slice(0,6),all:picks};
 }
 const _fsLG=finishSeason;finishSeason=function(){const r=_fsLG.apply(this,arguments);try{leagueTurn()}catch(e){console.error(e)}return r};
 
