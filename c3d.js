@@ -795,9 +795,13 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  /* actions baked from the user's rigged file: per frame hips position + 16 local joint rotations, slerped between frames */
  const CLIPJ=()=>[hips,spine,neck,head,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle];
  const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
- function playClip(c,t){const F=c.frames,n=F.length,x=cl(t,0,1)*(n-1),i=Math.min(n-2,Math.floor(x)),f=x-i,a=F[i],b=F[i+1],js=CLIPJ();
-  hips.position.set(mix(a[0],b[0],f),mix(a[1],b[1],f),mix(a[2],b[2],f));
-  js.forEach((j,k)=>{const o=3+k*4;_qa.set(a[o],a[o+1],a[o+2],a[o+3]);_qb.set(b[o],b[o+1],b[o+2],b[o+3]);j.quaternion.copy(_qa).slerp(_qb,f)})}
+ /* Catmull-Rom between the 4 nearest frames (quaternions kept in one hemisphere, then renormalised): no visible steps between 30 fps keys */
+ const cr=(p0,p1,p2,p3,f)=>{const f2=f*f,f3=f2*f;return .5*((2*p1)+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f2+(-p0+3*p1-3*p2+p3)*f3)};
+ function playClip(c,t){const F=c.frames,n=F.length,loop=c===(window.HOOP_ANIMS||{}).run,x=cl(t,0,1)*(n-1),i=Math.min(n-2,Math.floor(x)),f=x-i,js=CLIPJ();
+  const at=k=>F[loop?((k%(n-1))+(n-1))%(n-1):Math.max(0,Math.min(n-1,k))],a0=at(i-1),a=at(i),b=at(i+1),b1=at(i+2);
+  hips.position.set(cr(a0[0],a[0],b[0],b1[0],f),cr(a0[1],a[1],b[1],b1[1],f),cr(a0[2],a[2],b[2],b1[2],f));
+  js.forEach((j,k)=>{const o=3+k*4,sg=(r)=>(r[o]*a[o]+r[o+1]*a[o+1]+r[o+2]*a[o+2]+r[o+3]*a[o+3])<0?-1:1,s0=sg(a0),s1=sg(b),s2=sg(b1);
+   _qa.set(cr(s0*a0[o],a[o],s1*b[o],s2*b1[o],f),cr(s0*a0[o+1],a[o+1],s1*b[o+1],s2*b1[o+1],f),cr(s0*a0[o+2],a[o+2],s1*b[o+2],s2*b1[o+2],f),cr(s0*a0[o+3],a[o+3],s1*b[o+3],s2*b1[o+3],f)).normalize();j.quaternion.copy(_qa)})}
  function pose(t,anim){resetPose();ballMesh.visible=anim!=='none';ballMesh.scale.set(1,1,1);const R=.122;
   if(anim==='stepback'){const back=ss((t-.17)/.21)*-.44;bodyRig.position.z=back;if(t<.42){stepPose(t,back,R);return}t=.05+(t-.42)/.58*.95;anim='jumpshot'}
   if(anim==='celebrate'){celebratePose(t,R);return}
@@ -858,13 +862,23 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  function xfStart(){const js=xfJoints();XF.length=0;js.forEach(j=>XF.push([j,j.quaternion.clone(),j.position.clone()]));XF.push([ballMesh,ballMesh.quaternion.clone(),ballMesh.position.clone()]);xfT=0}
  function xfApply(dt){if(xfT>=1)return;xfT=Math.min(1,xfT+dt/.38);const k=ss(xfT);XF.forEach(([j,q,p])=>{if(j===ballMesh){j.position.lerpVectors(p,j.position,k);return}j.quaternion.slerpQuaternions?j.quaternion.copy(q.clone().slerp(j.quaternion,k)):THREE.Quaternion.slerp(q,j.quaternion,j.quaternion,k);
    if(j===hips||j===bodyRig)j.position.lerpVectors(p,j.position,k)})}
+ /* ---- motion smoothing: every joint follows its animated target through a critically damped filter.
+    Core and legs are stiff (feet stay planted), head and arms a little softer so motion overlaps naturally instead of snapping ---- */
+ const SPK=[[()=>hips,40],[()=>spine,26],[()=>neck,18],[()=>head,13],[()=>rightArm.shoulder,30],[()=>rightArm.elbow,34],[()=>rightArm.wrist,26],[()=>leftArm.shoulder,30],[()=>leftArm.elbow,34],[()=>leftArm.wrist,26],
+   [()=>rightLeg.hipJoint,40],[()=>rightLeg.knee,40],[()=>rightLeg.ankle,40],[()=>leftLeg.hipJoint,40],[()=>leftLeg.knee,40],[()=>leftLeg.ankle,40]];
+ const SPS=new Map();let spOn=false;
+ function springApply(dt,on){if(!on){spOn=false;return}SPK.forEach(([g,k])=>{const j=g();let st=SPS.get(j);if(!st||!spOn){SPS.set(j,{q:j.quaternion.clone(),p:j.position.clone()});return}
+   const a=1-Math.exp(-k*Math.min(dt,.05));st.q.slerp(j.quaternion,a);j.quaternion.copy(st.q);if(j===hips){st.p.lerp(j.position,a);j.position.copy(st.p)}});spOn=true}
+ /* ---- adaptive resolution: if the phone can't hold ~45 fps the canvas renders a little smaller so motion stays fluid ---- */
+ var ftEma=16,qScale=1,qT=0;function adaptQuality(dt){if(state.crtEnabled||dt<=0||dt>.25)return;ftEma+=(dt*1000-ftEma)*.05;qT+=dt;
+   if(qT>1.2){qT=0;const nq=ftEma>23?Math.max(.6,qScale-.1):ftEma<14&&qScale<1?Math.min(1,qScale+.05):qScale;if(nq!==qScale){qScale=nq;renderer.setPixelRatio(Math.min(window.devicePixelRatio,2)*qScale);const w=container.clientWidth,h=container.clientHeight;if(w&&h)renderer.setSize(w,h,false)}}}
  function animate(){if(!root.isConnected){raf=0;return}raf=requestAnimationFrame(animate);const dt=Math.min(.1,clock.getDelta());eyes.forEach(e=>e.scale.y=e.userData.sy||e.scale.y);
   if(!ANIMS.includes(state.currentAnim))state.currentAnim='stance';
   if(playing){const dur=ADUR[state.currentAnim]||2.4,na=(at+dt*speed/dur)%1;if(na<at&&/jumpshot|dunk|stepback|celebrate/.test(state.currentAnim))xfStart();at=na;const tl=$('c3tl');if(tl)tl.value=at.toFixed(3)}
   playerRoot.rotation.y+=(targetRotY-playerRoot.rotation.y)*.12;const hs=state.heightCm/196,[cp,lk]=CAMS[state.cameraMode]||CAMS.full;
   camT.set(cp.x*hs,cp.y*hs,cp.z*hs);camL.lerp(V(lk.x,lk.y*hs,lk.z),.12);camera.position.lerp(camT,.1);camera.lookAt(camL);
   if(state.currentAnim!==lastAnim){if(lastAnim)xfStart();lastAnim=state.currentAnim}
-  applyModelKind();pose(at,state.currentAnim);xfApply(dt);
+  applyModelKind();pose(at,state.currentAnim);xfApply(dt);springApply(dt,playing);adaptQuality(dt);
   /* camera rides up with jumps so the head stays in frame */
   {const lift=Math.max(0,hips.position.y-1.03)*.75*hs;camFollow+=(lift-camFollow)*.15;camera.position.y+=camFollow*.12;camL.y+=camFollow*.08}
   /* ball spin from its motion (rolling-style), plus shot backspin */
@@ -877,7 +891,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   if(ballMesh.visible&&ballMesh.position.y<.15){const q=(.15-ballMesh.position.y)/.15;ballMesh.scale.set(1+.18*q,1-.22*q,1+.18*q);ballMesh.position.y=Math.max(ballMesh.position.y,.122*(1-.22*q))}
   updateHotspots();renderer.render(scene,camera)}
  function resize(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();
-  if(state.crtEnabled){renderer.setPixelRatio(1);renderer.setSize(200,Math.max(120,Math.round(200*h/w)),false)}else{renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(w,h,false)}
+  if(state.crtEnabled){renderer.setPixelRatio(1);renderer.setSize(200,Math.max(120,Math.round(200*h/w)),false)}else{renderer.setPixelRatio(Math.min(window.devicePixelRatio,2)*(typeof qScale==='number'?qScale:1));renderer.setSize(w,h,false)}
   renderer.domElement.style.width='100%';renderer.domElement.style.height='100%'}
  window.addEventListener('resize',resize);
 
