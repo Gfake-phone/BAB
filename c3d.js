@@ -530,6 +530,8 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  function renderPanel(){renderTabs();const it=IT(),tab=state.activeTab;
   if(tab==='body'){const lo=HR[C&&C.pos]||[170,228];
    panel.innerHTML=phead(it?'Corpo, corporatura e ruolo':'Body, build & role',`${state.heightCm} cm · #${state.jerseyNumber}`)+
+    grp(it?'Modello 3D':'3D model',opts([['scan',it?'Dal tuo file':'From your file'],['custom',it?'Personalizzabile':'Customizable']].map(([id,name])=>({id,name})),state.modelKind==='custom'?'custom':'scan','mdl')+
+     (state.modelKind!=='custom'?`<p class="c3note">${it?'Il modello del tuo file ha già pelle, capelli, tatuaggi e divisa: altezza, corporatura e pose funzionano; carnagione, capelli, tatuaggi e accessori cambiano il modello personalizzabile.':'Your file\'s model has its own skin, hair, tattoos and kit: height, build and poses apply; skin, hair, tattoos and gear change the customizable model.'}</p>`:''))+
     grp(it?'Carnagione':'Skin tone',sws(SKIN_TONES,state.skinTone,'skin'))+
     grp(it?'Corporatura':'Build',opts(BUILDS,state.build,'build','c3og',x=>x.name,x=>x.id,()=>'<span class="c3oi">💪</span>'))+
     grp(it?'Altezza':'Height',`<input type="range" id="c3h" min="${lo[0]}" max="${lo[1]}" value="${state.heightCm}">`,`${state.heightCm} cm`)+
@@ -538,10 +540,10 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
     grp(it?'Ruolo':'Role',opts(ARCHETYPES,state.archetype,'arch','c3og3')+pills())+
     grp(it?'Preset pronti':'Ready-made looks',`<div class="c3og3">${C3_PRESETS.map(pr=>`<div class="c3oc${state.presetId===pr.presetId?' on':''}" data-preset="${pr.presetId}"><span class="c3oi">🏀</span><span class="c3on">${esc(pr.label)}</span></div>`).join('')}</div>`+
      (state.skills&&state.skills.badges?`<div class="c3bdg">${state.skills.badges.map(b=>`<span class="c3b c3b${b.tier[0]}">${esc(b.name)} · ${esc(b.tier)}</span>`).join('')}</div>`:''));
-   bind('skin',v=>state.skinTone=v);bind('build',v=>state.build=v);bind('arch',v=>state.archetype=v);
+   bind('mdl',v=>state.modelKind=v);bind('skin',v=>state.skinTone=v);bind('build',v=>state.build=v);bind('arch',v=>state.archetype=v);
    panel.querySelectorAll('[data-preset]').forEach(el=>el.onclick=()=>applyPreset(C3_PRESETS.find(x=>x.presetId===el.dataset.preset)));
-   $('c3h').oninput=e=>{state.heightCm=+e.target.value;applyCharacterState();panel.querySelector('.c3g:nth-child(4) strong').textContent=state.heightCm+' cm'};
-   $('c3w').oninput=e=>{state.wingspanCm=+e.target.value;applyCharacterState();panel.querySelector('.c3g:nth-child(5) strong').textContent=state.wingspanCm+' cm'};
+   $('c3h').oninput=e=>{state.heightCm=+e.target.value;applyCharacterState();panel.querySelector('.c3g:nth-child(5) strong').textContent=state.heightCm+' cm'};
+   $('c3w').oninput=e=>{state.wingspanCm=+e.target.value;applyCharacterState();panel.querySelector('.c3g:nth-child(6) strong').textContent=state.wingspanCm+' cm'};
    $('c3nm').oninput=e=>{state.jerseyName=e.target.value;applyCharacterState()};$('c3no').oninput=e=>{state.jerseyNumber=e.target.value.replace(/\D/g,'');applyCharacterState()}}
   else if(tab==='face'){const L=x=>({id:x,name:x});
    panel.innerHTML=phead(it?'Viso, occhi e barba':'Face, eyes & beard',`${state.faceShape} · ${state.expression}`)+
@@ -627,25 +629,52 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  function refPose(){hips.rotation.z=-.035;spine.rotation.z=.04;rightArm.shoulder.rotation.set(.14,.25,-.52);rightArm.elbow.rotation.set(-.35,-.4,-1.28);rightArm.wrist.rotation.set(0,.3,-.35);
   leftArm.shoulder.rotation.set(.12,-.15,.24);leftArm.elbow.rotation.set(-.28,.2,.36);leftArm.wrist.rotation.set(0,-.2,.25)}
  let blinkT=2.5,clk=0;
+ /* ===================== SCANNED MODEL (user file): textured mesh, auto-skinned to the rig ===================== */
+ var scanMesh=null,scanOn=()=>state.modelKind!=='custom'&&!!scanMesh;
+ const SCAN_GROUPS=()=>[hips,spine,neck,head,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle];
+ /* joint layout measured on the scanned body (procedural layout kept to switch back) */
+ const RIGPOS={custom:null,scan:[[spine,0,.07,0],[neck,0,.48,0],[head,0,.14,0],[rightArm.shoulder,-.2,.37,-.02],[leftArm.shoulder,.2,.37,-.02],[rightArm.elbow,-.065,-.3,-.01],[leftArm.elbow,.065,-.3,-.01],
+  [rightArm.wrist,-.025,-.24,.02],[leftArm.wrist,.025,-.24,.02],[rightLeg.hipJoint,-.1,-.06,0],[leftLeg.hipJoint,.1,-.06,0],[rightLeg.knee,-.03,-.44,0],[leftLeg.knee,.03,-.44,0],[rightLeg.ankle,-.02,-.4,-.01],[leftLeg.ankle,.02,-.4,-.01]]};
+ RIGPOS.custom=RIGPOS.scan.map(([g])=>[g,g.position.x,g.position.y,g.position.z]);
+ let rigNow='custom';function setRig(k){if(rigNow===k)return;rigNow=k;RIGPOS[k].forEach(([g,x,y,z])=>g.position.set(x,y,z));ANK=k==='scan'?.13:.16}
+ function applyModelKind(){setRig(scanOn()?'scan':'custom');if(scanMesh)scanMesh.visible=scanOn()}
+ function scanLayers(){const on=scanOn();bodyRig.traverse(o=>{if(o.isMesh&&o!==scanMesh)o.layers.set(on?1:0)})}
+ (function loadScan(){const base=(typeof location!=='undefined'?'':'');Promise.all([fetch(base+'model/hoop.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),
+   new Promise((ok,ko)=>new THREE.TextureLoader().load('model/hoop_d.jpg',ok,undefined,ko)),new Promise((ok,ko)=>new THREE.TextureLoader().load('model/hoop_n.jpg',ok,undefined,ko))]).then(([buf,tD,tN])=>{
+   const h=new Uint32Array(buf,0,4),nv=h[1],nf=h[2];let o=16;const take=(T,n,sz)=>{const a=new T(buf,o,n);o+=n*sz;o+=(4-o%4)%4;return a};
+   const P=take(Float32Array,nv*3,4),N=take(Int16Array,nv*3,2),U=take(Float32Array,nv*2,4),I=take(Uint16Array,nf*3,2),SI=take(Uint8Array,nv*4,1),SW=take(Uint8Array,nv*4,1);
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
+   g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4,true));g.setIndex(new THREE.BufferAttribute(I,1));
+   tD.encoding=THREE.sRGBEncoding;tD.anisotropy=4;tD.flipY=true;tN.flipY=true;
+   const m=new THREE.MeshStandardMaterial({map:tD,normalMap:tN,normalScale:new THREE.Vector2(.8,.8),roughness:.62,metalness:0,envMapIntensity:.5,skinning:true});
+   const mesh=new THREE.SkinnedMesh(g,m);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
+   /* bind in the rest pose with the scanned joint layout */
+   const keep=rigNow,bs=bodyRig.scale.clone(),br=bodyRig.rotation.clone();resetPose();bodyRig.scale.set(1,1,1);setRig('scan');
+   const ss=[rightArm.shoulder,leftArm.shoulder].map(x=>x.scale.clone());rightArm.shoulder.scale.set(1,1,1);leftArm.shoulder.scale.set(1,1,1);
+   const bones=SCAN_GROUPS().map(gr=>{const b=new THREE.Bone();gr.add(b);return b});bodyRig.add(mesh);
+   let top=bodyRig;while(top.parent)top=top.parent;top.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));
+   rightArm.shoulder.scale.copy(ss[0]);leftArm.shoulder.scale.copy(ss[1]);bodyRig.scale.copy(bs);bodyRig.rotation.copy(br);setRig(keep);
+   scanMesh=mesh;applyModelKind();if(typeof renderPanel==='function'&&state.activeTab==='body'&&root.isConnected)renderPanel();setTimeout(()=>{try{sync()}catch(e){}},400)}).catch(()=>{})})();
  /* ---- 2-bone IK (arms and legs) so hands really hold the ball and feet stay planted on the floor ---- */
  const _q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_qx=new THREE.Quaternion(),_v=new THREE.Vector3(),_v2=new THREE.Vector3(),_c=new THREE.Vector3(),_u=new THREE.Vector3(),_e=new THREE.Vector3(),_p=new THREE.Vector3(),_X=new THREE.Vector3(1,0,0),_Y=new THREE.Vector3(0,1,0);
  const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,f)=>a+(b-a)*f;
  /* target given in bodyRig space; root = shoulder or hip group, mid = elbow or knee; s=-1 arms (elbow bends with -x), +1 legs */
- function ik(root,mid,L1,L2,tx,ty,tz,s,px,py,pz){bodyRig.updateWorldMatrix(true,true);_v.set(tx,ty,tz);bodyRig.localToWorld(_v);root.parent.worldToLocal(_v);_v.sub(root.position);
-  const D=cl(_v.length(),.05,L1+L2-.002);_v.setLength(D);
-  const a1=Math.acos(cl((L1*L1+D*D-L2*L2)/(2*L1*D),-1,1)),e=Math.PI-Math.acos(cl((L1*L1+L2*L2-D*D)/(2*L1*L2),-1,1));
-  _qx.setFromAxisAngle(_X,-s*a1);_u.set(0,-1,0).applyQuaternion(_qx);_q2.setFromAxisAngle(_X,s*e);_c.set(0,-1,0).applyQuaternion(_q2).applyQuaternion(_qx).multiplyScalar(L2).addScaledVector(_u,L1);
+ function ik(root,mid,end,tx,ty,tz,s,px,py,pz){bodyRig.updateWorldMatrix(true,true);_v.set(tx,ty,tz);bodyRig.localToWorld(_v);root.parent.worldToLocal(_v);_v.sub(root.position);
+  /* chain offsets in root space (works for straight and slightly angled rest chains) */
+  const u0=_u.copy(mid.position).multiply(root.scale),l0=_e.copy(end.position).multiply(mid.scale).multiply(root.scale),L1=u0.length(),L2=l0.length();
+  const D=cl(_v.length(),Math.abs(L1-L2)+.02,L1+L2-.002);_v.setLength(D);
+  const reach=e=>{_q2.setFromAxisAngle(_X,s*e);_c.copy(l0).applyQuaternion(_q2).add(u0);return _c.length()};
+  let lo=0,hi=Math.PI-.05;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(reach(m)>D)lo=m;else hi=m}const e=(lo+hi)/2;reach(e);
   _q.setFromUnitVectors(_c.normalize(),_v2.copy(_v).normalize());
-  /* twist round the reach axis so the elbow/knee points at the pole */
-  const ax=_v2;_e.copy(_u).applyQuaternion(_q);_p.set(px,py,pz);_e.addScaledVector(ax,-_e.dot(ax));_p.addScaledVector(ax,-_p.dot(ax));
-  if(_e.lengthSq()>1e-8&&_p.lengthSq()>1e-8){_e.normalize();_p.normalize();let ang=Math.acos(cl(_e.dot(_p),-1,1));if(_e.clone().cross(_p).dot(ax)<0)ang=-ang;_q2.setFromAxisAngle(ax,ang);_q.premultiply(_q2)}
-  root.quaternion.copy(_q).multiply(_qx);mid.rotation.set(s*e,0,0)}
- const ANK=.16,WQ=new THREE.Quaternion(),KQ=new THREE.Quaternion();
- function foot(l,x,y,z,yaw=0,pitch=0,isR){const out=isR?-1:1;ik(l.hipJoint,l.knee,.42,.41,x,y,z,1,out*.22,0,1);
+  const ax=_v2;_p.set(px,py,pz);const el=_qx.copy(_q);_c.copy(u0).applyQuaternion(el);_c.addScaledVector(ax,-_c.dot(ax));_p.addScaledVector(ax,-_p.dot(ax));
+  if(_c.lengthSq()>1e-8&&_p.lengthSq()>1e-8){_c.normalize();_p.normalize();let ang=Math.acos(cl(_c.dot(_p),-1,1));if(_c.clone().cross(_p).dot(ax)<0)ang=-ang;_q2.setFromAxisAngle(ax,ang);_q.premultiply(_q2)}
+  root.quaternion.copy(_q);mid.rotation.set(s*e,0,0)}
+ var ANK=.16;const WQ=new THREE.Quaternion(),KQ=new THREE.Quaternion();
+ function foot(l,x,y,z,yaw=0,pitch=0,isR){const out=isR?-1:1;ik(l.hipJoint,l.knee,l.ankle,x,y,z,1,out*.22,0,1);
   /* keep the sole flat to the floor (or pitched for toe-off) whatever the leg does */
   bodyRig.updateWorldMatrix(true,true);bodyRig.getWorldQuaternion(WQ);l.knee.getWorldQuaternion(KQ);KQ.premultiply(WQ.invert());
   _q.setFromEuler(new THREE.Euler(pitch,yaw,0));l.ankle.quaternion.copy(KQ.invert()).multiply(_q)}
- function hand(a,x,y,z,isR,px,py,pz){const ws=state.wingspanCm/208,out=isR?-1:1;ik(a.shoulder,a.elbow,.27*ws,.25*ws,x,y,z,-1,px!==undefined?px:out*.6,py!==undefined?py:-.3,pz!==undefined?pz:-1)}
+ function hand(a,x,y,z,isR,px,py,pz){const out=isR?-1:1;ik(a.shoulder,a.elbow,a.wrist,x,y,z,-1,px!==undefined?px:out*.6,py!==undefined?py:-.3,pz!==undefined?pz:-1)}
  function look(x,y,z,k=1){bodyRig.updateWorldMatrix(true,true);_v.set(x,y,z);bodyRig.localToWorld(_v);neck.worldToLocal(_v);_v.sub(head.position);
   head.rotation.y+=cl(Math.atan2(_v.x,_v.z),-.7,.7)*k*.8;head.rotation.x+=cl(-Math.atan2(_v.y,Math.hypot(_v.x,_v.z)),-.5,.6)*k*.8}
  function stanceBody(t){const w=Math.sin(t*Math.PI*2);hips.position.set(w*.014,1.012+Math.abs(w)*.004,0);hips.rotation.set(0,w*.03,-.035+w*.018);spine.rotation.set(Math.sin(t*Math.PI*4)*.008,-w*.03,.04-w*.02);refPose();
@@ -706,9 +735,9 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   if(playing){const dur=state.currentAnim==='turnaround'?5:2.4;at=(at+dt*speed/dur)%1;const tl=$('c3tl');if(tl)tl.value=at.toFixed(3)}
   playerRoot.rotation.y+=(targetRotY-playerRoot.rotation.y)*.12;const hs=state.heightCm/196,[cp,lk]=CAMS[state.cameraMode]||CAMS.full;
   camT.set(cp.x*hs,cp.y*hs,cp.z*hs);camL.lerp(V(lk.x,lk.y*hs,lk.z),.12);camera.position.lerp(camT,.1);camera.lookAt(camL);
-  pose(at,state.currentAnim);
+  applyModelKind();pose(at,state.currentAnim);
   /* life: breathing chest, blink, ball squash on the floor, dribbling arm tracks the ball */
-  syncZR();arenaTick(dt);
+  syncZR();scanLayers();arenaTick(dt);
   clk+=dt;spine.scale.set(1,1+Math.sin(clk*1.9)*.006,1+Math.sin(clk*1.9)*.012);head.rotation.y+=Math.sin(clk*.7)*.04;head.rotation.x+=Math.sin(clk*.9)*.015;
   blinkT-=dt;const bl=blinkT<0?Math.max(.08,Math.abs(blinkT+.07)/.07):1;if(blinkT<-.14)blinkT=2+Math.random()*3;eyes.forEach(e=>e.scale.y*=bl);
   if(ballMesh.visible&&ballMesh.position.y<.15){const q=(.15-ballMesh.position.y)/.15;ballMesh.scale.set(1+.18*q,1-.22*q,1+.18*q);ballMesh.position.y=Math.max(ballMesh.position.y,.122*(1-.22*q))}
@@ -719,7 +748,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  window.addEventListener('resize',resize);
 
  /* ---- snapshots: head-and-shoulders portrait and full body, rendered off-screen size, transparent background ---- */
- function snap(kind,w,h){syncZR();const keep={p:camera.position.clone(),a:camera.aspect,r:playerRoot.rotation.y,pr:renderer.getPixelRatio(),sz:renderer.getSize(new THREE.Vector2())};
+ function snap(kind,w,h){syncZR();applyModelKind();scanLayers();const keep={p:camera.position.clone(),a:camera.aspect,r:playerRoot.rotation.y,pr:renderer.getPixelRatio(),sz:renderer.getSize(new THREE.Vector2())};
   const hs=state.heightCm/196;playerRoot.rotation.y=kind==='face'?.2:.32;pose(0,kind==='face'?'none':'stance');if(kind==='face')ballMesh.visible=false;floorDisc.visible=false;arena.visible=false;const fogK=scene.fog;scene.fog=null;spine.scale.set(1,1,1);
   renderer.setPixelRatio(1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   bodyRig.updateWorldMatrix(true,true);head.updateWorldMatrix(true,false);const hp=new THREE.Vector3();head.getWorldPosition(hp);
