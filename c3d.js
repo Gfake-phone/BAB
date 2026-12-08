@@ -153,6 +153,9 @@ function c3make(){
  const SM=()=>new THREE.MeshStandardMaterial({roughness:.58,metalness:.04});
  /* tattoo zones: arms and legs have an upper and a lower segment, each with its own skin texture */
  const zMat={neck:SM(),chest:SM(),rightArmU:SM(),rightArmL:SM(),leftArmU:SM(),leftArmL:SM(),rightLegU:SM(),rightLegL:SM(),leftLegU:SM(),leftLegL:SM()};
+ /* rigid twins of the limb skin materials (r128 caches one program per material, so skinned and rigid meshes cannot share one) */
+ const zR={};['rightArmU','rightArmL','leftArmU','leftArmL'].forEach(k=>zR[k]=SM());
+ function syncZR(){for(const k in zR){const a=zMat[k],b=zR[k];if(b.map!==a.map||!b.color.equals(a.color)){b.map=a.map;b.color.copy(a.color);b.needsUpdate=true}}}
  const jerseyMat=new THREE.MeshStandardMaterial({roughness:.78}),shortsMat=new THREE.MeshStandardMaterial({roughness:.8});
  const blackMat=new THREE.MeshStandardMaterial({color:0x151619,roughness:.5});
  const pelvis=new THREE.Mesh(new THREE.CylinderGeometry(.155,.168,.16,24),shortsMat);pelvis.scale.set(1.08,1,.78);pelvis.castShadow=true;hips.add(pelvis);
@@ -235,20 +238,51 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    bul.forEach(b=>{let da=Math.abs(ph-b.a);if(da>Math.PI)da=2*Math.PI-da;const ga=Math.max(0,Math.cos(Math.min(Math.PI/2,da/b.w*Math.PI/2))),gt=Math.exp(-Math.pow((t-b.y)/b.s,2));d+=b.amp*ga*ga*gt});
    const r=Math.hypot(v.x,v.z)||1e-4,f=(r+d)/r;v.x*=f;v.z*=f;P.setXYZ(k,v.x,v.y,v.z)}
   g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m}
+ /* one continuous skinned tube per limb: the skin bends smoothly across elbow/knee/wrist instead of two rigid pieces.
+    segs: [{radii,h,bul}] top->bottom; groups[] = Object3D joints (one per segment, + optional end joint); mats per segment */
+ function skinTube(segs,groups,mats,mult=1,seg=40,R=28,bw=.05){const pos=[],nrm=[],uv=[],si=[],sw=[],idx=[],geo=new THREE.BufferGeometry(),rowsAt=[];
+  const H=[0];segs.forEach((g,i)=>H.push(H[i]+g.h));const nb=groups.length;
+  const weight=y=>{/* y = depth below top (>0) -> bone indices/weights */const out=[[0,1]];let best=[[0,1]];
+   for(let k=1;k<nb;k++){const j=H[k],w=k<segs.length?bw:.022,f=Math.min(1,Math.max(0,(y-(j-w))/(2*w))),sm=f*f*(3-2*f);if(sm>0)best=sm<1?[[k-1,1-sm],[k,sm]]:[[k,1]]}return best};
+  let vbase=0;
+  segs.forEach((g,k)=>{const sc=new THREE.SplineCurve(g.radii.map((r,i)=>new THREE.Vector2(i/(g.radii.length-1),r*mult)));const rows=[];
+   const r0=g.radii[0]*mult,r1=g.radii[g.radii.length-1]*mult;
+   if(k===0)for(let i=0;i<6;i++){const a=i/6*Math.PI/2;rows.push([Math.max(.0005,Math.sin(a)*r0),-Math.cos(a)*r0*.8,0])}
+   for(let i=0;i<=R;i++){const t=i/R;rows.push([Math.max(.001,sc.getPoint(t).y),t*g.h,t])}
+   if(k===segs.length-1)for(let i=1;i<=6;i++){const a=Math.PI/2+i/6*Math.PI/2;rows.push([Math.max(.0005,Math.sin(a)*r1),g.h-Math.cos(a)*r1*.8,1])}
+   const start=idx.length;
+   rows.forEach(([r,dy,t],ri)=>{const y=H[k]+dy,wt=weight(y);for(let j=0;j<=seg;j++){const ph=j/seg*Math.PI*2;let d=0;
+     (g.bul||[]).forEach(b=>{let da=Math.abs(((ph-b.a)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);const ga=Math.max(0,Math.cos(Math.min(Math.PI/2,da/b.w*Math.PI/2))),gt=Math.exp(-Math.pow((t-b.y)/b.s,2));d+=b.amp*mult*ga*ga*gt});
+     const rr=r+d*Math.min(1,r/(r0*.5+1e-4));pos.push(rr*Math.sin(ph),-y,rr*Math.cos(ph));nrm.push(0,0,0);uv.push(j/seg,1-(ri/(rows.length-1)));
+     si.push(groups.indexOf(groups[wt[0][0]]),wt[1]?wt[1][0]:0,0,0);sw.push(wt[0][1],wt[1]?wt[1][1]:0,0,0)}});
+   for(let ri=0;ri<rows.length-1;ri++)for(let j=0;j<seg;j++){const a=vbase+ri*(seg+1)+j,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1)}
+   geo.addGroup(start,idx.length-start,k);rowsAt.push([vbase,rows.length]);vbase+=rows.length*(seg+1)});
+  geo.setIndex(idx);geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));geo.computeVertexNormals();
+  /* weld normals across the uv seam column and the segment boundaries so shading is continuous */
+  const N=geo.attributes.normal,avg=(a,b)=>{const x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)};
+  rowsAt.forEach(([b0,n])=>{for(let ri=0;ri<n;ri++)avg(b0+ri*(seg+1),b0+ri*(seg+1)+seg)});
+  for(let k=0;k<rowsAt.length-1;k++){const[b0,n]=rowsAt[k],[b1]=rowsAt[k+1];for(let j=0;j<=seg;j++)avg(b0+(n-1)*(seg+1)+j,b1+j)}
+  mats.forEach(m=>m.skinning=true);
+  const mesh=new THREE.SkinnedMesh(geo,mats.length>1?mats:mats[0]);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
+  const bones=groups.map(g=>{const b=new THREE.Bone();g.add(b);return b});groups[0].add(mesh);
+  let top=groups[0];while(top.parent)top=top.parent;top.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));return mesh}
  /* CapsuleGeometry arrived after r128: same shape built as a lathe */
  function capsuleH(r,len){const g=capsule(r,len);g.rotateZ(Math.PI/2);return g}
  function capsule(r,len){const pts=[];for(let i=0;i<=6;i++){const a=-Math.PI/2+i/6*Math.PI/2;pts.push(new THREE.Vector2(Math.cos(a)*r,-len/2+Math.sin(a)*r))}for(let i=0;i<=6;i++){const a=i/6*Math.PI/2;pts.push(new THREE.Vector2(Math.cos(a)*r,len/2+Math.sin(a)*r))}pts[0].x=0;pts[pts.length-1].x=0;return new THREE.LatheGeometry(pts,8)}
  function buildArm(isR){const sh=new THREE.Group();sh.position.set(isR?-.225:.225,.415,0);spine.add(sh);const z=isR?'rightArm':'leftArm';
-  const delt=new THREE.Mesh(new THREE.SphereGeometry(.066,28,24),zMat[z+'U']);delt.scale.set(.96,1.32,.98);delt.position.y=-.03;delt.castShadow=true;sh.add(delt);
-  const IN=isR?Math.PI/2:-Math.PI/2,OUT=-IN;sh.add(mlimb([.065,.068,.069,.065,.058,.051,.047],.27,zMat[z+'U'],[{a:0,w:1.2,y:.45,s:.2,amp:.011},{a:Math.PI,w:1.3,y:.32,s:.24,amp:.01},{a:OUT,w:1,y:.12,s:.14,amp:.007}]));
-  const elbow=new THREE.Group();elbow.position.y=-.27;sh.add(elbow);elbow.add(mlimb([.045,.049,.05,.045,.038,.033,.03],.25,zMat[z+'L'],[{a:OUT*.6,w:1,y:.22,s:.16,amp:.006},{a:IN*.5,w:1.1,y:.26,s:.2,amp:.004},{a:Math.PI,w:.5,y:.03,s:.06,amp:.004}]));
-  
+  const delt=new THREE.Mesh(new THREE.SphereGeometry(.066,28,24),zR[z+'U']);delt.scale.set(.96,1.32,.98);delt.position.y=-.03;delt.castShadow=true;sh.add(delt);
+  const IN=isR?Math.PI/2:-Math.PI/2,OUT=-IN;
+  const elbow=new THREE.Group();elbow.position.y=-.27;sh.add(elbow);
   const wrist=new THREE.Group();wrist.position.y=-.25;elbow.add(wrist);
-  const handM=zMat[z+'L'];const palm=new THREE.Mesh(new THREE.BoxGeometry(.058,.072,.024),handM);palm.position.y=-.034;palm.castShadow=true;wrist.add(palm);
+  const armSegs=[{radii:[.065,.068,.069,.065,.058,.051,.047],h:.27,bul:[{a:0,w:1.2,y:.45,s:.2,amp:.011},{a:Math.PI,w:1.3,y:.32,s:.24,amp:.01},{a:OUT,w:1,y:.12,s:.14,amp:.007},{a:Math.PI,w:.6,y:.97,s:.05,amp:.005}]},
+   {radii:[.046,.049,.05,.045,.038,.033,.03],h:.25,bul:[{a:OUT*.6,w:1,y:.22,s:.16,amp:.006},{a:IN*.5,w:1.1,y:.26,s:.2,amp:.004},{a:Math.PI,w:.5,y:.03,s:.06,amp:.004}]}];
+  skinTube(armSegs,[sh,elbow,wrist],[zMat[z+'U'],zMat[z+'L']]);
+  const handM=zR[z+'L'];const palm=new THREE.Mesh(new THREE.BoxGeometry(.058,.072,.024),handM);palm.position.y=-.034;palm.castShadow=true;wrist.add(palm);
   for(let f=0;f<4;f++){const fi=new THREE.Mesh(capsule(.0065,.036),handM);fi.position.set(-.021+f*.014,-.084,.003);fi.rotation.x=.25;wrist.add(fi)}
   const th=new THREE.Mesh(capsule(.0075,.03),handM);th.position.set(isR?.034:-.034,-.042,.012);th.rotation.z=isR?-.55:.55;wrist.add(th);
   /* gear: shooting sleeve over both segments, elbow pad, wristband */
-  const sm=gearM('#141615'),sleeve=new THREE.Group();const s1=lathe([.062,.067,.071,.068,.059,.051,.049],.27,sm),s2=lathe([.049,.056,.045,.035],.25,sm);s1.scale.set(1.16,1,1.16);s2.scale.set(1.14,1,1.14);sleeve.add(s1);s2.position.y=-.27;sleeve.add(s2);sh.add(sleeve);
+  const sm=gearM('#141615'),sleeve=new THREE.Group();sh.add(sleeve);const sk=skinTube([{radii:armSegs[0].radii,h:.27,bul:armSegs[0].bul},{radii:[.046,.049,.05,.046,.042],h:.15,bul:armSegs[1].bul}],[sh,elbow],[sm,sm],1.1);sh.remove(sk);sleeve.add(sk);
   const fsm=new THREE.MeshStandardMaterial({color:0x16171a,roughness:.65}),fsleeve=lathe([.0465,.0535,.0545,.0485,.0405,.0345,.0325],.25,fsm);fsleeve.scale.set(1.13,1,1.13);elbow.add(fsleeve);
   const elbowPad=new THREE.Mesh(new THREE.CylinderGeometry(.056,.054,.09,18),gearM('#141615'));elbow.add(elbowPad);
   const wristBand=new THREE.Mesh(new THREE.CylinderGeometry(.037,.035,.05,18),gearM('#e5a93b'));wristBand.position.y=.012;wrist.add(wristBand);
@@ -257,8 +291,9 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  const rightArmGear=rightArm.gear,leftArmGear=leftArm.gear;
  function buildLeg(isR){const hj=new THREE.Group();hj.position.set(isR?-.098:.098,-.04,0);hips.add(hj);const z=isR?'rightLeg':'leftLeg';
   const slg=new THREE.CylinderGeometry(.09,.108,.36,28,8,true),sp=slg.attributes.position,sv=new THREE.Vector3();for(let k=0;k<sp.count;k++){sv.fromBufferAttribute(sp,k);const a=Math.atan2(sv.z,sv.x),f=1+.035*Math.sin(a*5+sv.y*9)*((.18-sv.y)/.36);sv.x*=f;sv.z*=f;sp.setXYZ(k,sv.x,sv.y,sv.z)}slg.computeVertexNormals();const sl=new THREE.Mesh(slg,shortsMat);sl.material.side=THREE.DoubleSide;sl.position.y=-.165;sl.castShadow=true;hj.add(sl);
-  const IN=isR?Math.PI/2:-Math.PI/2;hj.add(mlimb([.084,.088,.085,.077,.066,.058],.42,zMat[z+'U'],[{a:0,w:1.1,y:.42,s:.26,amp:.012},{a:IN*.55,w:.8,y:.8,s:.1,amp:.011},{a:Math.PI,w:1.2,y:.45,s:.26,amp:.009},{a:-IN,w:1,y:.35,s:.25,amp:.006}]));
-  const knee=new THREE.Group();knee.position.y=-.42;hj.add(knee);knee.add(mlimb([.057,.058,.056,.05,.043,.038],.31,zMat[z+'L'],[{a:Math.PI+IN*.35,w:1,y:.3,s:.16,amp:.016},{a:Math.PI-IN*.35,w:.9,y:.26,s:.14,amp:.012},{a:-IN,w:1,y:.4,s:.25,amp:.004}]));
+  const IN=isR?Math.PI/2:-Math.PI/2;const knee=new THREE.Group();knee.position.y=-.42;hj.add(knee);
+  skinTube([{radii:[.084,.088,.085,.077,.066,.059],h:.42,bul:[{a:0,w:1.1,y:.42,s:.26,amp:.012},{a:IN*.55,w:.8,y:.8,s:.1,amp:.011},{a:Math.PI,w:1.2,y:.45,s:.26,amp:.009},{a:-IN,w:1,y:.35,s:.25,amp:.006}]},
+   {radii:[.058,.058,.056,.05,.043,.038],h:.31,bul:[{a:Math.PI+IN*.35,w:1,y:.3,s:.16,amp:.016},{a:Math.PI-IN*.35,w:.9,y:.26,s:.14,amp:.012},{a:-IN,w:1,y:.4,s:.25,amp:.004},{a:0,w:.7,y:.02,s:.05,amp:.004}]}],[hj,knee],[zMat[z+'U'],zMat[z+'L']],1,40,28,.06);
   
   const kcap=new THREE.Mesh(new THREE.SphereGeometry(.022,16,12),skinMat);kcap.scale.set(1.1,1.25,.5);kcap.position.set(0,-.012,.045);knee.add(kcap);
   const tights=lathe([.059,.068,.073,.066,.054,.045,.042],.3,gearM('#141615'));tights.scale.set(1.1,1,1.1);knee.add(tights);
@@ -322,7 +357,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  /* -- micro-surface: skin pores, jersey mesh, pebbled ball (bump maps) -- */
  const noiseTex=(n,a,dot)=>{const[c,x]=cv2(n,n),d=x.createImageData(n,n);for(let i=0;i<n*n;i++){const v=dot?(((i%n)%6<3)&&((Math.floor(i/n))%6<3)?255:110):128+(Math.random()-.5)*a;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
  const pores=noiseTex(256,90),mesh6=noiseTex(256,0,1),pebble=noiseTex(256,160);mesh6.repeat.set(6,6);pebble.repeat.set(4,2);
- [skinMat,faceMat,...Object.values(zMat)].forEach(m=>{m.bumpMap=pores;m.bumpScale=.00035;m.roughness=.5;m.envMapIntensity=.55;m.needsUpdate=true});
+ [skinMat,faceMat,...Object.values(zMat),...Object.values(zR)].forEach(m=>{m.bumpMap=pores;m.bumpScale=.00035;m.roughness=.5;m.envMapIntensity=.55;m.needsUpdate=true});
  jerseyMat.bumpMap=mesh6;jerseyMat.bumpScale=.0009;jerseyMat.roughness=.7;shortsMat.roughness=.55;shortsMat.envMapIntensity=.8;
  ballMesh.material.bumpMap=pebble;ballMesh.material.bumpScale=.004;ballMesh.material.roughness=.7;
  /* -- sculpted head: jaw, chin, cheekbones and brow ridge carved into the skull -- */
@@ -596,7 +631,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   camT.set(cp.x*hs,cp.y*hs,cp.z*hs);camL.lerp(V(lk.x,lk.y*hs,lk.z),.12);camera.position.lerp(camT,.1);camera.lookAt(camL);
   pose(at,state.currentAnim);
   /* life: breathing chest, blink, ball squash on the floor, dribbling arm tracks the ball */
-  arenaTick(dt);if(state.currentAnim==='stance'){hips.position.x+=Math.sin(clk*.6)*.012;hips.rotation.z+=Math.sin(clk*.6)*.012}
+  syncZR();arenaTick(dt);if(state.currentAnim==='stance'){hips.position.x+=Math.sin(clk*.6)*.012;hips.rotation.z+=Math.sin(clk*.6)*.012}
   clk+=dt;spine.scale.set(1,1+Math.sin(clk*1.9)*.006,1+Math.sin(clk*1.9)*.012);head.rotation.y+=Math.sin(clk*.7)*.04;head.rotation.x+=Math.sin(clk*.9)*.015;
   blinkT-=dt;const bl=blinkT<0?Math.max(.08,Math.abs(blinkT+.07)/.07):1;if(blinkT<-.14)blinkT=2+Math.random()*3;eyes.forEach(e=>e.scale.y*=bl);
   if(ballMesh.visible&&ballMesh.position.y<.15){const q=(.15-ballMesh.position.y)/.15;ballMesh.scale.set(1+.18*q,1-.22*q,1+.18*q);ballMesh.position.y=Math.max(ballMesh.position.y,.122*(1-.22*q))}
@@ -608,7 +643,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  window.addEventListener('resize',resize);
 
  /* ---- snapshots: head-and-shoulders portrait and full body, rendered off-screen size, transparent background ---- */
- function snap(kind,w,h){const keep={p:camera.position.clone(),a:camera.aspect,r:playerRoot.rotation.y,pr:renderer.getPixelRatio(),sz:renderer.getSize(new THREE.Vector2())};
+ function snap(kind,w,h){syncZR();const keep={p:camera.position.clone(),a:camera.aspect,r:playerRoot.rotation.y,pr:renderer.getPixelRatio(),sz:renderer.getSize(new THREE.Vector2())};
   const hs=state.heightCm/196;playerRoot.rotation.y=kind==='face'?.2:.32;pose(0,kind==='face'?'none':'stance');if(kind==='face')ballMesh.visible=false;floorDisc.visible=false;arena.visible=false;const fogK=scene.fog;scene.fog=null;spine.scale.set(1,1,1);
   renderer.setPixelRatio(1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   bodyRig.updateWorldMatrix(true,true);head.updateWorldMatrix(true,false);const hp=new THREE.Vector3();head.getWorldPosition(hp);
