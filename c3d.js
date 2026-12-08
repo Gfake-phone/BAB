@@ -532,7 +532,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   if(tab==='body'){const lo=HR[C&&C.pos]||[170,228];
    panel.innerHTML=phead(it?'Corpo, corporatura e ruolo':'Body, build & role',`${state.heightCm} cm · #${state.jerseyNumber}`)+
     grp(it?'Modello 3D':'3D model',opts([['scan',it?'Dal tuo file':'From your file'],['custom',it?'Personalizzabile':'Customizable']].map(([id,name])=>({id,name})),state.modelKind==='custom'?'custom':'scan','mdl')+
-     (state.modelKind!=='custom'?`<p class="c3note">${it?'Sul modello del tuo file puoi cambiare carnagione, capelli, barba, tatuaggi, divisa con nome e numero, scarpe e accessori. Forma del viso, occhi ed espressione valgono solo per il modello personalizzabile.':'Your file\'s model has its own skin, hair, tattoos and kit: height, build and poses apply; skin, hair, tattoos and gear change the customizable model.'}</p>`:''))+
+     (state.modelKind!=='custom'?`<p class="c3note">${it?'Sul modello del tuo file puoi cambiare carnagione, capelli, barba, tatuaggi, divisa con nome e numero, scarpe e accessori. Forma del viso, occhi ed espressione valgono solo per il modello personalizzabile.':'On your file\'s model you can change skin, hair, beard, tattoos, kit with name and number, shoes and gear. Face shape, eyes and expression only apply to the customizable model.'}</p>`:''))+
     grp(it?'Carnagione':'Skin tone',sws(SKIN_TONES,state.skinTone,'skin'))+
     grp(it?'Corporatura':'Build',opts(BUILDS,state.build,'build','c3og',x=>x.name,x=>x.id,()=>'<span class="c3oi">💪</span>'))+
     grp(it?'Altezza':'Height',`<input type="range" id="c3h" min="${lo[0]}" max="${lo[1]}" value="${state.heightCm}">`,`${state.heightCm} cm`)+
