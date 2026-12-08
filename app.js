@@ -124,6 +124,11 @@ const tname=x=>T[x]?T[x].name:x,tcol=x=>T[x]?T[x].c1:COL[x]?COL[x].c:'#888';
 /* college ratings are on a softer scale until the Draft recalibrates them */
 /* college → NBA recalibration, applied once at the Draft (and to every college player who enters the league) */
 const cvR=v=>clamp(+(v*.7+.3).toFixed(4),0,11);
+/* draft conversion college -> NBA. Usual players keep the softer cvR scale; elite college players keep their edge:
+   college 90-99 becomes NBA 80-89 in proportion (OVR - 10), with a smooth ramp between 80 and 90. */
+function draftTgt(o,now){if(o>=90)return Math.min(89,o-10);if(o>=80)return now+((o-10)-now)*((o-80)/10);return now}
+function draftConv(r,pos,tgt){let c=r.map(cvR);const b=ovr(pos,r),T=tgt!=null?tgt:draftTgt(b,ovr(pos,c));
+ for(let k=0;k<4;k++){const now=ovr(pos,c);if(Math.abs(now-T)<.5)break;const d=(T-now)*11/64;c=c.map(v=>clamp(+(v+d).toFixed(4),0,11))}return c}
 const ncaaScale=()=>C.start==='col'&&!C.conv;
 const ovrS=r=>ncaaScale()?ovr(C.pos,r.map(cvR)):ovr(C.pos,r);
 const oCv=()=>ovrS(C.cur),oPv=()=>ovrS(C.pot);
@@ -392,7 +397,7 @@ function toCombine(){if(C.start==='nba'&&!C.col){const s=.6*oC()+.4*oP();C.proj=
 function runDrill(i){const d=C.comb.d[i],x=DRILLS[C.pos][i];if(d.n>=2)return;const q=x[1].tr.reduce((a,j)=>a+C.cur[j],0)/x[1].tr.length/11;
  mgOpen(Object.assign({},x[1],{q,title:t(x[0]),kicker:t('combT'),showScore:true}),res=>{d.n++;d.best=Math.max(d.best==null?0:d.best,res.score);
   if(C.comb.d.every(z=>z.best!=null))C.comb.avg=C.comb.d.reduce((a,z)=>a+z.best,0)/C.comb.d.length;save();render()})}
-function doDraft(){if(isColDraft()&&!C.conv){C.conv={b:oC(),bp:oP()};C.cur=C.cur.map(cvR);C.pot=C.pot.map((v,i)=>Math.max(C.cur[i],Math.min(11,cvR(v)+1.6)));C.conv.a=oC();C.conv.ap=oP()}
+function doDraft(){if(isColDraft()&&!C.conv){C.conv={b:oC(),bp:oP()};C.cur=draftConv(C.cur,C.pos);C.pot=C.pot.map((v,i)=>Math.max(C.cur[i],Math.min(11,cvR(v)+1.6)));C.conv.a=oC();C.conv.ap=oP()}
  const base=C.proj||61,cs=C.comb&&C.comb.avg!=null?C.comb.avg:.5;
  const shift=Math.round((cs-.5)*-12*(base<=10?.3:1));let k=clamp(Math.round(base+shift+gauss()*2.5),1,61);if(base>=58&&cs<.6&&R()<.5)k=61;
  const order=TIDS.slice().sort((a,b)=>C.str[a]-C.str[b]);let tm;

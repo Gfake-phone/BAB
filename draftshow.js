@@ -14,9 +14,14 @@ function dsBuild(){const d=C.draft;if(d.board)return d.board;const me=d.k<=60?d.
  else{/* fictional careers: a believable class, best first with some steals and busts */
   const ord=dsTeamOrder(),nm=()=>{for(let k=0;k<30;k++){const n=pick(FN)+' '+pick(LNM);if(!u.has(n)){u.add(n);return n}}return pick(FN)+' '+pick(LNM)+' Jr.'};
   for(let i=0;i<60;i++){if(i+1===me){board.push({me:1,t:d.t});continue}
-   const o=clamp(Math.round(73-i*.3+gauss()*3.2),44,82);board.push({n:nm(),t:ord[i],o,pos:R()<.58?'E':'L',ls:ri(1,2e9),col:null})}}
+   const o=i<5?clamp(Math.round(85-i*1.15+gauss()*.7),80,86):clamp(Math.round(78.5-(i-5)*.28+gauss()*2.6),48,80);board.push({n:nm(),t:ord[i],o,pos:R()<.58?'E':'L',ls:ri(1,2e9),col:null})}}
  d.board=board;save();return board}
 const dsMe=()=>({n:C.name,o:oC(),pos:C.pos});
+/* last college season line: real one for the player, believable one (from overall, role and a seed) for everybody else */
+function dsStats(p){if(p.me){const h=(C.hist||[]).filter(x=>x.k==='col').slice(-1)[0];return h?{p:h.ppg,r:h.rpg,a:h.apg}:null}
+ if(!p.st){let s=(p.ls||7)%9973;const rn=()=>{s=(s*16807)%2147483647;return s/2147483647-.5};const o=p.co||p.o+8,big=p.pos==='L',lv=clamp((o-60)/35,0,1.2);
+  p.st={p:+clamp(9+lv*15+rn()*5,5,31).toFixed(1),r:+clamp((big?6.5:3.2)+lv*(big?5:2.5)+rn()*2,1.5,15).toFixed(1),a:+clamp((big?1.2:2.6)+lv*(big?1.5:3.5)+rn()*1.6,.4,10).toFixed(1)}}return p.st}
+const dsStatL=p=>{const s=dsStats(p);return s?`${s.p.toFixed(1)} ${DSL('PT','PTS')} · ${s.r.toFixed(1)} ${DSL('RIM','REB')} · ${s.a.toFixed(1)} AST`:''};
 function dsFace(p,big){if(p.me)return portrait(C.look,[T[p.t].c1,T[p.t].c2],big?'big':'');
  let L;try{L=lookSeed(p.ls||1)}catch(e){L=randLook()}return portrait(L,[T[p.t].c1,T[p.t].c2],big?'big':'')}
 const dsAb=x=>esc(String(T[x].id||x).toUpperCase().slice(0,3));
@@ -38,6 +43,7 @@ function dsCardHTML(p,i,mine){const tm=T[p.t],q=p.me?dsMe():p;
   <div class="dsFace">${dsFace(p,mine)}</div>
   <div class="dsName">${esc(q.n)}</div>
   <div class="dsMeta"><span>${dsPos(q.pos)}</span><b>${q.o}</b><span>OVR</span></div>
+  <div class="dsSt">${dsStatL(p)}</div>
   ${mine?`<div class="dsYou">${DSL('SEI TU!','THAT\'S YOU!')}</div>`:''}</div>`}
 
 /* ---------- the show ---------- */
@@ -70,7 +76,7 @@ function dsSkip(){dsFinish()}
 function dsBoardHTML(){const d=C.draft,b=d.board,tm=T[d.t],r=ui.dsR||((d.k>30&&d.k<=60)?2:1);
  const rows=b.slice((r-1)*30,r*30).map((p,j)=>{const i=(r-1)*30+j,q=p.me?dsMe():p,t2=T[p.t];
   return`<div class="dbR${p.me?' dbme':''}" ${p.me?'id="dbMe"':''}><div class="dbN">${i+1}</div><div class="dbF" style="--tc:${t2.c1}">${dsFace(p,false)}</div>
-   <div class="dbI"><b>${esc(q.n)}</b><span>${dsPos(q.pos)}${p.col?' · '+dsCol(p):''}</span></div>
+   <div class="dbI"><b>${esc(q.n)}</b><span>${dsPos(q.pos)}${p.col?' · '+dsCol(p):''}</span><em>${dsStatL(p)}</em></div>
    <div class="dbTm" style="--tc:${t2.c1};--tc2:${t2.c2}" title="${esc(t2.name)}">${dsAb(p.t)}</div><div class="dbO">${q.o}</div></div>`}).join('');
  const mine=d.k<=60?`<div class="dbMine" style="--tc:${tm.c1}"><div class="dav">${portrait(C.look,[tm.c1,tm.c2],"big")}</div><div><div class="kick">${t(d.k<=30?'round1':'round2')} · #${d.k}</div><h2 class="dn">${esc(C.name)}</h2><div class="dteam" style="--tc:${tm.c1}">${esc(tm.name)}</div></div></div>`
   :`<div class="dbMine"><div><h2 class="dn">${t('undrafted')}</h2><p>${t('undraftedD',{t:tm.name})}</p></div></div>`;

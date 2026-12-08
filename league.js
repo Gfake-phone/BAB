@@ -37,8 +37,8 @@ function leagueTurn(){if(!lgOn())return;crInit();crApply();const u=usedNames(),y
  /* 3 · the NBA draft: lottery for the 14 worst teams, two rounds, best available */
  const order=draftOrder(),left=cls.slice(),picks=[];
  for(let i=0;i<60;i++){const tm=order[i],u2=R(),j=Math.min(left.length-1,u2<.75?0:u2<.95?1:2),c=left.splice(j,1)[0];if(!c)break;
-  const q={n:c.q.n,r:c.q.r.map(cvR),a:c.q.a+1,ls:c.q.ls||ri(1,2e9)};q.mr=q.r.slice();q.mo=ovr(c.ps,q.r);C.rost[tm][c.ps].push(q);
-  picks.push({p:i+1,n:q.n,t:tm,col:c.x,o:q.mo,ls:q.ls,pos:c.ps})}
+  const q={n:c.q.n,r:draftConv(c.q.r,c.ps,i<5?clamp(85-i*1.15+gauss()*.7,80,86):null),a:c.q.a+1,ls:c.q.ls||ri(1,2e9)};q.mr=q.r.slice();q.mo=ovr(c.ps,q.r);C.rost[tm][c.ps].push(q);
+  picks.push({p:i+1,n:q.n,t:tm,col:c.x,o:q.mo,ls:q.ls,pos:c.ps,co:Math.round(c.v)})}
  /* 4 · rosters stay at 10: the weakest are waived, team strength follows the talent */
  TIDS.forEach(x=>{const rs=C.rost[x];let l=plist(x);while(l.length>10){const w=l.slice().reverse().find(p=>rs[p.pos].length>2);if(!w)break;rs[w.pos].splice(rs[w.pos].indexOf(w.q),1);l=plist(x)}
   strAdd(x,(teamQ(x)-q0[x])*.02)});
