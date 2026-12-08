@@ -68,7 +68,7 @@ function c3make(){
   <div class="c3tools"><button class="c3ib" id="c3crtB" title="CRT">📺</button><button class="c3ib" id="c3zoom" title="Zoom">🔍</button><button class="c3turn" id="c3turn">↻</button></div>
   <div id="c3cv"></div>
   ${[['hair','hair',''],['face','face',''],['neck','tattoos','neck'],['chest','tattoos','chest'],['torso','body',''],['armR','tattoos','rightArm'],['armL','tattoos','leftArm'],['legR','tattoos','rightLeg'],['legL','tattoos','leftLeg'],['shoes','gear','']].map(([id,tab,z])=>`<div class="c3hs${z?' tat':''}" id="c3hs-${id}" data-tab="${tab}"${z?` data-zone="${z}"`:''}></div>`).join('')}
-  <div class="c3anims" id="c3anims">${[['stance','🧍 Posa'],['idle','🏀 Palleggio'],['crossover','⚡ Crossover'],['jumpshot','🎯 Tiro'],['dunk','💥 Schiacciata'],['stepback','↩️ Step-back'],['celebrate','🎉 Esultanza'],['turnaround','↻ 360°']].map(([k,l],i)=>`<button class="c3chip${i?'':' on'}" data-anim="${k}">${l}</button>`).join('')}</div>
+  <div class="c3anims" id="c3anims">${[['stance','🧍 Posa'],['idle','🏀 Palleggio'],['crossover','⚡ Crossover'],['jumpshot','🎯 Tiro'],['dunk','💥 Schiacciata'],['stepback','↩️ Step-back'],['celebrate','🎉 Esultanza'],['gesture','🙌 Gesti'],['run','🏃 Corsa'],['turnaround','↻ 360°']].map(([k,l],i)=>`<button class="c3chip${i?'':' on'}" data-anim="${k}">${l}</button>`).join('')}</div>
   <div class="c3tlr"><button class="c3ib" id="c3play">⏸</button><input id="c3tl" type="range" min="0" max="1" step="0.002" value="0"><button class="c3ib" id="c3spd">1x</button></div></div>
   <div class="c3tabs" id="c3tabs"></div>
   <div class="c3panel" id="c3panel"></div>
@@ -620,7 +620,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
 
  /* ---- animation engine (reference pose + 5 moves), timeline, speed ---- */
  const clock=new THREE.Clock();let raf=0,at=0,playing=true,speed=1;
- const ANIMS=['stance','idle','crossover','jumpshot','dunk','stepback','celebrate','turnaround'],ADUR={turnaround:5,stepback:2.9,celebrate:3.2,stance:3.2};
+ const ANIMS=['stance','idle','crossover','jumpshot','dunk','stepback','celebrate','gesture','run','turnaround'],ADUR={turnaround:5,stepback:2.9,celebrate:3.2,stance:3.2,gesture:8.87,run:.633};
  const tmp=new THREE.Vector3();
  function ballAt(jnt,x,y,z){jnt.updateWorldMatrix(true,false);tmp.set(x,y,z);jnt.localToWorld(tmp);ballMesh.position.copy(tmp)}
  function ballLocal(x,y,z){bodyRig.updateWorldMatrix(true,false);tmp.set(x,y,z);bodyRig.localToWorld(tmp);ballMesh.position.copy(tmp)}
@@ -633,10 +633,10 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  var scanMesh=null,scanOn=()=>state.modelKind!=='custom'&&!!scanMesh;
  const SCAN_GROUPS=()=>[hips,spine,neck,head,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle];
  /* joint layout measured on the scanned body (procedural layout kept to switch back) */
- const RIGPOS={custom:null,scan:[[spine,0,.07,0],[neck,0,.48,0],[head,0,.14,0],[rightArm.shoulder,-.2,.37,-.02],[leftArm.shoulder,.2,.37,-.02],[rightArm.elbow,-.065,-.3,-.01],[leftArm.elbow,.065,-.3,-.01],
-  [rightArm.wrist,-.025,-.24,.02],[leftArm.wrist,.025,-.24,.02],[rightLeg.hipJoint,-.1,-.06,0],[leftLeg.hipJoint,.1,-.06,0],[rightLeg.knee,-.03,-.44,0],[leftLeg.knee,.03,-.44,0],[rightLeg.ankle,-.02,-.4,-.01],[leftLeg.ankle,.02,-.4,-.01]]};
+ const /* joint layout taken from the bind pose of the user's rigged file */
+ RIGPOS={custom:null,scan:[[spine,0.0013,0.2329,-0.0181],[neck,-0.0014,0.2994,-0.0341],[head,-0.0014,0.0845,0.0241],[rightArm.shoulder,-0.1637,0.1834,-0.0319],[leftArm.shoulder,0.1636,0.1905,-0.0353],[rightArm.elbow,-0.0657,-0.222,0.0211],[leftArm.elbow,0.0661,-0.2223,0.0156],[rightArm.wrist,-0.0478,-0.2273,0.062],[leftArm.wrist,0.0486,-0.2419,0.0717],[rightLeg.hipJoint,-0.1006,-0.0605,0.0032],[leftLeg.hipJoint,0.1028,-0.0619,0.0058],[rightLeg.knee,-0.03,-0.4233,-0.0179],[leftLeg.knee,0.0378,-0.4222,-0.0228],[rightLeg.ankle,-0.0279,-0.3791,-0.0382],[leftLeg.ankle,0.0386,-0.3779,-0.0368]]};
  RIGPOS.custom=RIGPOS.scan.map(([g])=>[g,g.position.x,g.position.y,g.position.z]);
- let rigNow='custom';function setRig(k){if(rigNow===k)return;rigNow=k;RIGPOS[k].forEach(([g,x,y,z])=>g.position.set(x,y,z));ANK=k==='scan'?.13:.16}
+ let rigNow='custom';function setRig(k){if(rigNow===k)return;rigNow=k;RIGPOS[k].forEach(([g,x,y,z])=>g.position.set(x,y,z));ANK=k==='scan'?0.150:.16}
  function applyModelKind(){const on=scanOn();setRig(on?'scan':'custom');if(scanMesh)scanMesh.visible=on;
   /* the scanned skull is smaller than the customizable head: fit hair, headgear and goggles to it */
   const k=on?HFIT.s:1;hairGroup.scale.setScalar(k);hairGroup.position.set(0,on?HFIT.y:0,on?HFIT.z:0);hg.scale.setScalar(.56*k);hg.position.set(0,.03*k+(on?HFIT.y:0),on?HFIT.z:0);
@@ -689,14 +689,14 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
       if(bn<.5||bn>15.5)return vec3(1.);
       if(abs(bn-1.)<.5){uv=vec2(fract(atan(p.x,p.z)/6.2831853),clamp((p.y-1.)/.55,0.,1.));ok=1.;cell=1.;}
       else if(abs(bn-2.)<.5||(abs(bn-3.)<.5&&p.y<1.66)){uv=vec2(fract(atan(p.x,p.z)/6.2831853),clamp((p.y-1.55)/.12,0.,1.));ok=1.;cell=0.;}
-      else if(abs(bn-4.)<.5&&uSkipR<.5){uv=cyl(p,vec3(-.2,1.47,-.02),vec3(-.265,1.17,-.03),ok);cell=2.;}
-      else if(abs(bn-5.)<.5&&uSkipR<.5){uv=cyl(p,vec3(-.265,1.17,-.03),vec3(-.29,.93,-.01),ok);cell=3.;}
-      else if(abs(bn-7.)<.5){uv=cyl(p,vec3(.2,1.47,-.02),vec3(.265,1.17,-.03),ok);cell=4.;}
-      else if(abs(bn-8.)<.5){uv=cyl(p,vec3(.265,1.17,-.03),vec3(.29,.93,-.01),ok);cell=5.;}
-      else if(abs(bn-10.)<.5){uv=cyl(p,vec3(-.1,.97,0.),vec3(-.13,.53,0.),ok);cell=6.;}
-      else if(abs(bn-11.)<.5){uv=cyl(p,vec3(-.13,.53,0.),vec3(-.15,.13,-.01),ok);cell=7.;}
-      else if(abs(bn-13.)<.5){uv=cyl(p,vec3(.1,.97,0.),vec3(.13,.53,0.),ok);cell=8.;}
-      else if(abs(bn-14.)<.5){uv=cyl(p,vec3(.13,.53,0.),vec3(.15,.13,-.01),ok);cell=9.;}
+      else if(abs(bn-4.)<.5&&uSkipR<.5){uv=cyl(p,vec3(-.168,1.4295,-.0697),vec3(-.2337,1.2075,-.0486),ok);cell=2.;}
+      else if(abs(bn-5.)<.5&&uSkipR<.5){uv=cyl(p,vec3(-.2337,1.2075,-.0486),vec3(-.2815,.9802,.0134),ok);cell=3.;}
+      else if(abs(bn-7.)<.5){uv=cyl(p,vec3(.1593,1.4366,-.0731),vec3(.2254,1.2143,-.0575),ok);cell=4.;}
+      else if(abs(bn-8.)<.5){uv=cyl(p,vec3(.2254,1.2143,-.0575),vec3(.274,.9724,.0142),ok);cell=5.;}
+      else if(abs(bn-10.)<.5){uv=cyl(p,vec3(-.1062,.9527,-.0165),vec3(-.1362,.5294,-.0344),ok);cell=6.;}
+      else if(abs(bn-11.)<.5){uv=cyl(p,vec3(-.1362,.5294,-.0344),vec3(-.1641,.1503,-.0726),ok);cell=7.;}
+      else if(abs(bn-13.)<.5){uv=cyl(p,vec3(.0972,.9513,-.0139),vec3(.135,.5291,-.0367),ok);cell=8.;}
+      else if(abs(bn-14.)<.5){uv=cyl(p,vec3(.135,.5291,-.0367),vec3(.1736,.1512,-.0735),ok);cell=9.;}
       if(cell<0.||ok<.5)return vec3(1.);
       float col=mod(cell,4.),row=floor(cell/4.);uv=clamp(uv,.004,.996);
       vec3 t=texture2D(uTat,vec2((col+uv.x)/4.,1.-(row+1.-uv.y)/3.)).rgb;return clamp(t/max(uTatSkin,vec3(.002)),0.,1.15);}`)
@@ -724,7 +724,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
       diffuseColor.rgb=o;}`)};
   m.customProgramCacheKey=()=>'scanC1';scanSync()}
  (function loadScan(){const base=(typeof location!=='undefined'?'':'');Promise.all([new Promise((ok,ko)=>{const fin=()=>{const b=atob(window.HOOP_MESH_B64||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);window.HOOP_MESH_B64=null;u.length?ok(u.buffer):ko()};
-     if(window.HOOP_MESH_B64)return fin();const sc=document.createElement('script');sc.src='model/hoop_mesh.js';sc.onload=fin;sc.onerror=ko;document.head.appendChild(sc)}),
+     if(window.HOOP_MESH_B64)return fin();const sc=document.createElement('script');sc.src='model/hoop_mesh.js';sc.onload=fin;sc.onerror=ko;document.head.appendChild(sc);const sa=document.createElement('script');sa.src='model/hoop_anims.js';document.head.appendChild(sa)}),
    new Promise((ok,ko)=>new THREE.TextureLoader().load('model/hoop_d.jpg',ok,undefined,ko)),new Promise((ok,ko)=>new THREE.TextureLoader().load('model/hoop_n.jpg',ok,undefined,ko)),...[1,2,3].map(i=>new Promise((ok,ko)=>new THREE.TextureLoader().load('model/mask'+i+'.png',ok,undefined,ko)))]).then(([buf,tD,tN,k1,k2,k3])=>{
    const h=new Uint32Array(buf,0,4),nv=h[1],nf=h[2];let o=16;const take=(T,n,sz)=>{const a=new T(buf,o,n);o+=n*sz;o+=(4-o%4)%4;return a};
    const P=take(Float32Array,nv*3,4),N=take(Int16Array,nv*3,2),U=take(Float32Array,nv*2,4),I=take(Uint16Array,nf*3,2),SI=take(Uint8Array,nv*4,1),SW=take(Uint8Array,nv*4,1),HW=o+nv<=buf.byteLength?take(Uint8Array,nv,1):new Uint8Array(nv);
@@ -734,7 +734,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    const m=new THREE.MeshStandardMaterial({map:tD,normalMap:tN,normalScale:new THREE.Vector2(.8,.8),roughness:.62,metalness:0,envMapIntensity:.5,skinning:true});scanCustomize(m,[k1,k2,k3]);
    const mesh=new THREE.SkinnedMesh(g,m);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
    /* bind in the rest pose with the scanned joint layout */
-   const keep=rigNow,bs=bodyRig.scale.clone(),br=bodyRig.rotation.clone();resetPose();bodyRig.scale.set(1,1,1);setRig('scan');
+   const keep=rigNow,bs=bodyRig.scale.clone(),br=bodyRig.rotation.clone();resetPose();hips.position.set(-0.0056,1.0132,-0.0197);bodyRig.scale.set(1,1,1);setRig('scan');
    const ss=[rightArm.shoulder,leftArm.shoulder].map(x=>x.scale.clone());rightArm.shoulder.scale.set(1,1,1);leftArm.shoulder.scale.set(1,1,1);
    const bones=SCAN_GROUPS().map(gr=>{const b=new THREE.Bone();gr.add(b);return b});bodyRig.add(mesh);
    let top=bodyRig;while(top.parent)top=top.parent;top.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));
@@ -792,9 +792,16 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   rightArm.wrist.rotation.set(mix(.1,-.3,pump)-.6*flex,0,0);leftArm.wrist.rotation.set(-.6*flex,0,0);
   spine.rotation.x+=-.12*flex;spine.rotation.y+=.15*Math.sin(t*Math.PI*2)*rest;head.rotation.x-=.32*flex+.15*pump;
   ballLocal(.55-.1*t,R,.45-.05*t)}
+ /* actions baked from the user's rigged file: per frame hips position + 16 local joint rotations, slerped between frames */
+ const CLIPJ=()=>[hips,spine,neck,head,rightArm.shoulder,rightArm.elbow,rightArm.wrist,leftArm.shoulder,leftArm.elbow,leftArm.wrist,rightLeg.hipJoint,rightLeg.knee,rightLeg.ankle,leftLeg.hipJoint,leftLeg.knee,leftLeg.ankle];
+ const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
+ function playClip(c,t){const F=c.frames,n=F.length,x=cl(t,0,1)*(n-1),i=Math.min(n-2,Math.floor(x)),f=x-i,a=F[i],b=F[i+1],js=CLIPJ();
+  hips.position.set(mix(a[0],b[0],f),mix(a[1],b[1],f),mix(a[2],b[2],f));
+  js.forEach((j,k)=>{const o=3+k*4;_qa.set(a[o],a[o+1],a[o+2],a[o+3]);_qb.set(b[o],b[o+1],b[o+2],b[o+3]);j.quaternion.copy(_qa).slerp(_qb,f)})}
  function pose(t,anim){resetPose();ballMesh.visible=anim!=='none';ballMesh.scale.set(1,1,1);const R=.122;
   if(anim==='stepback'){const back=ss((t-.17)/.21)*-.44;bodyRig.position.z=back;if(t<.42){stepPose(t,back,R);return}t=.05+(t-.42)/.58*.95;anim='jumpshot'}
   if(anim==='celebrate'){celebratePose(t,R);return}
+  if((anim==='gesture'||anim==='run')){const c=window.HOOP_ANIMS&&window.HOOP_ANIMS[anim];if(c){playClip(c,t);ballMesh.visible=false;return}stanceBody(t);ballLocal(.3,1.0,.06);return}
   if(anim==='stance'||anim==='none'){stanceBody(t);ballLocal(.3,1.0,.06)}
   else if(anim==='turnaround'){bodyRig.rotation.y=t*Math.PI*2;stanceBody(t*3);ballLocal(.3,1.0,.06)}
   else if(anim==='idle'){/* triple-threat-low dribble: 3 bounces per loop, ball pushed down from the fingertips, knees load with each push */
