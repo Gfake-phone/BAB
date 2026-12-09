@@ -82,7 +82,10 @@ function go(s){ui.screen=s;render();window.scrollTo(0,0)}
 function phase(p){C.phase=p;save();go(p)}
 
 /* ---------- stats model ---------- */
-function rates(pos,r){const n=i=>(r[i]||0)/11;
+/* stat volume: scales points, rebounds, assists, steals and blocks (shooting percentages and overall untouched) */
+const SDN=.8;
+function rates(pos,r){const o=rates0(pos,r);for(const k of['pts','reb','ast','stl','blk'])o[k]*=SDN;return o}
+function rates0(pos,r){const n=i=>(r[i]||0)/11;
  if(pos==='E'){const sc=.3*n(0)+.2*n(1)+.12*n(3)+.08*n(5)+.1*n(9)+.1*n(6)+.05*n(8)+.05*n(7);
   return{pts:6+26*sc,ast:1+9*(.45*n(2)+.25*n(3)+.2*n(8)+.1*n(5)),reb:2.5+4*(.35*n(7)+.3*n(6)+.2*n(8)+.15*n(5)),stl:.4+1.8*(.5*n(4)+.2*n(5)+.2*n(8)+.1*n(6)),blk:.1+.7*n(7)*n(6),fg:.40+.10*(.35*n(1)+.25*n(0)+.2*n(8)+.2*n(7)),tp:.27+.16*n(0)}}
  const sc=.24*n(1)+.2*n(7)+.14*n(0)+.14*n(6)+.1*n(8)+.1*n(9)+.08*n(3);
@@ -189,7 +192,7 @@ function setGoal(i,lv){const S=C.S;if(!S||S.g>0||!S.gb)return;S.gl[i]=lv;S.goals
 function startSeason(){newSeason(C.lvl);C.news=null;phase('season')}
 function simGame(force,km){const S=C.S,r=effR(),o=ovrS(r),out=S.inj>0,isC=S.k==='col';
  const imp=out?0:(o+fitO(C.pos,r)-(isC?62:70))*.012*(S.min/36)+attrEdge(r,S.min),p=clamp(S.ts+tMod()+imp,.08,.92),win=force!=null?force:R()<p;
- const ln=out?null:gline(rates(C.pos,r),S.min,isC?1.05:1);if(ln&&km&&win)ln.pts+=C.pos==='E'?3:2;
+ const ln=out?null:gline(rates(C.pos,r),S.min,isC?1.05:1);if(ln&&km&&win)ln.pts+=2;
  const b=isC?71:113,hi=Math.round(b+gauss()*8),lo=hi-ri(1,17);
  const cg=!!(S.cup&&S.g>=10&&S.g<=13);if(cg)win?S.cup.w++:S.cup.l++;S.log.push({o:S.opp[S.g],win,us:win?hi:lo,th:win?lo:hi,ln,km:km?1:0,cup:cg?1:0});if(ln)S.L.push(ln);
  win?S.w++:S.l++;S.g++;if(out)S.inj--;else if(R()<(100-(C.dur!=null?C.dur:80))/100*.007){S.inj=ri(1,5)}tickMods()}

@@ -20,7 +20,7 @@ const dsMe=()=>({n:C.name,o:oC(),pos:C.pos});
 /* last college season line: real one for the player, believable one (from overall, role and a seed) for everybody else */
 function dsStats(p){if(p.me){const h=(C.hist||[]).filter(x=>x.k==='col').slice(-1)[0];return h?{p:h.ppg,r:h.rpg,a:h.apg}:null}
  if(!p.st){let s=(p.ls||7)%9973;const rn=()=>{s=(s*16807)%2147483647;return s/2147483647-.5};const o=p.co||p.o+8,big=p.pos==='L',lv=clamp((o-60)/35,0,1.2);
-  p.st={p:+clamp(9+lv*15+rn()*5,5,31).toFixed(1),r:+clamp((big?6.5:3.2)+lv*(big?5:2.5)+rn()*2,1.5,15).toFixed(1),a:+clamp((big?1.2:2.6)+lv*(big?1.5:3.5)+rn()*1.6,.4,10).toFixed(1)}}return p.st}
+  p.st={p:+(clamp(9+lv*15+rn()*5,5,31)*SDN).toFixed(1),r:+(clamp((big?6.5:3.2)+lv*(big?5:2.5)+rn()*2,1.5,15)*SDN).toFixed(1),a:+(clamp((big?1.2:2.6)+lv*(big?1.5:3.5)+rn()*1.6,.4,10)*SDN).toFixed(1)}}return p.st}
 const dsStatL=p=>{const s=dsStats(p);return s?`${s.p.toFixed(1)} ${DSL('PT','PTS')} · ${s.r.toFixed(1)} ${DSL('RIM','REB')} · ${s.a.toFixed(1)} AST`:''};
 function dsFace(p,big){if(p.me)return portrait(C.look,[T[p.t].c1,T[p.t].c2],big?'big':'');
  let L;try{L=lookSeed(p.ls||1)}catch(e){L=randLook()}return portrait(L,[T[p.t].c1,T[p.t].c2],big?'big':'')}
