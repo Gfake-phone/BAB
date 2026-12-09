@@ -19,6 +19,7 @@
 :root{--r:16px;--gap:12px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;--disp:"SF Pro Rounded",ui-rounded,-apple-system,"Segoe UI",sans-serif}
 body{--bg:#f6f1e6;--bg2:#efe6d4;--sf:#fffdf8;--sf2:#f3ecdf;--ln:#e2d6bf;--ink:#1f2a26;--mute:#6c7069;--acc:#2f5d50;--acc2:#c9a86a;--on:#fff;--good:#2f7d4f;--bad:#b4442f;--gold:#b8892c;--frame:linear-gradient(135deg,#2f5d50,#c9a86a);--glow:none}
 body[data-theme=college]{--acc:var(--sc);--acc2:#c9a86a;--bg:#f4efe4;--bg2:#ebe2cf;--frame:linear-gradient(135deg,var(--sc),#c9a86a)}
+body[data-theme=nbhub]{--bg:#0a0f19;--bg2:#101726;--sf:#141c2e;--sf2:#1b2540;--ln:#26324d;--ink:#f2f5fb;--mute:#97a3bb;--acc:#e2b24a;--acc2:#ffd37a;--on:#17120a;--good:#7fdc9f;--bad:#ff6b6b;--gold:#e5c96b;--frame:linear-gradient(135deg,#e2b24a,#7d8fb3)}
 body[data-theme=colhub]{--bg:#0c1631;--bg2:#101c3d;--sf:#13214a;--sf2:#182a5a;--ln:#223566;--ink:#f1f4ff;--mute:#9aa7c4;--acc:#3d6fe0;--acc2:#7fa2ff;--on:#fff;--good:#7fdc9f;--bad:#ff6b6b;--gold:#e5c96b;--frame:linear-gradient(135deg,#2b56c8,#7fa2ff)}
 body[data-theme=draft]{--bg:#0f1622;--bg2:#162033;--sf:#18233a;--sf2:#1e2b45;--ln:#2b3a58;--ink:#eef2f8;--mute:#9aa6bb;--acc:#e2b24a;--acc2:#e2b24a;--on:#17120a;--good:#5fd08b;--bad:#ff7b68;--gold:#e2b24a;--frame:linear-gradient(135deg,#e2b24a,#7d8fb3)}
 body[data-theme=starter]{--bg:#14181c;--bg2:#1b2026;--sf:#1e242b;--sf2:#262d35;--ln:#323b45;--ink:#e9edf1;--mute:#97a1ab;--acc:#9fb0c1;--acc2:#c7d0d9;--on:#11151a;--good:#6cc58e;--bad:#ff7d6b;--gold:#d7b25e;--frame:linear-gradient(135deg,#6f7c89,#c7d0d9,#6f7c89)}
@@ -185,6 +186,25 @@ tr.avg td{border-bottom:0;font-weight:600;background:var(--sf2)}
 .csStand .csme{background:#3d7bff1f;box-shadow:inset 4px 0 0 var(--csA)}
 .csPause{background:#1b2a55!important;color:#fff!important;border:1px solid #3d6fe0!important}.csGrid i.w,.csGrid i.l{animation:csPop .3s}@keyframes csPop{0%{transform:scale(.4)}}
 .csBtn{font:900 19px var(--disp)!important;letter-spacing:.18em;text-transform:uppercase}
+/* NBA hub specifics */
+.csGrid.nb{grid-template-columns:repeat(21,1fr);gap:3px}.csGrid.nb i{border-radius:2px}
+.nbHub .csGr b{width:auto;min-width:36px;padding:0 8px;border-radius:18px}
+.csStand>div.cut{box-shadow:inset 0 -2px 0 #e5c96b66}.csStand .tm s.pi{background:#ffffff22;color:inherit}
+.nbHub .csStand>div{grid-template-columns:30px minmax(0,1fr) 62px 48px}.nbHub .csStand>div>span:nth-child(n+3){font-size:15px;white-space:nowrap}.nbHub .csStep.ok span{color:#17120a}.nbHub .csWire b{color:#17120a}.nbHub .csGr b{color:#17120a}
+.csNote{font-size:12px;opacity:.6;margin:8px 2px 0}
+/* ---- general polish ---- */
+#app.scrIn>*{animation:scrIn .32s cubic-bezier(.2,.8,.2,1) both}#app.scrIn>*:nth-child(2){animation-delay:.03s}#app.scrIn>*:nth-child(3){animation-delay:.06s}#app.scrIn>*:nth-child(4){animation-delay:.09s}#app.scrIn>*:nth-child(n+5){animation-delay:.12s}
+@keyframes scrIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+.btn{transition:transform .12s ease,filter .15s ease,box-shadow .2s ease}.btn:active{transform:scale(.97);filter:brightness(1.08)}
+.btn.pri{box-shadow:0 6px 22px -8px var(--acc)}
+.actions{-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);background:linear-gradient(to top,var(--bg) 55%,color-mix(in srgb,var(--bg) 60%,transparent))}
+.card{box-shadow:0 1px 0 #ffffff0a inset,0 10px 30px -18px #000c}
+.csRec b,.csRec span{display:inline-block;animation:recPop .35s cubic-bezier(.2,1.5,.4,1)}@keyframes recPop{0%{transform:scale(1.12)}100%{transform:none}}
+.csG{transition:transform .2s}.csG.w{background:linear-gradient(90deg,#7fdc9f14,#ffffff08 40%)}.csG.l{background:linear-gradient(90deg,#e0525214,#ffffff08 40%)}
+.csSched .csG:last-child{animation:gIn .35s ease-out}@keyframes gIn{0%{opacity:0;transform:translateX(-12px)}}
+.csWire span{animation:wIn .4s ease-out}@keyframes wIn{0%{opacity:0;transform:translateY(4px)}}
+.csHead h1{background:linear-gradient(180deg,#fff,#c9d3ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+.csHub{position:relative}.csHub:before{content:'';position:absolute;left:-16px;right:-16px;top:-70px;height:320px;background:radial-gradient(ellipse at 30% 0,color-mix(in srgb,var(--tc,#3d6fe0) 45%,transparent),transparent 70%);opacity:.55;pointer-events:none;z-index:-1}
 /* draft night show */
 .dshow{position:relative;border-radius:var(--r);overflow:hidden;background:radial-gradient(ellipse at 50% 0,#22382d 0,#0b1410 70%);border:1px solid var(--ln);padding:14px 12px 12px;margin-bottom:var(--gap);min-height:520px}
 .dsTop{display:flex;justify-content:space-between;align-items:center;padding-right:92px}.dsRound{font:800 12px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:#e5a93b;padding:4px 10px;border:1px solid #e5a93b55;border-radius:99px}
@@ -552,7 +572,7 @@ body.noanim *{animation:none!important;transition:none!important}
 <script src="bab.js"></script>
 <script src="roster.js"></script>
 <script src="croster.js"></script>
-<script src="home.js"></script><script src="awards.js"></script><script src="league.js"></script><script src="draftshow.js"></script><script src="colseason.js"></script>
+<script src="home.js"></script><script src="awards.js"></script><script src="league.js"></script><script src="draftshow.js"></script><script src="colseason.js"></script><script src="nbaseason.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="c3d.js"></script>
 </body>

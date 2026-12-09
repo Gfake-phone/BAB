@@ -232,7 +232,7 @@ function startPost(){const S=C.S;S.stage='post';
  if(S.k==='col'){const cf=COL[S.team].cf,mates=shuffle(COLLEGES.filter(c=>c[1]===cf&&c[0]!==S.team).map(c=>c[0])),rest=shuffle(COLLEGES.filter(c=>c[1]!==cf&&c[0]!==S.team).map(c=>c[0]));
   const P_={rounds:[],idx:0,out:null,champ:false,PL:[],opp:shuffle(COLLEGES.filter(c=>c[0]!==S.team).map(c=>c[0])),copp:mates.concat(rest).slice(0,4),cf,cseed:clamp(Math.round(1+(31-S.w)*.5),1,12)};S.post=P_;
   P_.rounds.push(makeRound(P_.cseed<=4?1:0,'conf'))}
- else{const me=S.team,conf=T[me].conf,tab=TIDS.filter(x=>T[x].conf===conf).map(x=>({t:x,w:x===me?S.w:binom(82,C.str[x])})).sort((a,b)=>b.w-a.w);
+ else{const me=S.team,conf=T[me].conf,tab=TIDS.filter(x=>T[x].conf===conf).map(x=>({t:x,w:x===me?S.w:(window.nbaW?nbaW(x):binom(82,C.str[x]))})).sort((a,b)=>b.w-a.w);
   const seed=tab.findIndex(x=>x.t===me)+1;S.post={seed,seed0:seed,conf,tab:tab.map(x=>x.t),rounds:[],idx:0,out:null,champ:false,PL:[],used:[]};
   if(seed>10)S.post.out={k:'missed'};else S.post.rounds.push(makeRound(seed>=7?0:1))}
  save();render()}
