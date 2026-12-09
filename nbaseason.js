@@ -90,3 +90,16 @@ function csEnsure(){const S=C.S;if(!S||!S.auto||S.pend||S.stage!=='reg'||csTo)re
 
 /* ---------- general polish: page transitions, live number pops, haptics on wins ---------- */
 const _rdNB=render;let lastScr='';render=function(){const r=_rdNB.apply(this,arguments);try{const a=document.getElementById('app');if(a&&ui.screen!==lastScr){a.classList.remove('scrIn');void a.offsetWidth;a.classList.add('scrIn');lastScr=ui.screen}}catch(e){}return r};
+
+/* ---------- no flicker while the season simulates: same screen → patch the page in place instead of rebuilding it ---------- */
+(function(){const el=typeof $app!=='undefined'?$app:document.getElementById('app');if(!el)return;const D=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let prev='';
+ function sync(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
+  if(a.nodeType===3||a.nodeType===8){if(a.data!==b.data)a.data=b.data;return}if(a.nodeType!==1)return;
+  if(a.outerHTML===b.outerHTML)return;
+  for(const at of[...a.attributes])if(!b.hasAttribute(at.name))a.removeAttribute(at.name);for(const at of[...b.attributes])if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+  if(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'){if('value'in b&&a.value!==b.value)a.value=b.value;return}
+  kids(a,b)}
+ function kids(a,b){const ac=[...a.childNodes],bc=[...b.childNodes];for(let i=0;i<bc.length;i++){if(!ac[i])a.appendChild(bc[i]);else sync(ac[i],bc[i])}for(let i=bc.length;i<ac.length;i++)ac[i].remove()}
+ Object.defineProperty(el,'innerHTML',{configurable:true,get(){return D.get.call(el)},set(h){const key=ui&&ui.screen;
+  if(key==='season'&&prev==='season'&&C&&C.S&&C.S.stage==='reg'&&!ui.sets&&el.firstChild){const tp=document.createElement('template');D.set.call(tp,h);kids(el,tp.content);}
+  else D.set.call(el,h);prev=key}});})();
