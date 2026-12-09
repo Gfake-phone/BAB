@@ -44,8 +44,8 @@ function scNbaSeason(){const S=C.S,me=S.team,tm=T[me],L=S.L,done=S.g>=S.n,st=agg
  const sched=(ui.nbSch?[...Array(S.n).keys()]:[...Array(Math.min(S.n,Math.max(4,S.g+1))).keys()].slice(-4)).map(i=>nbaGame(S,i)).join('');
  const step=tiers.map((n,k)=>`<div class="csStep ${k<tierI?'ok':k===tierI?'on':''}"><span>${k<tierI?'✓':['S','★','✦','HOF'][k]}</span>${k===tierI?`<em>${esc(n).toUpperCase()}</em>`:''}</div>`).join('<b></b>');
  let act='';const pend=S.pend?pendCard(S.pend):cupLine(S);
- if(!S.pend){if(S.g<S.n)act=S.auto?`<button class="btn full csBtn csPause" id="playBtn" onclick="csPause()">⏸ ${CSL('PAUSA','PAUSE')}</button>`
-   :`<button class="btn pri full csBtn" id="playBtn" onclick="csPlay()">▶ ${S.g?CSL('RIPRENDI','RESUME'):CSL('GIOCA LA STAGIONE','PLAY SEASON')}</button>`;
+ if(!S.pend){if(S.g<S.be)act=`<button class="btn pri full csBtn" id="playBtn" onclick="runBlock()">${t('contGames',{a:S.g+1,b:S.be})}</button>`;
+  else if(S.g<S.n)act=`<button class="btn pri full csBtn" id="playBtn" onclick="startBlock()">${t('playNext',{a:S.g+1,b:Math.min(S.g+BLK,S.n)})}</button>`;
   else act=`<button class="btn pri full csBtn" id="playBtn" onclick="startPost()">${CSL('PLAYOFF','PLAYOFFS')}</button>`}
  const confN=tm.conf==='E'?CSL('EST','EAST'):CSL('OVEST','WEST');
  return`<div class="top"><button class="back" onclick="go('home')">‹ ${t('menu')}</button></div>
@@ -82,11 +82,11 @@ const _themeNB=theme;theme=function(){try{if(C&&C.S&&C.S.stage==='reg'&&ui.scree
 /* widen the continuous simulation to NBA seasons; it re-arms by itself after the Cup or All-Star stops */
 function csArm(ms){clearTimeout(csTo);csTo=setTimeout(()=>{csTo=0;csTick()},ms)}
 const csSpeed=S=>window.FAST?5:S.k==='nba'?230:420;
-csPlay=function(){const S=C.S;if(!S||S.stage!=='reg')return;S.auto=true;csTick()};
-csTick=function(){clearTimeout(csTo);csTo=0;const S=C.S;if(!S||!S.auto||S.stage!=='reg'||ui.screen!=='season'||S.pend)return;if(S.g>=S.n){S.auto=false;save();render();return}S.bs=S.g;S.be=S.g+1;runBlock()};
-runBlock=function(){const S=C.S,hub=S&&S.stage==='reg';if(hub){if(!S.auto&&S.g<S.n)S.auto=true;S.be=Math.min(S.n,S.g+1)}
+csPlay=function(){const S=C.S;if(!S||S.k!=='col'||S.stage!=='reg')return;S.auto=true;csTick()};
+csTick=function(){clearTimeout(csTo);csTo=0;const S=C.S;if(!S||!S.auto||S.k!=='col'||S.stage!=='reg'||ui.screen!=='season'||S.pend)return;if(S.g>=S.n){S.auto=false;save();render();return}S.bs=S.g;S.be=S.g+1;runBlock()};
+runBlock=function(){const S=C.S,hub=S&&S.k==='col'&&S.stage==='reg';if(hub){if(!S.auto&&S.g<S.n)S.auto=true;S.be=Math.min(S.n,S.g+1)}
  _rbCS.apply(this,arguments);if(hub&&S.auto&&!S.pend){if(S.g<S.n)csArm(csSpeed(S));else{S.auto=false;save();render()}}};
-function csEnsure(){const S=C.S;if(!S||!S.auto||S.pend||S.stage!=='reg'||csTo)return;csArm(csSpeed(S)+150)}
+function csEnsure(){const S=C.S;if(!S||!S.auto||S.k!=='col'||S.pend||S.stage!=='reg'||csTo)return;csArm(csSpeed(S)+150)}
 
 /* ---------- general polish: page transitions, live number pops, haptics on wins ---------- */
 const _rdNB=render;let lastScr='';render=function(){const r=_rdNB.apply(this,arguments);try{const a=document.getElementById('app');if(a&&ui.screen!==lastScr){a.classList.remove('scrIn');void a.offsetWidth;a.classList.add('scrIn');lastScr=ui.screen}}catch(e){}return r};
