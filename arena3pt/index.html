@@ -1256,7 +1256,13 @@ function updateSlotUI(k){
   d.querySelectorAll('.sl').forEach((r,i) => { const key = TUNES[i][0]; r.querySelector('input').value = s.tune[key]; r.querySelector('.v').textContent = (+s.tune[key]).toFixed(2); });
 }
 buildSlotUI();
-for (const k in ASSET_URLS) if (ASSET_URLS[k]) gltfLoader.load(ASSET_URLS[k], g => setGLB(k, g.scene, ASSET_URLS[k], g.animations), undefined, e => console.warn('GLB non caricato', k, e));
+/* the player model ships as a script (base64) so it can be served anywhere; other slots load as files */
+function loadPlayerScript(){ return new Promise((ok, ko) => { if (window.PLAYER_GLB_B64) return ok(); const sc = document.createElement('script'); sc.src = './player_glb.js'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); }
+for (const k in ASSET_URLS) if (ASSET_URLS[k]){
+  if (k === 'player') loadPlayerScript().then(() => { const bin = atob(window.PLAYER_GLB_B64), u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); window.PLAYER_GLB_B64 = null;
+    gltfLoader.parse(u.buffer, './', g => setGLB(k, g.scene, 'player.glb', g.animations), e => console.warn('GLB non caricato', k, e)); }).catch(e => console.warn('GLB non caricato', k, e));
+  else gltfLoader.load(ASSET_URLS[k], g => setGLB(k, g.scene, ASSET_URLS[k], g.animations), undefined, e => console.warn('GLB non caricato', k, e));
+}
 
 /* ============================================================
    INPUT
