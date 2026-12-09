@@ -531,7 +531,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  function renderPanel(){renderTabs();const it=IT(),tab=state.activeTab;
   if(tab==='body'){const lo=HR[C&&C.pos]||[170,228];
    panel.innerHTML=phead(it?'Corpo, corporatura e ruolo':'Body, build & role',`${state.heightCm} cm · #${state.jerseyNumber}`)+
-    grp(it?'Modello 3D':'3D model',opts([['scan',it?'Dal tuo file':'From your file'],['custom',it?'Personalizzabile':'Customizable']].map(([id,name])=>({id,name})),state.modelKind==='custom'?'custom':'scan','mdl')+
+    grp(it?'Modello 3D':'3D model',opts([['scan',it?'Giocatore 3D':'3D player'],['custom',it?'Personalizzabile':'Customizable']].map(([id,name])=>({id,name})),state.modelKind==='custom'?'custom':'scan','mdl')+
      (state.modelKind!=='custom'?`<p class="c3note">${it?'Sul modello del tuo file puoi cambiare carnagione, capelli, barba, tatuaggi, divisa con nome e numero, scarpe e accessori. Forma del viso, occhi ed espressione valgono solo per il modello personalizzabile.':'On your file\'s model you can change skin, hair, beard, tattoos, kit with name and number, shoes and gear. Face shape, eyes and expression only apply to the customizable model.'}</p>`:''))+
     grp(it?'Carnagione':'Skin tone',sws(SKIN_TONES,state.skinTone,'skin'))+
     grp(it?'Corporatura':'Build',opts(BUILDS,state.build,'build','c3og',x=>x.name,x=>x.id,()=>'<span class="c3oi">💪</span>'))+
@@ -666,15 +666,16 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  var scanMesh=null,scanOn=()=>state.modelKind!=='custom'&&!!scanMesh;
  const SCAN_GROUPS=()=>BG;
  /* joint layout measured on the scanned body (procedural layout kept to switch back) */
- const /* joint layout taken from the bind pose of the user's rigged file */
- RIGPOS={custom:null,scan:BG.slice(1).map((g,i)=>[g,...REST[i+1]])};
+ /* joint layout of the 3-Point Contest player (its own bone lengths, the creator's rest directions) */
+ const PREST=[[-0.0,1.0094,-0.0148],[0.0019,0.126,-0.0095],[-0.0015,0.1624,-0.0187],[-0.0011,0.0658,0.0188],[-0.1118,-0.0781,0.0035],[-0.0706,-0.2386,0.0227],[-0.0563,-0.2675,0.073],[0.1136,-0.0756,0.0012],[0.0712,-0.2394,0.0168],[0.0535,-0.2663,0.0789],[-0.0973,-0.0585,0.0031],[-0.03,-0.4235,-0.0179],[-0.0294,-0.3991,-0.0402],[0.0971,-0.0585,0.0055],[0.0378,-0.4226,-0.0228],[0.0407,-0.3982,-0.0388],[-0.0623,0.1387,-0.0225],[0.0624,0.1379,-0.0233],[-0.0006,0.1112,-0.009],[0.0001,0.1477,-0.0166],[0.0185,-0.0316,0.0253],[0.016,-0.0272,0.021],[0.0159,-0.0341,0.0153],[0.0113,-0.097,0.0544],[0.0139,-0.0299,0.0081],[0.0255,-0.0206,0.0048],[0.007,-0.1102,0.0384],[0.0114,-0.032,0.0022],[0.0244,-0.0224,0.0021],[0.0031,-0.1103,0.0167],[0.0145,-0.0342,0.0007],[0.022,-0.0212,-0.0022],[-0.0038,-0.105,-0.0048],[0.0129,-0.0306,-0.001],[0.0171,-0.0159,-0.0023],[-0.0193,-0.0315,0.0249],[-0.0175,-0.0311,0.0255],[-0.0122,-0.0289,0.0131],[-0.0108,-0.0991,0.0507],[-0.0144,-0.0296,0.0085],[-0.0255,-0.0205,0.0057],[-0.0085,-0.1113,0.0346],[-0.0114,-0.032,0.0025],[-0.024,-0.0229,0.0018],[-0.0042,-0.1152,0.0147],[-0.0116,-0.0311,-0.0],[-0.0221,-0.0211,-0.0019],[0.004,-0.1047,-0.0092],[-0.0124,-0.0308,-0.0008],[-0.0168,-0.0163,-0.0016],[-0.0268,-0.1141,0.131],[0.0229,-0.1105,0.127],[-0.0282,-0.1338,0.0365],[0.0267,-0.1331,0.0394],[0,0.11,-0.02]];
+ const RIGPOS={custom:null,scan:BG.slice(1).map((g,i)=>[g,...PREST[i+1]])};
  RIGPOS.custom=RIGPOS.scan.map(([g])=>[g,g.position.x,g.position.y,g.position.z]);
- let rigNow='custom';function setRig(k){if(rigNow===k)return;rigNow=k;RIGPOS[k].forEach(([g,x,y,z])=>g.position.set(x,y,z));ANK=k==='scan'?0.150:.16}
+ let rigNow='custom';function setRig(k){if(rigNow===k)return;rigNow=k;RIGPOS[k].forEach(([g,x,y,z])=>g.position.set(x,y,z));ANK=k==='scan'?0.1283:.16}
  function applyModelKind(){const on=scanOn();setRig(on?'scan':'custom');if(scanMesh)scanMesh.visible=on;
   /* the scanned skull is smaller than the customizable head: fit hair, headgear and goggles to it */
   const k=on?HFIT.s:1;hairGroup.scale.setScalar(k);hairGroup.position.set(0,on?HFIT.y:0,on?HFIT.z:0);hg.scale.setScalar(.56*k);hg.position.set(0,.03*k+(on?HFIT.y:0),on?HFIT.z:0);
   if(on){headbandMesh.position.set(0,.03,-.012);headbandMesh.scale.set(.8,.98,1);chainMesh.position.set(0,-.045,.022);chainMesh.scale.setScalar(1.08)}else{headbandMesh.position.set(0,.072,.005);headbandMesh.scale.set(.92,1.02,1);chainMesh.position.set(0,.005,.018);chainMesh.scale.setScalar(1)}}
- const HFIT={s:.8,y:-.012,z:-.01};
+ const HFIT={s:.95,y:.056,z:.022};
  const ACC=new Set();function markAcc(){ACC.clear();const g=[rightArmGear.sleeve,rightArmGear.elbowPad,rightArmGear.wristBand,rightArmGear.fsleeve,leftArmGear.sleeve,leftArmGear.elbowPad,leftArmGear.wristBand,
    rightLegObjs.tights,leftLegObjs.tights,rightLegObjs.kneePad,leftLegObjs.kneePad,glassesGroup,chainMesh,bandanaTails];g.forEach(x=>x&&ACC.add(x));
   if(state.hairStyle!=='afro'){ACC.add(hairGroup);hg.children.forEach(c=>{if(c.userData.hair)ACC.add(c)});ACC.add(headbandMesh)}}
@@ -684,8 +685,8 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
     A shader recolours each region live from the creator state, removes/keeps the file's tattoos, projects the creator's tattoo
     designs onto the limbs (same cylinder mapping as the customizable model), prints name/number on the jersey and, for any
     hairstyle other than the file's afro, shrinks the afro to the skull so the creator's hairstyles can sit on the head. */
- const SAVG={"skin": 0.149907, "hair": 0.009146, "jersey": 0.006049, "shorts": 0.004018, "trim": 0.921147, "shoeM": 0.003347, "shoeA": 0.704767, "socks": 0.000607, "headband": 0.004504, "sleeve": 0.001233, "beard": 0.00171},SREF={skin:'#a36b49',hair:'#3b2316',jersey:'#141517',trim:'#f4f4f6',shoeM:'#151619',shoeA:'#f4f5f7',band:'#111111',sleeve:'#16171a',beard:'#3b2316'};
- const SU={uM1:{value:null},uM2:{value:null},uM3:{value:null},uTat:{value:null},uDec:{value:null},uHairCut:{value:0},uFileInk:{value:1},uSkipR:{value:1},uBandOn:{value:1},uSleeveOn:{value:1},uBeardOn:{value:1}};
+ const SAVG={"skin": 0.72294, "hair": 0.72029, "jersey": 0.7335, "shorts": 0.73516, "trim": 0.68058, "shoeM": 0.71279, "shoeA": 0.76101, "socks": 0.86393, "headband": 0.69232, "sleeve": 0.74943, "beard": 0.68088},SREF={skin:'#010203',hair:'#010203',jersey:'#010203',trim:'#010203',shoeM:'#010203',shoeA:'#010203',band:'#010203',sleeve:'#010203',beard:'#010203'};
+ const SU={uM1:{value:null},uM2:{value:null},uM3:{value:null},uTat:{value:null},uDec:{value:null},uHairCut:{value:0},uFileInk:{value:1},uSkipR:{value:1},uBandOn:{value:1},uSleeveOn:{value:1},uBeardOn:{value:1},uBeardK:{value:1}};
  ['Skin','Hair','Jer','Trim','ShoeM','ShoeA','Band','Sleeve','Beard','Text','TatSkin'].forEach(k=>{SU['u'+k]={value:new THREE.Color()};SU['r'+k]={value:new THREE.Color()}});
  const tatCv=document.createElement('canvas');tatCv.width=1024;tatCv.height=768;const tatTex=new THREE.CanvasTexture(tatCv);tatTex.minFilter=THREE.LinearFilter;tatTex.generateMipmaps=false;SU.uTat.value=tatTex;
  const decCv=document.createElement('canvas');decCv.width=1024;decCv.height=256;const decTex=new THREE.CanvasTexture(decCv);decTex.anisotropy=4;SU.uDec.value=decTex;
@@ -695,8 +696,8 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   set('Skin',state.skinTone,SREF.skin);set('Hair',state.hairColor,SREF.hair);set('Jer',j.primary,SREF.jersey);set('Trim',j.trim,SREF.trim);set('ShoeM',sh.main,SREF.shoeM);set('ShoeA',sh.accent,SREF.shoeA);
   const band={headband_black:'#111111',headband_white:'#f4f4f6',headband_gold:'#e5a93b',bandana:'#141615'}[state.headgear];set('Band',band||state.hairColor,SREF.band);
   set('Sleeve',state.armGearLeft==='forearm_white'?'#f1f2f6':'#16171a',SREF.sleeve);set('Beard',state.beardColor||state.hairColor,SREF.beard);set('Text',j.text||'#ffffff');set('TatSkin',state.skinTone);
-  SU.uHairCut.value=cut?1:0;SU.uBandOn.value=!cut&&!!band?1:0;SU.uSleeveOn.value=state.armGearLeft.startsWith('forearm')?1:0;SU.uBeardOn.value=state.beardStyle==='none'?0:1;
-  const keepFile=state.tattoos.rightArm.design==='v0sleeve';SU.uFileInk.value=keepFile?1:0;SU.uSkipR.value=keepFile?1:0;
+  SU.uHairCut.value=cut?1:0;SU.uBandOn.value=!cut&&!!band?1:0;SU.uSleeveOn.value=state.armGearLeft.startsWith('forearm')?1:0;SU.uBeardOn.value=state.beardStyle==='none'?0:1;SU.uBeardK.value={none:0,goatee:1,full_beard:2,chinstrap:3,mustache:4,stubble:5}[state.beardStyle]||0;
+  const keepFile=state.tattoos.rightArm.design==='v0sleeve';SU.uFileInk.value=0;SU.uSkipR.value=0;
   /* tattoo atlas: the creator's zone textures, 4x3 cells */
   const sig=TZ.map(k=>zMat[k].map?zMat[k].map.uuid+(zMat[k].map.version||0):'-').join()+state.skinTone;
   if(sig!==tatSig){tatSig=sig;const x=tatCv.getContext('2d');x.fillStyle=state.skinTone;x.fillRect(0,0,1024,768);TZ.forEach((k,i)=>{const im=zMat[k].map&&zMat[k].map.image;if(im)try{x.drawImage(im,(i%4)*256,Math.floor(i/4)*256,256,256)}catch(e){}});tatTex.needsUpdate=true}
@@ -704,17 +705,23 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   const ds=state.jerseyName+'|'+state.jerseyNumber+'|'+j.id;if(ds!==decSig){decSig=ds;const x=decCv.getContext('2d');x.clearRect(0,0,1024,256);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
    const F=n=>`900 ${n}px "Arial Black","Helvetica Neue",Impact,sans-serif`;x.font=F(210);x.fillText(String(state.jerseyNumber).slice(0,2),256,138);
    x.save();x.translate(768,0);x.scale(1,.5);const nm=String(state.jerseyName||'').toUpperCase().slice(0,12);x.font=F(nm.length>8?70:90);x.fillText(nm,0,70);x.font=F(330);x.fillText(String(state.jerseyNumber).slice(0,2),0,310);x.restore();decTex.needsUpdate=true}}
- function scanCustomize(m,masks){masks.forEach(t=>{t.flipY=true;t.needsUpdate=true});[SU.uM1.value,SU.uM2.value,SU.uM3.value]=masks;
+ function scanCustomize(m,masks){masks.forEach((t,i)=>{t.flipY=true;if(i<2){t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false}t.needsUpdate=true});[SU.uM1.value,SU.uM2.value,SU.uM3.value]=masks;
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,SU);setTimeout(()=>{window.__vs=sh.vertexShader},0);
    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float hairW;\nuniform float uHairCut;\nvarying vec3 vRest;\nvarying float vBone;')
-    .replace('#include <begin_vertex>',`#include <begin_vertex>
+    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+     if(uHairCut>.5&&hairW>.5){vec3 r=vec3(.079,.104,.099);objectNormal=normalize((position-vec3(0.,1.708,-.026))/(r*r));}`).replace('#include <begin_vertex>',`#include <begin_vertex>
      vRest=position;vBone=skinIndex.x;
-     if(uHairCut>.5&&hairW>.5){vec3 c=vec3(0.,1.712,-.012);vec3 d=transformed-c;float L=length(d/vec3(.086,.112,.104));if(L>1.)transformed=c+d/L;}`);
+     if(uHairCut>.5&&hairW>.5){vec3 c=vec3(0.,1.708,-.026);vec3 d=transformed-c;float L=length(d/vec3(.079,.104,.099));if(L>1.)transformed=c+d/L;}`);
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
      uniform sampler2D uM1,uM2,uM3,uTat,uDec;uniform float uHairCut,uFileInk,uSkipR,uBandOn,uSleeveOn,uBeardOn;
      uniform vec3 uSkin,uHair,uJer,uTrim,uShoeM,uShoeA,uBand,uSleeve,uBeard,uText,uTatSkin,rSkin,rHair,rJer,rTrim,rShoeM,rShoeA,rBand,rSleeve,rBeard;
      varying vec3 vRest;varying float vBone;
      float lu(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+     /* beard styles on the contest head: 1 goatee 2 full 3 chinstrap 4 mustache 5 stubble */
+     uniform float uBeardK;
+     float beardK(vec3 p){float ax=abs(p.x),y=p.y;float mus=smoothstep(1.660,1.666,y)*(1.-smoothstep(.03,.038,ax));float chin=1.-smoothstep(1.641,1.648,y);
+      if(uBeardK<.5)return 0.;if(uBeardK<1.5)return max(mus,chin*(1.-smoothstep(.024,.034,ax)));if(uBeardK<2.5)return 1.;
+      if(uBeardK<3.5)return (1.-mus)*max(smoothstep(.036,.048,ax),1.-smoothstep(1.616,1.626,y));if(uBeardK<4.5)return mus;return .42;}
      /* recolour: identity when the target equals the file's own colour, otherwise target x shading (gamma-softened so dark cloth noise isn't blown up) */
      vec3 rc(vec3 c,vec3 t,vec3 r,float avg,float e,float lo,float hi){float k=smoothstep(.0005,.01,dot(abs(t-r),vec3(1.)));vec3 o=t*clamp(pow(max(lu(c),.00001)/avg,e),lo,hi);return mix(c,o,k);}
      vec2 cyl(vec3 p,vec3 a,vec3 b,out float ok){vec3 ab=b-a;float t=dot(p-a,ab)/dot(ab,ab);vec3 q=p-a-ab*t;float ph=atan(q.x,q.z);ok=step(-.05,t)*step(t,1.05);return vec2(fract(ph/6.2831853),1.-clamp(t,0.,1.));}
@@ -722,14 +729,14 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
       if(bn<.5||bn>19.5)return vec3(1.);
       if(abs(bn-1.)<.5||bn>15.5){uv=vec2(fract(atan(p.x,p.z)/6.2831853),clamp((p.y-1.)/.55,0.,1.));ok=1.;cell=1.;}
       else if(abs(bn-2.)<.5||(abs(bn-3.)<.5&&p.y<1.66)){uv=vec2(fract(atan(p.x,p.z)/6.2831853),clamp((p.y-1.55)/.12,0.,1.));ok=1.;cell=0.;}
-      else if(abs(bn-4.)<.5&&uSkipR<.5){uv=cyl(p,vec3(-.168,1.4295,-.0697),vec3(-.2337,1.2075,-.0486),ok);cell=2.;}
-      else if(abs(bn-5.)<.5&&uSkipR<.5){uv=cyl(p,vec3(-.2337,1.2075,-.0486),vec3(-.2815,.9802,.0134),ok);cell=3.;}
-      else if(abs(bn-7.)<.5){uv=cyl(p,vec3(.1593,1.4366,-.0731),vec3(.2254,1.2143,-.0575),ok);cell=4.;}
-      else if(abs(bn-8.)<.5){uv=cyl(p,vec3(.2254,1.2143,-.0575),vec3(.274,.9724,.0142),ok);cell=5.;}
-      else if(abs(bn-10.)<.5){uv=cyl(p,vec3(-.1062,.9527,-.0165),vec3(-.1362,.5294,-.0344),ok);cell=6.;}
-      else if(abs(bn-11.)<.5){uv=cyl(p,vec3(-.1362,.5294,-.0344),vec3(-.1641,.1503,-.0726),ok);cell=7.;}
-      else if(abs(bn-13.)<.5){uv=cyl(p,vec3(.0972,.9513,-.0139),vec3(.135,.5291,-.0367),ok);cell=8.;}
-      else if(abs(bn-14.)<.5){uv=cyl(p,vec3(.135,.5291,-.0367),vec3(.1736,.1512,-.0735),ok);cell=9.;}
+      else if(abs(bn-4.)<.5&&uSkipR<.5){uv=cyl(p,vec3(-0.1728,1.4549,-0.0689),vec3(-0.2434,1.2163,-0.0463),ok);cell=2.;}
+      else if(abs(bn-5.)<.5&&uSkipR<.5){uv=cyl(p,vec3(-0.2434,1.2163,-0.0463),vec3(-0.2996,0.9489,0.0267),ok);cell=3.;}
+      else if(abs(bn-7.)<.5){uv=cyl(p,vec3(0.1774,1.4566,-0.072),vec3(0.2486,1.2172,-0.0552),ok);cell=4.;}
+      else if(abs(bn-8.)<.5){uv=cyl(p,vec3(0.2486,1.2172,-0.0552),vec3(0.3021,0.9508,0.0237),ok);cell=5.;}
+      else if(abs(bn-10.)<.5){uv=cyl(p,vec3(-0.0973,0.9509,-0.0118),vec3(-0.1273,0.5274,-0.0297),ok);cell=6.;}
+      else if(abs(bn-11.)<.5){uv=cyl(p,vec3(-0.1273,0.5274,-0.0297),vec3(-0.1566,0.1283,-0.0699),ok);cell=7.;}
+      else if(abs(bn-13.)<.5){uv=cyl(p,vec3(0.0971,0.9509,-0.0094),vec3(0.135,0.5283,-0.0322),ok);cell=8.;}
+      else if(abs(bn-14.)<.5){uv=cyl(p,vec3(0.135,0.5283,-0.0322),vec3(0.1757,0.13,-0.071),ok);cell=9.;}
       if(cell<0.||ok<.5)return vec3(1.);
       float col=mod(cell,4.),row=floor(cell/4.);uv=clamp(uv,.004,.996);
       vec3 t=texture2D(uTat,vec2((col+uv.x)/4.,1.-(row+1.-uv.y)/3.)).rgb;return clamp(t/max(uTatSkin,vec3(.002)),0.,1.15);}`)
@@ -743,9 +750,9 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
       o=mix(o,rc(c,uJer,rJer,${SAVG.jersey.toFixed(5)},.35,.55,1.5),mk1.b);o=mix(o,rc(c,uJer,rJer,${SAVG.shorts.toFixed(5)},.35,.55,1.5),mk1.a);
       o=mix(o,rc(c,uTrim,rTrim,${SAVG.trim.toFixed(5)},.8,.4,1.1),mk2.r);
       o=mix(o,rc(c,uShoeM,rShoeM,${SAVG.shoeM.toFixed(5)},.35,.55,1.5),mk2.g);o=mix(o,rc(c,uShoeA,rShoeA,${SAVG.shoeA.toFixed(5)},.8,.4,1.1),mk2.b);
-      vec3 bandC=uBandOn>.5?rc(c,uBand,rBand,${SAVG.headband.toFixed(5)},.35,.55,1.5):(uHairCut>.5?uHair*.9:hairC);o=mix(o,bandC,mk3.g);
-      o=mix(o,uSleeveOn>.5?rc(c,uSleeve,rSleeve,${SAVG.sleeve.toFixed(5)},.35,.55,1.5):skinFlat*(.85+.3*clamp(L*8.,0.,1.)),mk3.b);
-      o=mix(o,uBeardOn>.5?rc(c,uBeard,rBeard,${SAVG.beard.toFixed(5)},.45,.5,1.6):skinFlat,mk3.a);
+      vec3 bandC=uBandOn>.5?rc(c,uBand,rBand,${SAVG.headband.toFixed(5)},.35,.55,1.5):(uHairCut>.5?skinC:hairC);o=mix(o,bandC,mk3.g);
+      o=mix(o,uSleeveOn>.5?rc(c,uSleeve,rSleeve,${SAVG.sleeve.toFixed(5)},.35,.55,1.5):skinC,mk3.b);
+      o=mix(o,rc(c,uBeard,rBeard,${SAVG.beard.toFixed(5)},.45,.5,1.6),mk3.a*beardK(vRest));
       if(uHairCut>.5)o=mix(o,uHair*clamp(.7+L*4.,.6,1.2),mk1.g);
       /* creator tattoos on skin (and on the bare forearm when the sleeve is off) */
       float sk=clamp(mk1.r+mk3.b*(1.-uSleeveOn),0.,1.);o=mix(o,o*tatF(vRest,floor(vBone+.5)),sk);
@@ -755,19 +762,19 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
        else if(vRest.z<-.02&&vRest.y>1.12&&vRest.y<1.47)du=vec2(.5+(-vRest.x+.17)/.34*.5,(vRest.y-1.12)/.35);
        if(du.x>=0.){float a=texture2D(uDec,du).a;o=mix(o,uText*.95,a*jw);}}
       diffuseColor.rgb=o;}`)};
-  m.customProgramCacheKey=()=>'scanC1';scanSync()}
- (function loadScan(){const base=(typeof location!=='undefined'?'':'');Promise.all([new Promise((ok,ko)=>{const fin=()=>{const b=atob(window.HOOP_MESH_B64||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);window.HOOP_MESH_B64=null;u.length?ok(u.buffer):ko()};
-     if(window.HOOP_MESH_B64)return fin();const sc=document.createElement('script');sc.src='model/hoop_mesh.js';sc.onload=fin;sc.onerror=ko;document.head.appendChild(sc);const sa=document.createElement('script');sa.src='model/hoop_anims.js';document.head.appendChild(sa)}),
-   new Promise((ok,ko)=>new THREE.TextureLoader().load('model/hoop_d.jpg',ok,undefined,ko)),new Promise((ok,ko)=>new THREE.TextureLoader().load('model/hoop_n.jpg',ok,undefined,ko)),...[1,2,3].map(i=>new Promise((ok,ko)=>new THREE.TextureLoader().load('model/mask'+i+'.png',ok,undefined,ko)))]).then(([buf,tD,tN,k1,k2,k3])=>{
+  m.customProgramCacheKey=()=>'scanPG1';scanSync()}
+ (function loadScan(){const base=(typeof location!=='undefined'?'':'');Promise.all([new Promise((ok,ko)=>{const fin=()=>{const b=atob(window.PG_MESH_B64||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);window.PG_MESH_B64=null;u.length?ok(u.buffer):ko()};
+     if(window.PG_MESH_B64)return fin();const sc=document.createElement('script');sc.src='model/pg_mesh.js';sc.onload=fin;sc.onerror=ko;document.head.appendChild(sc);const sa=document.createElement('script');sa.src='model/hoop_anims.js';document.head.appendChild(sa)}),
+   new Promise((ok,ko)=>new THREE.TextureLoader().load('model/pg_d.jpg',ok,undefined,ko)),new Promise((ok,ko)=>new THREE.TextureLoader().load('model/pg_n.jpg',ok,undefined,ko)),...[1,2,3].map(i=>new Promise((ok,ko)=>new THREE.TextureLoader().load('model/pg_mask'+i+'.png',ok,undefined,ko)))]).then(([buf,tD,tN,k1,k2,k3])=>{
    const h=new Uint32Array(buf,0,4),nv=h[1],nf=h[2];let o=16;const take=(T,n,sz)=>{const a=new T(buf,o,n);o+=n*sz;o+=(4-o%4)%4;return a};
    const P=take(Float32Array,nv*3,4),N=take(Int16Array,nv*3,2),U=take(Float32Array,nv*2,4),I=take(Uint16Array,nf*3,2),SI=take(Uint8Array,nv*4,1),SW=take(Uint8Array,nv*4,1),HW=o+nv<=buf.byteLength?take(Uint8Array,nv,1):new Uint8Array(nv);
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
    g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4,true));g.setIndex(new THREE.BufferAttribute(I,1));g.setAttribute('hairW',new THREE.BufferAttribute(HW,1,false));
    tD.encoding=THREE.sRGBEncoding;tD.anisotropy=4;tD.flipY=true;tN.flipY=true;
-   const m=new THREE.MeshStandardMaterial({map:tD,normalMap:tN,normalScale:new THREE.Vector2(.8,.8),roughness:.62,metalness:0,envMapIntensity:.5,skinning:true,side:THREE.DoubleSide});scanCustomize(m,[k1,k2,k3]);
+   const m=new THREE.MeshStandardMaterial({map:tD,normalMap:tN,normalScale:new THREE.Vector2(1,1),roughness:.66,metalness:0,envMapIntensity:.5,skinning:true,side:THREE.DoubleSide});scanCustomize(m,[k1,k2,k3]);
    const mesh=new THREE.SkinnedMesh(g,m);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
    /* bind in the rest pose with the scanned joint layout */
-   const keep=rigNow,bs=bodyRig.scale.clone(),br=bodyRig.rotation.clone();resetPose();hips.position.set(-0.0056,1.0132,-0.0197);bodyRig.scale.set(1,1,1);setRig('scan');
+   const keep=rigNow,bs=bodyRig.scale.clone(),br=bodyRig.rotation.clone();resetPose();hips.position.set(...PREST[0]);bodyRig.scale.set(1,1,1);setRig('scan');
    const ss=[rightArm.shoulder,leftArm.shoulder].map(x=>x.scale.clone());rightArm.shoulder.scale.set(1,1,1);leftArm.shoulder.scale.set(1,1,1);
    const bones=SCAN_GROUPS().map(gr=>{const b=new THREE.Bone();gr.add(b);return b});bodyRig.add(mesh);
    let top=bodyRig;while(top.parent)top=top.parent;top.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));
@@ -932,7 +939,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    else{const f=ss((t-.84)/.16);hand(rightArm,-.3,mix(1.85,.95,f)+(hy-1),zf+mix(.4,.12,f),true);rightArm.wrist.rotation.set(.2,0,0);ballLocal(mix(bx,-.05,f),mix(by,R,f*f),mix(bz,zf+.55,f))}
    if(t<.3)hold(leftArm,false,[bx,by,bz],[-1,-.1,0],[0,-.4,1],[.8,-.3,-.4]);else{const f=ss((t-.3)/.15);leftArm.shoulder.rotation.set(mix(-.6,.35,f),0,mix(.3,.75,f));leftArm.elbow.rotation.set(-.55,0,0)}
    look(0,2.7,3.2,.6)}}
- const CAMS={full:[V(0,1.05,4.35),V(0,.78,0)],threeQuarter:[V(2.55,1.15,3.45),V(0,.8,0)],side:[V(4.1,1.05,0),V(0,.8,0)],low:[V(.95,.4,3.5),V(0,1,0)],face:[V(0,1.76,.92),V(0,1.73,0)],tattoos:[V(0,1.3,2.05),V(0,1.2,0)],_hR:[V(-.45,1.3,1.0),V(-.5,1.22,0)],_mid:[V(.9,1.25,2.3),V(0,1.05,0)],_hR2:[V(-.55,.95,.6),V(-.28,.87,.05)],_hL2:[V(.65,1.15,.7),V(.3,1.0,.08)],_low:[V(.5,.75,2.0),V(-.1,.6,0)],_hL:[V(.45,1.0,1.0),V(.32,.95,0)]};
+ const CAMS={full:[V(0,1.05,4.35),V(0,.78,0)],threeQuarter:[V(2.55,1.15,3.45),V(0,.8,0)],side:[V(4.1,1.05,0),V(0,.8,0)],low:[V(.95,.4,3.5),V(0,1,0)],face:[V(0,1.76,.92),V(0,1.73,0)],tattoos:[V(0,1.3,2.05),V(0,1.2,0)],_hR:[V(-.45,1.3,1.0),V(-.5,1.22,0)],_face:[V(0,1.72,.8),V(0,1.68,0)],_faceS:[V(.65,1.74,.5),V(0,1.68,0)],_back:[V(.2,1.5,-2.4),V(0,1.1,0)],_torso:[V(0,1.35,1.3),V(0,1.3,0)],_mid:[V(.9,1.25,2.3),V(0,1.05,0)],_hR2:[V(-.55,.95,.6),V(-.28,.87,.05)],_hL2:[V(.65,1.15,.7),V(.3,1.0,.08)],_low:[V(.5,.75,2.0),V(-.1,.6,0)],_hL:[V(.45,1.0,1.0),V(.32,.95,0)]};
  const camT=V(0,1,0),camL=V(0,1,0);
  /* free zoom: buttons, pinch with two fingers, mouse wheel (1 = preset framing) */
  var zoomF=1;const setZoom=z=>{zoomF=Math.min(3,Math.max(.55,z));const h=$('c3hint');if(h){h.textContent='🔍 '+Math.round(zoomF*100)+'%';clearTimeout(h._t);h._t=setTimeout(()=>h.textContent=IT()?'Trascina o tocca i punti sul corpo':'Drag or tap the body points',1400)}};
@@ -1017,7 +1024,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   state.currentAnim={dribble:'idle',spin:'stance'}[state.currentAnim]||state.currentAnim||'stance';state.activeTab=state.activeTab||'body';applyCharacterState();renderPanel();setCrt(!!state.crtEnabled);
   root.querySelectorAll('.c3chip').forEach(c=>c.classList.toggle('on',c.dataset.anim===state.currentAnim))}
  let loadedFor=null;
- C3={root,applyPreset,_cam(m){state.cameraMode=m},_scan:()=>scanMesh,_st:()=>state,_su:()=>SU,mount(slot){if(loadedFor!==(C&&C.id)){loadedFor=C&&C.id;load()}slot.appendChild(root);$('c3hint').textContent=IT()?'Trascina o tocca i punti sul corpo':'Drag, or tap the dots on the body';
+ C3={root,applyPreset,_cam(m){state.cameraMode=m},_scan:()=>scanMesh,_st:()=>state,_apply:()=>applyCharacterState(),_su:()=>SU,mount(slot){if(loadedFor!==(C&&C.id)){loadedFor=C&&C.id;load()}slot.appendChild(root);$('c3hint').textContent=IT()?'Trascina o tocca i punti sul corpo':'Drag, or tap the dots on the body';
    renderTabs();resize();if(!raf){clock.getDelta();animate()}},
   sync,reload(){loadedFor=null},get state(){return state}};
  return C3}
