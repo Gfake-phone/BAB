@@ -69,7 +69,7 @@ function c3make(){
   <div class="c3zm"><button class="c3ib" id="c3zin" title="Zoom +" aria-label="Zoom +">＋</button><button class="c3ib" id="c3zout" title="Zoom −" aria-label="Zoom −">－</button></div>
   <div id="c3cv"></div>
   ${[['hair','hair',''],['face','face',''],['neck','tattoos','neck'],['chest','tattoos','chest'],['torso','body',''],['armR','tattoos','rightArm'],['armL','tattoos','leftArm'],['legR','tattoos','rightLeg'],['legL','tattoos','leftLeg'],['shoes','gear','']].map(([id,tab,z])=>`<div class="c3hs${z?' tat':''}" id="c3hs-${id}" data-tab="${tab}"${z?` data-zone="${z}"`:''}></div>`).join('')}
-  <div class="c3anims" id="c3anims">${[['stance','🧍 Posa'],['idle','🏀 Palleggio'],['crossover','⚡ Crossover'],['jumpshot','🎯 Tiro'],['dunk','💥 Schiacciata'],['stepback','↩️ Step-back'],['celebrate','🎉 Esultanza'],['gesture','🙌 Gesti'],['run','🏃 Corsa'],['turnaround','↻ 360°']].map(([k,l],i)=>`<button class="c3chip${i?'':' on'}" data-anim="${k}">${l}</button>`).join('')}</div>
+  <div class="c3anims" id="c3anims">${[['stance','🧍 Posa'],['idle','🏀 Palleggio'],['crossover','⚡ Crossover'],['jumpshot','🎯 Tiro'],['dunk','💥 Schiacciata'],['stepback','↩️ Step-back'],['celebrate','🎉 Esultanza'],['bball','🏀 Basket'],['walk','🚶 Camminata'],['run2','🏃 Corsa'],['gesture','🙌 Gesti'],['run','🏃 Corsa 2'],['turnaround','↻ 360°']].map(([k,l],i)=>`<button class="c3chip${i?'':' on'}" data-anim="${k}">${l}</button>`).join('')}</div>
   <div class="c3tlr"><button class="c3ib" id="c3play">⏸</button><input id="c3tl" type="range" min="0" max="1" step="0.002" value="0"><button class="c3ib" id="c3spd">1x</button></div></div>
   <div class="c3tabs" id="c3tabs"></div>
   <div class="c3panel" id="c3panel"></div>
@@ -621,7 +621,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
 
  /* ---- animation engine (reference pose + 5 moves), timeline, speed ---- */
  const clock=new THREE.Clock();let raf=0,at=0,playing=true,speed=1;
- const ANIMS=['stance','idle','crossover','jumpshot','dunk','stepback','celebrate','gesture','run','turnaround'],ADUR={turnaround:5,jumpshot:2.8,stepback:2.9,celebrate:3.2,stance:3.2,gesture:8.87,run:.633};
+ const ANIMS=['stance','idle','crossover','jumpshot','dunk','stepback','celebrate','gesture','run','bball','walk','run2','turnaround'],ADUR={bball:2.967,walk:1.033,run2:.633,turnaround:5,jumpshot:2.8,stepback:2.9,celebrate:3.2,stance:3.2,gesture:8.87,run:.633};
  const tmp=new THREE.Vector3();
  function ballAt(jnt,x,y,z){jnt.updateWorldMatrix(true,false);tmp.set(x,y,z);jnt.localToWorld(tmp);ballMesh.position.copy(tmp)}
  function ballLocal(x,y,z){bodyRig.updateWorldMatrix(true,false);tmp.set(x,y,z);bodyRig.localToWorld(tmp);ballMesh.position.copy(tmp)}
@@ -852,17 +852,24 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
  /* Catmull-Rom between the 4 nearest frames (quaternions kept in one hemisphere, then renormalised): no visible steps between 30 fps keys */
  const cr=(p0,p1,p2,p3,f)=>{const f2=f*f,f3=f2*f;return .5*((2*p1)+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f2+(-p0+3*p1-3*p2+p3)*f3)};
- function playClip(c,t){spDist=true;rightArm.fset=leftArm.fset=true;const F=c.frames,n=F.length,loop=c===(window.HOOP_ANIMS||{}).run,x=cl(t,0,1)*(n-1),i=Math.min(n-2,Math.floor(x)),f=x-i,js=CLIPJ();
+ function playClip(c,t){spDist=true;rightArm.fset=leftArm.fset=true;const F=c.frames,n=F.length,loop=[(window.HOOP_ANIMS||{}).run,(window.HOOP_ANIMS||{}).run2,(window.HOOP_ANIMS||{}).walk].includes(c),x=cl(t,0,1)*(n-1),i=Math.min(n-2,Math.floor(x)),f=x-i,js=CLIPJ();
   const at=k=>F[loop?((k%(n-1))+(n-1))%(n-1):Math.max(0,Math.min(n-1,k))],a0=at(i-1),a=at(i),b=at(i+1),b1=at(i+2);
   hips.position.set(cr(a0[0],a[0],b[0],b1[0],f),cr(a0[1],a[1],b[1],b1[1],f),cr(a0[2],a[2],b[2],b1[2],f));
   js.forEach((j,k)=>{const o=3+k*4,sg=(r)=>(r[o]*a[o]+r[o+1]*a[o+1]+r[o+2]*a[o+2]+r[o+3]*a[o+3])<0?-1:1,s0=sg(a0),s1=sg(b),s2=sg(b1);
    _qa.set(cr(s0*a0[o],a[o],s1*b[o],s2*b1[o],f),cr(s0*a0[o+1],a[o+1],s1*b[o+1],s2*b1[o+1],f),cr(s0*a0[o+2],a[o+2],s1*b[o+2],s2*b1[o+2],f),cr(s0*a0[o+3],a[o+3],s1*b[o+3],s2*b1[o+3],f)).normalize();j.quaternion.copy(_qa)})}
  function girdleFK(){[[rightArm,true],[leftArm,false]].forEach(([a,isR])=>{if(!a.clav||a.clav.rotation.z||a.clav.rotation.y)return;bodyRig.updateWorldMatrix(true,true);
    a.wrist.getWorldPosition(_gv);bodyRig.worldToLocal(_gv);const keep=a.shoulder.quaternion.clone();girdle(a,isR,_gv.x,_gv.y,_gv.z);a.shoulder.quaternion.copy(keep)})}
+ /* the shot from the file: the ball sits between the hands (in front of the palms) until the release, then flies on with backspin */
+ const _w1=new THREE.Vector3(),_w2=new THREE.Vector3(),_bf=new THREE.Vector3();let bbRel=null;
+ function bballBall(t){const REL=.44;bodyRig.updateWorldMatrix(true,true);rightArm.wrist.getWorldPosition(_w1);leftArm.wrist.getWorldPosition(_w2);bodyRig.worldToLocal(_w1);bodyRig.worldToLocal(_w2);
+  const s=bodyRig.scale.y;
+  if(t<REL){const d=_w1.distanceTo(_w2);_bf.addVectors(_w1,_w2).multiplyScalar(.5);const up=_w1.y>1.5;_bf.y+=up?.1:.02;_bf.z+=up?.04:.13;
+   ballMesh.visible=d<.55;ballLocal(_bf.x,_bf.y*1,_bf.z);bbRel={x:_bf.x,y:_bf.y,z:_bf.z};ballSpin=0}
+  else{if(!bbRel)return;const f=(t-REL)/(1-REL);ballMesh.visible=f<.75;ballLocal(bbRel.x,bbRel.y+f*2.6-f*f*1.7,bbRel.z+f*3.6);if(t-REL<.03)ballSpin=-16}}
  function pose(t,anim){resetPose();ballMesh.visible=anim!=='none';ballMesh.scale.set(1,1,1);const R=.122;
   if(anim==='stepback'){const back=ss((t-.17)/.21)*-.44;bodyRig.position.z=back;if(t<.42){stepPose(t,back,R);return}t=.2+(t-.42)/.58*.8;anim='jumpshot'}
   if(anim==='celebrate'){celebratePose(t,R);return}
-  if((anim==='gesture'||anim==='run')){const c=window.HOOP_ANIMS&&window.HOOP_ANIMS[anim];if(c){playClip(c,t);ballMesh.visible=false;return}stanceBody(t);ballLocal(.31,.99,.08);return}
+  if(/^(gesture|run|bball|walk|run2)$/.test(anim)){const c=window.HOOP_ANIMS&&window.HOOP_ANIMS[anim];if(c){playClip(c,t);ballMesh.visible=false;if(anim==='bball')bballBall(t);return}stanceBody(t);ballLocal(.31,.99,.08);return}
   if(anim==='stance'||anim==='none'){lookCam=anim==='stance';stanceBody(t);lookCam=false;ballLocal(.31,.99,.08)}
   else if(anim==='turnaround'){bodyRig.rotation.y=t*Math.PI*2;stanceBody(t*3);ballLocal(.31,.99,.08)}
   else if(anim==='idle'){/* triple-threat-low dribble: 3 bounces per loop, ball pushed down from the fingertips, knees load with each push */
@@ -956,7 +963,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   playerRoot.rotation.y+=(targetRotY-playerRoot.rotation.y)*.12;const hs=state.heightCm/196,[cp,lk]=CAMS[state.cameraMode]||CAMS.full;
   camT.set(cp.x*hs,cp.y*hs,cp.z*hs);if(zoomF!==1){const L=V(lk.x,lk.y*hs,lk.z);camT.sub(L).multiplyScalar(1/zoomF).add(L)}camL.lerp(V(lk.x,lk.y*hs,lk.z),.12);camera.position.lerp(camT,.1);camera.lookAt(camL);
   if(state.currentAnim!==lastAnim){if(lastAnim)xfStart();lastAnim=state.currentAnim}
-  applyModelKind();pose(at,state.currentAnim);distSpine();twistUpdate();if(!rightArm.fset)fingers(rightArm,true,.24,.14,.2);if(!leftArm.fset)fingers(leftArm,false,.24,.14,.2);if(!/gesture|run/.test(state.currentAnim))girdleFK();xfApply(dt);springApply(dt,playing);adaptQuality(dt);hairUpdate(dt);
+  applyModelKind();pose(at,state.currentAnim);distSpine();twistUpdate();if(!rightArm.fset)fingers(rightArm,true,.24,.14,.2);if(!leftArm.fset)fingers(leftArm,false,.24,.14,.2);if(!/gesture|run|bball|walk/.test(state.currentAnim))girdleFK();xfApply(dt);springApply(dt,playing);adaptQuality(dt);hairUpdate(dt);
   /* camera rides up with jumps so the head stays in frame */
   {const lift=Math.max(0,hips.position.y-1.03)*.75*hs;camFollow+=(lift-camFollow)*.15;camera.position.y+=camFollow*.12;camL.y+=camFollow*.08}
   /* ball spin from its motion (rolling-style), plus shot backspin */
