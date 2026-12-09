@@ -621,7 +621,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
 
  /* ---- animation engine (reference pose + 5 moves), timeline, speed ---- */
  const clock=new THREE.Clock();let raf=0,at=0,playing=true,speed=1;
- const ANIMS=['stance','idle','crossover','jumpshot','dunk','stepback','celebrate','gesture','run','turnaround'],ADUR={turnaround:5,stepback:2.9,celebrate:3.2,stance:3.2,gesture:8.87,run:.633};
+ const ANIMS=['stance','idle','crossover','jumpshot','dunk','stepback','celebrate','gesture','run','turnaround'],ADUR={turnaround:5,jumpshot:2.8,stepback:2.9,celebrate:3.2,stance:3.2,gesture:8.87,run:.633};
  const tmp=new THREE.Vector3();
  function ballAt(jnt,x,y,z){jnt.updateWorldMatrix(true,false);tmp.set(x,y,z);jnt.localToWorld(tmp);ballMesh.position.copy(tmp)}
  function ballLocal(x,y,z){bodyRig.updateWorldMatrix(true,false);tmp.set(x,y,z);bodyRig.localToWorld(tmp);ballMesh.position.copy(tmp)}
@@ -832,7 +832,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
   /* feet: planted (body moves over them) -> lifted and carried -> planted at the new spot */
   const fz=-back+(-.44)*hop,lift=Math.sin(Math.PI*hop)*.06;foot(rightLeg,-.21,ANK+lift,fz-.05,-.3,lift*3,true);foot(leftLeg,.2,ANK+lift*.8,fz+.15+(1-hop)*.04,.1,lift*3,false);
   const ph=cl(t/.17),hb=.8;let by=ph<.4?hb-(hb-R)*Math.pow(ph/.4,2):R+(hb-R)*(1-Math.pow(1-(ph-.4)/.6,2));
-  const g=ss((t-.2)/.2);let bx=mix(-.3,-.1,g),bz=mix(.3,.32,g);by=mix(by,1.0,g);ballLocal(bx,by,bz);
+  const g=ss((t-.2)/.2);let bx=mix(-.3,-.03,g),bz=mix(.3,.33,g);by=mix(by,1.25,g);ballLocal(bx,by,bz);
   hold(rightArm,true,[bx,g>0?by:Math.max(by,hb-.2),bz],nmix([.12,-1,0],[1,-.1,0],g),nmix([.05,-.2,1],[0,-.4,1],g),[-.7,.1,-.8]);
   if(g<.05){hand(leftArm,.14,1.12,.42,false,.9,-.6,-.3);leftArm.wrist.rotation.set(-.15,0,.45)}else hold(leftArm,false,[bx,by,bz],[-1,-.1,0],[0,-.4,1],[.9,-.4,-.2],(1-g)*.25);look(0,1.5,4,1)}
  /* celebration: load, hop with a fist pump, land, double-biceps flex with a roar, settle */
@@ -860,7 +860,7 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
  function girdleFK(){[[rightArm,true],[leftArm,false]].forEach(([a,isR])=>{if(!a.clav||a.clav.rotation.z||a.clav.rotation.y)return;bodyRig.updateWorldMatrix(true,true);
    a.wrist.getWorldPosition(_gv);bodyRig.worldToLocal(_gv);const keep=a.shoulder.quaternion.clone();girdle(a,isR,_gv.x,_gv.y,_gv.z);a.shoulder.quaternion.copy(keep)})}
  function pose(t,anim){resetPose();ballMesh.visible=anim!=='none';ballMesh.scale.set(1,1,1);const R=.122;
-  if(anim==='stepback'){const back=ss((t-.17)/.21)*-.44;bodyRig.position.z=back;if(t<.42){stepPose(t,back,R);return}t=.05+(t-.42)/.58*.95;anim='jumpshot'}
+  if(anim==='stepback'){const back=ss((t-.17)/.21)*-.44;bodyRig.position.z=back;if(t<.42){stepPose(t,back,R);return}t=.2+(t-.42)/.58*.8;anim='jumpshot'}
   if(anim==='celebrate'){celebratePose(t,R);return}
   if((anim==='gesture'||anim==='run')){const c=window.HOOP_ANIMS&&window.HOOP_ANIMS[anim];if(c){playClip(c,t);ballMesh.visible=false;return}stanceBody(t);ballLocal(.31,.99,.08);return}
   if(anim==='stance'||anim==='none'){lookCam=anim==='stance';stanceBody(t);lookCam=false;ballLocal(.31,.99,.08)}
@@ -883,23 +883,32 @@ mouth.scale.set(.85,.5,.6);mouth.position.z=.089;
    /* each hand meets the ball on its outer-top side; when free it waits low at its side with the same orientation */
    const cR=[mix(rx,bx,contactR),mix(ry-.05,by,contactR),mix(rz,bz,contactR)],cL=[mix(lx,bx,contactL),mix(ry-.05,by,contactL),mix(rz,bz,contactL)];
    hold(rightArm,true,cR,[.7,-.62,.1],[.1,-.25,1],[-.8,0,-.6],(1-contactR)*.02);hold(leftArm,false,cL,[-.7,-.62,.1],[-.1,-.25,1],[.8,0,-.6],(1-contactL)*.02);ballLocal(bx,by,bz);look(bx*.2,1.4,4,1)}
-  else if(anim==='jumpshot'){/* gather -> dip -> rise -> release near the apex -> held follow-through -> soft landing */
-   const tr=.6;let hy,air=0;
-   if(t<.28)hy=mix(1.0,.85,ss(t/.28));else if(t<.42)hy=mix(.85,1.03,ss((t-.28)/.14));else if(t<.82){const p=(t-.42)/.4;air=Math.sin(p*Math.PI)*.34;hy=1.03+air}else{const p=(t-.82)/.18;hy=p<.4?mix(1.03,.9,ss(p/.4)):mix(.9,1.0,ss((p-.4)/.6))}
-   const dip=cl((1.02-hy)/.2,0,1);crouch(dip,mix(-.03,.28,dip));hips.position.y=hy;hips.rotation.y=-.12;spine.rotation.y=.1;
-   const toe=t>.36&&t<.84?ss((t-.36)/.06)*(1-ss((t-.78)/.06)):0,tuck=air>0?ss(air/.2)*.06:0;
-   const drift=air>0?ss(air/.3)*.06:0;foot(rightLeg,-.12,ANK+air+toe*.05+tuck,-.02+drift-tuck*.4,-.15,toe*.75,true);foot(leftLeg,.13,ANK+air+toe*.05+tuck*.8,.07+drift-tuck*.3,.12,toe*.75,false);
-   /* ball path: hip pocket -> set point above the forehead -> release */
-   const g=ss(t/.4),set=ss((t-.34)/.24);let bx=mix(-.1,-.15,g),by=mix(.98,1.58,g)+set*.17+(hy-1.0),bz=mix(.32,.27,g)-set*.02;
-   if(t<tr){ballLocal(bx,by,bz);const s2=ss((t-.12)/.3);
-     /* gather: both palms on the sides -> set: shooting palm under/behind the ball, fingers up; guide hand on the side */
-     hold(rightArm,true,[bx,by,bz],nmix([1,-.1,0],[.05,.72,.69],s2),nmix([0,-.4,1],[0,.69,-.72],s2),nmix([-.8,-.3,-.5],[-.15,-.6,.8],s2));
-     hold(leftArm,false,[bx,by,bz],nmix([-1,-.1,0],[-1,-.05,.05],s2),nmix([0,-.4,1],[0,1,.15],s2),[.9,-.4,-.2])}
-   else{const f=(t-tr)/(1-tr),hold=1-ss((t-.86)/.14);
-     hand(rightArm,mix(-.27,-.14,hold),mix(.98,2.08,hold)+(hy-1.0)*hold,mix(.1,.36,hold),true,mix(-.5,-.25,hold),mix(0,-.6,hold),mix(-1,.75,hold));rightArm.wrist.rotation.set(mix(.15,1.1,hold),0,0);
-     hand(leftArm,mix(.27,.2,hold),mix(.98,1.75,hold)+(hy-1.0)*hold,mix(.1,.2,hold),false,mix(.5,.9,hold),mix(0,-.4,hold),mix(-1,-.2,hold));leftArm.wrist.rotation.set(.1*(1-hold),0,-.6*hold);
-     ballLocal(-.1,1.78+hy-1+f*1.6-f*f*.9,.3+f*1.9);ballSpin=-14}
-   look(0,2.6,4,.5)}
+  else if(anim==='jumpshot'){/* square stance, ball in both hands at the chest -> knee bend -> straight-up jump lifting the ball over the head ->
+     at the apex the right wrist flicks the ball forward and up -> soft two-foot landing with the right arm held high (gooseneck follow-through) */
+   const T1=.14,T2=.32,TO=.42,TA=.58,TL=.76,REL=.575;let hy=1.0,air=0;
+   if(t<T1)hy=1.0;else if(t<T2)hy=mix(1.0,.85,ss((t-T1)/(T2-T1)));else if(t<TO)hy=mix(.85,1.03,ss((t-T2)/(TO-T2)));
+   else if(t<TL){const p=(t-TO)/(TL-TO);air=Math.sin(p*Math.PI)*.33;hy=1.03+air}else{const p=(t-TL)/(1-TL);hy=p<.3?mix(1.03,.88,ss(p/.3)):mix(.88,1.0,ss((p-.3)/.5))}
+   const dip=cl((1.02-hy)/.2,0,1);crouch(dip,mix(.02,.2,dip));hips.position.y=hy;hips.position.z=-dip*.08;hips.rotation.y=-.06;spine.rotation.y=.05;
+   if(air>0)spine.rotation.x-=.05*ss(air/.2);
+   /* feet: flat, toes push off at take-off and touch first on landing; legs tuck a little in the air; no drift, straight up */
+   const toe=t>TO-.04&&t<TL+.02?ss((t-(TO-.04))/.05)*(1-ss((t-(TL-.05))/.06)):0,tuck=air>0?ss(air/.2)*.05:0;
+   foot(rightLeg,-.13,ANK+air+toe*.05+tuck,-.03-tuck*.3,-.1,toe*.8,true);foot(leftLeg,.13,ANK+air+toe*.05+tuck,.04-tuck*.3,.1,toe*.8,false);
+   const dy=hy-1;
+   if(t<REL){/* ball path: chest -> lowered with the dip -> over the head (shooting pocket on the right side) -> pushed forward/up by the flick */
+     const lift=ss((t-(T2-.02))/(TA-T2-.02)),flick=ss((t-(REL-.045))/.045);
+     let bx=mix(-.02,-.09,lift),by=mix(t<T2?mix(1.3,1.2,ss((t-T1)/(T2-T1))):1.2,2.02,lift)+dy+flick*.08,bz=mix(.33,.17,lift)+flick*.1;
+     ballLocal(bx,by,bz);
+     /* both palms on the sides at the chest; as it rises the right palm rolls under/behind the ball, fingers up; at release the wrist snaps forward */
+     const nR=flick>0?nmix([.05,.72,.69],[0,.25,.97],flick):nmix([1,-.15,.05],[.05,.72,.69],lift),dR=flick>0?nmix([0,.69,-.72],[0,.97,-.25],flick):nmix([0,-.35,1],[0,.69,-.72],lift);
+     hold(rightArm,true,[bx,by,bz],nR,dR,nmix([-.9,-.4,-.3],[-.3,-.6,.75],lift));
+     hold(leftArm,false,[bx,by,bz],nmix([-1,-.15,.05],[-1,-.05,.05],lift),nmix([0,-.35,1],[0,1,.15],lift),[.9,-.4,-.2],flick*.03)}
+   else{/* follow-through: right arm extended high, wrist folded down (gooseneck), fingers relaxed; guide hand peels off and stays up by the head */
+     const k=ss((t-REL)/.05),f=(t-REL)/(1-REL),relax=ss((t-.93)/.07);
+     hand(rightArm,mix(-.1,-.13,k),mix(2.0,2.13,k)+dy*(1-relax*.5),mix(.24,.42,k),true,-.35,-.55,.7);rightArm.wrist.rotation.set(mix(-.2,1.15,k),0,0);
+     fingers(rightArm,true,mix(.2,.55,k),.25,.3);
+     hand(leftArm,mix(.04,.26,k),mix(1.98,1.72,k)+dy*(1-relax*.5),mix(.18,.22,k),false,.9,-.4,-.2);leftArm.wrist.rotation.set(0,0,-.5*k);fingers(leftArm,false,.35,.2,.5);
+     ballLocal(-.1,2.1+dy*0+f*2.4-f*f*1.5,.27+f*3.4);if(t-REL<.02)ballSpin=-16}
+   look(0,2.9,4.5,.75)}
   else if(anim==='dunk'){/* two-step gather, left-knee drive, ball cocked behind the head, tomahawk slam, landing */
    let hy,air=0;const zf=mix(-.3,.35,ss(t/.75));
    if(t<.22)hy=mix(1.0,.84,ss(t/.22));else if(t<.32)hy=mix(.84,1.05,ss((t-.22)/.1));else if(t<.8){const p=(t-.32)/.48;air=Math.sin(p*Math.PI)*.38;hy=1.05+air}else{const p=(t-.8)/.2;hy=p<.45?mix(1.05,.86,ss(p/.45)):mix(.86,1.0,ss((p-.45)/.55))}
