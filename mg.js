@@ -39,7 +39,13 @@ function resetBar(ms){const b=document.getElementById('tb');if(!b)return;b.style
 /* ---------- framework ---------- */
 const MG={tm:[],raf:0,tap:null};
 const later=(f,ms)=>{const id=setTimeout(f,ms);MG.tm.push(id);return id};
-function mgClear(){MG.tm.forEach(clearTimeout);MG.tm=[];cancelAnimationFrame(MG.raf);MG.raf=0;MG.tap=null;MG.pad=null;if(typeof g3stop==='function')g3stop()}
+function mgClear(){MG.tm.forEach(clearTimeout);MG.tm=[];cancelAnimationFrame(MG.raf);MG.raf=0;MG.tap=null;MG.pad=null;if(MG.tpaH){window.removeEventListener('message',MG.tpaH);MG.tpaH=null}document.body.classList.remove('tpa');if(typeof g3stop==='function')g3stop()}
+/* 3-Point Contest: arena game (own Three r160 page, offline) embedded in an iframe; it posts the final score back */
+function mgTpcA(){const s=MG.spec;document.body.classList.add('tpa');
+ $mg.innerHTML='<iframe id="tpaF" class="tpaF" title="3-Point Contest" allow="autoplay"></iframe>';
+ MG.tpaH=e=>{if(e.origin!==location.origin||!e.data||!e.data.tpa)return;const pts=e.data.pts|0,tg=s.tg||22;mgEnd({ok:pts>=tg,score:Math.min(1,pts/60),pts})};
+ window.addEventListener('message',MG.tpaH);
+ document.getElementById('tpaF').src='arena3pt/index.html?embed=1&q='+s.q.toFixed(3)+'&tg='+(s.tg||22)+'&snd='+(P.snd===0?0:1)}
 const MGI={tpc:'mgTpcI',dunk:'mgDunkI',shot:'mgShotI',drive:'mgDriveI',read:'mgReadI',pass:'mgPassI',timing:'mgTimeI',mash:'mgMashI'};
 function mgOpen(spec,cb){spec=Object.assign({},spec,{q:clamp(spec.q,0,1)});
  if(P.mg==='off'){const p=clamp(.3+.6*spec.q,.12,.92),ok=R()<p;cb({ok,score:ok?.62+R()*.38:R()*.55});return}
@@ -48,7 +54,7 @@ function mgOpen(spec,cb){spec=Object.assign({},spec,{q:clamp(spec.q,0,1)});
  $mg.hidden=false;document.body.classList.add('mgon');
  const ins=spec.k==='timing'?(spec.kind==='reb'?'mgRebI':'mgBlockI'):spec.k==='mash'?(spec.mode==='jump'?'mgJumpI':'mgMashI'):MGI[spec.k];
  $mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc,'',{expr:'focused'})}</div><div class="mgk">${esc(spec.kicker||t('kmT'))}</div><h2>${esc(spec.title)}</h2>${spec.desc?`<p class="mute">${esc(spec.desc)}</p>`:''}<p class="mgi">${t(ins)}</p><button class="btn pri big" id="mgGo" onclick="mgRun()">${t('mgStart')}</button></div>`}
-function mgRun(){MG.started=1;const k=MG.spec.k,f3=(P.mg==='adv'||MG.spec.contest)&&typeof mgShot3==='function'?{shot:mgShot3,tpc:mgShot3,drive:mgDrive3,read:mgRead3,pass:mgPass3,timing:mgTiming3,mash:mgMash3,dunk:mgDunk3}[k]:null;if(f3){f3();return}({shot:mgShot,drive:mgDrive,read:mgRead,pass:mgPass,timing:mgTiming,mash:mgMash})[MG.spec.k]()}
+function mgRun(){MG.started=1;const k=MG.spec.k,f3=(P.mg==='adv'||MG.spec.contest)&&typeof mgShot3==='function'?{shot:mgShot3,tpc:mgTpcA,drive:mgDrive3,read:mgRead3,pass:mgPass3,timing:mgTiming3,mash:mgMash3,dunk:mgDunk3}[k]:null;if(f3){f3();return}({shot:mgShot,drive:mgDrive,read:mgRead,pass:mgPass,timing:mgTiming,mash:mgMash})[MG.spec.k]()}
 function mgEnd(res){mgClear();MG.res=res;$mg.innerHTML=`<div class="mgp"><div class="mgav">${portrait(MG.me,MG.mc,'',{expr:res.ok?'grin':'serious'})}</div><div class="mgres ${res.ok?'ok':'ko'}">${res.ok?t('mgOk'):t('mgFail')}</div>${res.pts!=null?`<div class="mgsc">${res.pts}<small> ${t('ptsL')}</small></div>`:MG.spec.showScore?`<div class="mgsc">${Math.round(res.score*100)}<small>/100</small></div>`:''}<button class="btn pri big" id="mgDone" onclick="mgClose()">${t('cont')}</button></div>`}
 /* home during a minigame: tap twice. Quitting mid-game counts as a miss; quitting before starting changes nothing */
 function mgHome(){const b=document.getElementById('mghome'),lb=b&&b.querySelector('span');

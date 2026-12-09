@@ -309,12 +309,13 @@ const rankBy=(ent,k)=>ent.slice().sort((a,b)=>(b[k]-a[k])||(b.me-a.me));
 const boardH=(ent,k,q,f=x=>x)=>`<div class="board">${ent.map((e,i)=>`<div class="brd${e.me?' me':''}${i<q?' q':''}"><span>${i+1}. ${esc(e.n)}</span><b>${f(e[k])}</b></div>`).join('')}</div>`;
 const tpQ=()=>{const r=effR();return clamp((C.pos==='E'?r[0]*.85:r[6]*.85)/11+r[C.pos==='E'?8:9]*.015,0,1)};
 const dkQ=()=>{const r=effR();return clamp((C.pos==='E'?r[5]*.6+r[7]*.4:r[4]*.6+r[5]*.4)/11,0,1)};
+const tpT=r=>r===1?19:23;
 function tpShoot(){const A=C.S.asb,T_=A.tp,k='s'+T_.r;if(T_.ph!=='shoot')return;
- const fin=res=>{const me=T_.ent.find(e=>e.me);me[k]=res;T_.ent.forEach(e=>{if(!e.me)e[k]=Math.round(clamp(11.5+(T_.r-1)+gauss()*2.6,3,20))});
+ const fin=res=>{const me=T_.ent.find(e=>e.me);me[k]=res;T_.ent.forEach(e=>{if(!e.me)e[k]=Math.round(clamp(tpT(T_.r)+gauss()*4.5,6,50))});
   T_.ent=rankBy(T_.ent,k);T_.ph='board';const pos=T_.ent.findIndex(e=>e.me);T_.pos=pos;
   if(T_.r===2&&pos===0){A.aw.push('tpc');A.dp++;T_.win=1}save();render()};
- const q=tpQ();if(P.mg==='off'){fin(Math.round(clamp(3+12*q+gauss()*2.6,0,20)));return}
- mgOpen({k:'tpc',q,title:t('tpcT'),kicker:t(T_.r===1?'rd1':'rdF'),contest:1},res=>fin(res.pts||0))}
+ const q=tpQ();if(P.mg==='off'){fin(Math.round(clamp(6+26*q+gauss()*4.5,0,50)));return}
+ mgOpen({k:'tpc',q,title:t('tpcT'),kicker:t(T_.r===1?'rd1':'rdF'),contest:1,tg:tpT(T_.r)},res=>fin(res.pts||0))}
 function tpFinal(){const T_=C.S.asb.tp;T_.ent=T_.ent.slice(0,3);T_.r=2;T_.ph='shoot';save();render()}
 function tpView(A){const T_=A.tp,k='s'+T_.r;let h=`<h3>${t('tpcT')} · ${t(T_.r===1?'rd1':'rdF')}</h3>`;
  if(T_.ph==='shoot')return h+`<p>${t(T_.r===1?'tpcD1':'tpcDF')}</p><p class="mute small">${t('tpcRules')}</p><button class="btn pri full" id="asbBtn" onclick="tpShoot()">${t('tpcGo')}</button>`;
