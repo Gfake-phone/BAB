@@ -113,8 +113,8 @@ function scColSeason(){const S=C.S,cs=csInit(S),me=S.team,ap=cs.ap[cs.ap.length-
  const sec=(t2,right='')=>`<div class="csSec"><h3>${t2}</h3><hr>${right}</div>`;
  let pend='',act='';
  if(S.pend)pend=pendCard(S.pend);else pend=cupLine(S);
- if(!S.pend){if(S.g<S.be)act=`<button class="btn pri full csBtn" id="playBtn" onclick="runBlock()">${t('contGames',{a:S.g+1,b:S.be})}</button>`;
-  else if(S.g<S.n)act=`<button class="btn pri full csBtn" id="playBtn" onclick="startBlock()">${t('playNext',{a:S.g+1,b:Math.min(S.g+BLK,S.n)})}</button>`;
+ if(!S.pend){if(S.g<S.n)act=S.auto?`<button class="btn full csBtn csPause" id="playBtn" onclick="csPause()">⏸ ${CSL('PAUSA','PAUSE')}</button>`
+   :`<button class="btn pri full csBtn" id="playBtn" onclick="csPlay()">▶ ${S.g?CSL('RIPRENDI','RESUME'):CSL('GIOCA LA STAGIONE','PLAY SEASON')}</button>`;
   else act=`<button class="btn pri full csBtn" id="playBtn" onclick="startPost()">${CSL('Torneo '+esc(cs.cf),esc(cs.cf)+' Tournament')}</button>`}
  return`<div class="top"><button class="back" onclick="go('home')">‹ ${t('menu')}</button></div>
  <div class="csHub" style="--tc:${colColor(me)}">
@@ -149,3 +149,15 @@ scSeason=function(){const S=C&&C.S;if(S&&S.k==='col'&&S.stage==='reg'){try{retur
 
 /* dark navy look for the college season hub */
 const _themeCS=theme;theme=function(){try{if(C&&C.S&&C.S.k==='col'&&C.S.stage==='reg'&&ui.screen==='season')return'colhub'}catch(e){}return _themeCS.apply(this,arguments)};
+
+/* ---------- continuous simulation: games roll one after another; events and key moments pause it, then it carries on ---------- */
+let csTo=0;const CS_MS=420;
+function csPlay(){const S=C.S;if(!S||S.k!=='col'||S.stage!=='reg')return;S.auto=true;csTick()}
+function csPause(){const S=C.S;if(S)S.auto=false;clearTimeout(csTo);save();render()}
+function csTick(){clearTimeout(csTo);const S=C.S;if(!S||!S.auto||S.k!=='col'||S.stage!=='reg'||ui.screen!=='season')return;
+ if(S.pend)return;if(S.g>=S.n){S.auto=false;save();render();return}
+ S.bs=S.g;S.be=S.g+1;runBlock()}
+const _rbCS=runBlock;
+runBlock=function(){const S=C.S,col=S&&S.k==='col'&&S.stage==='reg';if(col){if(!S.auto&&S.g<S.n)S.auto=true;S.be=Math.min(S.n,S.g+1)}_rbCS.apply(this,arguments);
+ if(col&&S.auto&&!S.pend){if(S.g<S.n){clearTimeout(csTo);csTo=setTimeout(csTick,window.FAST?5:CS_MS)}else{S.auto=false;save();render()}}};
+const _goCS=go;go=function(x){if(x!=='season'){clearTimeout(csTo);if(C&&C.S&&C.S.auto){C.S.auto=false;save()}}return _goCS.apply(this,arguments)};

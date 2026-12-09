@@ -1,5 +1,5 @@
 // Service worker: caches every file on first launch so the game runs offline.
-const V = 'hoopbuilder-v72';
+const V = 'hoopbuilder-v73';
 const FILES = ['./', './index.html', './data.js', './cdata.js', './i18n.js', './avatar.js','./tattoo.js','./tattoo2.js','./avatar2.js','./i18n2.js', './mg.js', './mg3d.js','./mg2d.js', './mgpx.js','./mgdef.js', './app.js', './bab.js', './roster.js', './croster.js', './home.js','./awards.js','./league.js','./zones.js','./draftshow.js','./colseason.js','./c3d.js','./model/hoop_mesh.js','./model/hoop_anims.js','./model/hoop_d.jpg','./model/hoop_n.jpg','./model/mask1.png','./model/mask2.png','./model/mask3.png','./vendor/three.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
