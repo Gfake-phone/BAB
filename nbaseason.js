@@ -77,7 +77,8 @@ function scNbaSeason(){const S=C.S,me=S.team,tm=T[me],L=S.L,done=S.g>=S.n,st=agg
 
 /* ---------- routing, theme, continuous sim for both levels ---------- */
 const _scSeasonNB=scSeason;
-scSeason=function(){const S=C&&C.S;if(S&&S.k==='nba'&&S.stage==='reg'){try{const h=scNbaSeason();csEnsure();return h}catch(e){console.error(e)}}const h=_scSeasonNB.apply(this,arguments);if(S&&S.stage==='reg')csEnsure();return h};
+/* NBA regular season: classic screen, blocks of 9 games with every result and the block's stats (hub kept for reference, not shown) */
+scSeason=function(){const S=C&&C.S;const h=_scSeasonNB.apply(this,arguments);if(S&&S.stage==='reg')csEnsure();return h};
 const _themeNB=theme;theme=function(){try{if(C&&C.S&&C.S.stage==='reg'&&ui.screen==='season')return C.S.k==='col'?'colhub':'nbhub'}catch(e){}return _themeNB.apply(this,arguments)};
 /* widen the continuous simulation to NBA seasons; it re-arms by itself after the Cup or All-Star stops */
 function csArm(ms){clearTimeout(csTo);csTo=setTimeout(()=>{csTo=0;csTick()},ms)}
