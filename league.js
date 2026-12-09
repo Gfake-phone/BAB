@@ -15,6 +15,8 @@ function usedNames(){const u=new Set([C.name]);TIDS.forEach(x=>['E','L'].forEach
 function newName(u){for(let k=0;k<40;k++){const n=pick(FN)+' '+pick(LNM);if(!u.has(n)){u.add(n);return n}}const n=pick(FN)+' '+pick(LNM)+' Jr.';u.add(n);return n}
 
 function ageNBA(q,pos){nAge(q,pos);const a=q.a;let g=a<=20?.55:a<=22?.4:a<=24?.22:a<=28?.04:a<=31?-.16:a<=33?-.32:a<=35?-.5:-.8;g=g>0?g*LG.gp:g*LG.gn;
+ /* growth slows near the top so elite rookies (80-85 at the draft) peak in the low 90s instead of inflating the league */
+ if(g>0)g*=clamp((92-ovr(pos,q.r))/16,.08,1);
  q.r=q.r.map((v,i)=>{let d=g+gauss()*.3;if(g<0&&(i===5||i===6))d+=g*.5;const ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);return clamp(v+ch,0,11)});
  q.a++;const o=ovr(pos,q.r);if(o>(q.mo||0)){q.mo=o;q.mr=q.r.slice()}}
 const retChance=(a,o)=>a>=40?1:a>=33?Math.min(.97,(a-32)*.13+Math.max(0,62-o)*.014):(o<44?.3:0);
@@ -37,7 +39,7 @@ function leagueTurn(){if(!lgOn())return;crInit();crApply();const u=usedNames(),y
  /* 3 · the NBA draft: lottery for the 14 worst teams, two rounds, best available */
  const order=draftOrder(),left=cls.slice(),picks=[];
  for(let i=0;i<60;i++){const tm=order[i],u2=R(),j=Math.min(left.length-1,u2<.75?0:u2<.95?1:2),c=left.splice(j,1)[0];if(!c)break;
-  const q={n:c.q.n,r:draftConv(c.q.r,c.ps,i<5?clamp(85-i*1.15+gauss()*.7,80,86):null),a:c.q.a+1,ls:c.q.ls||ri(1,2e9)};q.mr=q.r.slice();q.mo=ovr(c.ps,q.r);C.rost[tm][c.ps].push(q);
+  const q={n:c.q.n,r:draftConv(c.q.r,c.ps,i<5?clamp(85-i*1.15+gauss()*.7,80,86):ovr(c.ps,c.q.r.map(cvR))-1.3),a:c.q.a+1,ls:c.q.ls||ri(1,2e9)};q.mr=q.r.slice();q.mo=ovr(c.ps,q.r);C.rost[tm][c.ps].push(q);
   picks.push({p:i+1,n:q.n,t:tm,col:c.x,o:q.mo,ls:q.ls,pos:c.ps,co:Math.round(c.v)})}
  /* 4 · rosters stay at 10: the weakest are waived, team strength follows the talent */
  TIDS.forEach(x=>{const rs=C.rost[x];let l=plist(x);while(l.length>10){const w=l.slice().reverse().find(p=>rs[p.pos].length>2);if(!w)break;rs[w.pos].splice(rs[w.pos].indexOf(w.q),1);l=plist(x)}
