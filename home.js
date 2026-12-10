@@ -30,7 +30,7 @@ const _thH=theme;theme=function(){const t=_thH.apply(this,arguments);return t===
 function setSet(k,v,test){P[k]=v;store.set(PK,P);if(k==='amb')ambience(false);sndInit();if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume();applyVol();render();if(test&&v!==0&&hpv('snd',1)!==0)setTimeout(()=>snd('swish'),30)}
 
 /* ---- aerial court ---- */
-const GEAR=`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm7.4 5.1.1-1.7-.1-1.7 1.7-1.3-1.6-2.8-2 .8a7 7 0 0 0-1.5-.9L15.7 4h-3.2l-.3 2.1a7 7 0 0 0-1.5.9l-2-.8-1.6 2.8 1.7 1.3-.1 1.7.1 1.7-1.7 1.3 1.6 2.8 2-.8c.5.4 1 .7 1.5.9l.3 2.1h3.2l.3-2.1c.5-.2 1-.5 1.5-.9l2 .8 1.6-2.8Z"/></svg>`;
+const GEAR=`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M9.93 5.31 L10.38 2.54 L13.62 2.54 L14.07 5.31 L15.27 5.81 L17.54 4.16 L19.84 6.46 L18.19 8.73 L18.69 9.93 L21.46 10.38 L21.46 13.62 L18.69 14.07 L18.19 15.27 L19.84 17.54 L17.54 19.84 L15.27 18.19 L14.07 18.69 L13.62 21.46 L10.38 21.46 L9.93 18.69 L8.73 18.19 L6.46 19.84 L4.16 17.54 L5.81 15.27 L5.31 14.07 L2.54 13.62 L2.54 10.38 L5.31 9.93 L5.81 8.73 L4.16 6.46 L6.46 4.16 L8.73 5.81 Z"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
 const BACKI=`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m14.5 6-6 6 6 6"/></svg>`;
 function courtSVG(){
  const leaf=(x,y,r,c,o)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o||1}"/>`;
