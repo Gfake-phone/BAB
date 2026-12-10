@@ -64,7 +64,7 @@ scHome=function(){
  return`<main class="hm"><section class="hm-hero"><div class="hm-art">${courtSVG()}</div><button class="hm-gear" onclick="openSet()" aria-label="${t('setT')}">${GEAR}</button>
  <div class="hm-title"><h1>Hoop <span>Builder</span></h1><p>${t('tagline')}</p></div></section>
  ${live?`<section class="hm-resume"><div class="resh">${C.look?portrait(C.look,jc(),"sm"):""}<div><div class="kick">${t('inProgress')}</div><div class="rn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})}${C.cur?' · OVR '+oC():''}${C.lvl==='nba'&&C.nba?' · '+esc(T[C.nba.t].name):C.col?' · '+esc(C.col):''}</div></div></div><button class="btn pri full hm-cta" onclick="go(C.phase)">${t('resume')}</button></section>`:''}
- <div class="hm-act"><button class="btn ${live?'ghost':'pri'} full hm-cta" onclick="newCareer()">${t('newCareer')}</button><button class="btn full ghost" onclick="go('albo')">${t('records',{n:albo.length})}</button></div>
+ <div class="hm-act"><button class="btn ${live?'ghost':'pri'} full hm-cta" onclick="newCareer()">${t('newCareer')}</button><button class="btn full ghost" onclick="go('albo')">${t('records',{n:albo.length})}</button><button class="btn full ghost" onclick="go('goat')">🐐 ${P.lang==='it'?'Classifica GOAT':'GOAT ranking'}</button></div>
  <p class="foot">${t('foot')}</p></main>`};
 function scSettings(){
  const tog=(k,d,test)=>`<div class="segc">${[[1,t('setOn')],[0,t('setOff')]].map(o=>`<button class="${hpv(k,d)===o[0]?'on':''}" onclick="setSet('${k}',${o[0]},${test?1:0})">${o[1]}</button>`).join('')}</div>`;

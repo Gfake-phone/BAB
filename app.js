@@ -535,7 +535,7 @@ function scHome(){const albo=store.get(ALBO)||[],live=C&&C.phase!=='retired';
  const seg2=(k,opts)=>`<div class="segc">${opts.map(o=>`<button class="${P[k]===o[0]?'on':''}" onclick="setPref('${k}','${o[0]}')">${o[1]}</button>`).join('')}</div>`;
  return`<header class="hero">${BALL}<h1>Hoop <span>Builder</span></h1><p>${t('tagline')}</p></header>
  ${live?`<section class="card resume"><div class="resh">${C.look?portrait(C.look,jc(),"sm"):""}<div><div class="kick">${t('inProgress')}</div><div class="rn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})}${C.cur?' · OVR '+oC():''}${C.lvl==='nba'&&C.nba?' · '+esc(T[C.nba.t].name):C.col?' · '+esc(C.col):''}</div></div></div><button class="btn pri full" onclick="go(C.phase)">${t('resume')}</button></section>`:''}
- <div class="stack"><button class="btn ${live?'':'pri'} full" onclick="newCareer()">${t('newCareer')}</button><button class="btn full ghost" onclick="go('albo')">${t('records',{n:albo.length})}</button></div>
+ <div class="stack"><button class="btn ${live?'':'pri'} full" onclick="newCareer()">${t('newCareer')}</button><button class="btn full ghost" onclick="go('albo')">${t('records',{n:albo.length})}</button><button class="btn full ghost" onclick="go('goat')">🐐 ${P.lang==='it'?'Classifica GOAT':'GOAT ranking'}</button></div>
  <section class="card"><h3>${t('settings')}</h3><div class="field"><label>${t('lang')}</label>${seg2('lang',[['en','English'],['it','Italiano']])}</div>
  <div class="field"><label>${t('mgMode')}</label>${seg2('mg',[['adv',t('mgAdv')],['simple',t('mgSimple')],['off',t('mgOff')]])}<div class="mute small">${t(P.mg==='adv'?'mgAdvD':P.mg==='simple'?'mgSimpleD':'mgOffD')}</div></div><div class="field"><label>${t('xT')}</label><div class="row2 x2"><button class="btn sm" onclick="xferOut()">↑ ${t('xOut')}</button><button class="btn sm" onclick="xferIn()">↓ ${t('xIn')}</button></div><div class="mute small">${t('xD')}</div></div></section>
  <p class="foot">${t('foot')}</p>`}
@@ -706,12 +706,12 @@ function scRetired(){const r=C.ret,p=r.gp||1,li=legIdx(r.legacy);return`<div cla
 function scAlbo(){const a=store.get(ALBO)||[];return`${hdr(t('alboT'))}<p class="mute pad1">${t('alboD')}</p>${a.length?`<div class="stack">${a.map((x,i)=>`<div class="albo ${x.hof?'hof':''}"><span class="rk">${i+1}</span><span class="oi"><b>${esc(x.name)}</b><small>${t('posSh')[x.pos]} · ${t('seasonsN',{n:x.seasons})} · ${f1(x.ppg)} ${t('h_pts')}${x.rings?' · '+x.rings+'💍':''}${x.mvp?' · '+x.mvp+' MVP':''}</small></span><span class="or"><b>${esc(t('leg')[legIdx(x.legacy)])}</b><small>${x.legacy}</small></span></div>`).join('')}</div>`:`<p class="mute">${t('alboNone')}</p>`}`}
 function dlg(){const d=ui.dlg;return`<div class="ov" onclick="if(event.target===this){ui.dlg=null;render()}"><div class="dlg" role="dialog"><p>${esc(d.t)}</p><div class="row2"><button class="btn" onclick="ui.dlg=null;render()">${t('cancel')}</button><button class="btn pri" id="dlgOk" onclick="const f=window[ui.dlg.ok];ui.dlg=null;f()">${t('confirm')}</button></div></div></div>`}
 
-function theme(){const s=ui.screen;if(!C||['home','setup','albo','build','built'].includes(s)||(s==='look'&&C.phase==='look'))return'base';
+function theme(){const s=ui.screen;if(!C||['home','setup','albo','goat','build','built'].includes(s)||(s==='look'&&C.phase==='look'))return'base';
  if(s==='combine'||s==='draft')return'draft';if(s==='retired')return C.ret&&C.ret.hof?'hof':'draft';
  if(s==='recruit')return'college';const lv=s==='season'&&C.S?C.S.k:(s==='sdone'||s==='awards')&&C.last?C.last.k:C.lvl;
  return lv==='col'?'college':TIERS[C.tier||0]}
-function render(){if(!C&&!['home','setup','albo'].includes(ui.screen))ui.screen='home';
- const SC={look:scLook,home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,ready:scReady,season:scSeason,sdone:scSDone,combine:scCombine,draft:scDraft,fa:scFA,retired:scRetired,albo:scAlbo,awards:typeof scAwards==='function'?scAwards:scHome};
+function render(){if(!C&&!['home','setup','albo','goat'].includes(ui.screen))ui.screen='home';
+ const SC={goat:typeof scGoat==='function'?scGoat:scHome,look:scLook,home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,ready:scReady,season:scSeason,sdone:scSDone,combine:scCombine,draft:scDraft,fa:scFA,retired:scRetired,albo:scAlbo,awards:typeof scAwards==='function'?scAwards:scHome};
  const th=theme();document.body.dataset.theme=th;const sc=C&&C.col&&COL[C.col]?COL[C.col].c:'#2f5d50';document.body.style.setProperty('--sc',sc);
  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#f6f1e6';
  const setOv=ui.sets&&ui.screen!=='home'&&typeof scSettings==='function';

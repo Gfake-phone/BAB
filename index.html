@@ -290,6 +290,16 @@ tr.avg td{border-bottom:0;font-weight:600;background:var(--sf2)}
 @keyframes dsFw{0%{opacity:1;transform:translate(0,0) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 30px)) scale(.4)}}
 .ds2 .dsConf{z-index:7}
 @media (prefers-reduced-motion:reduce){.dsSpot,.dsScan,.dsCrowd b{animation:none}}
+.glist{display:flex;flex-direction:column;gap:4px;margin:6px 0 12px}.gr{display:grid;grid-template-columns:34px 1fr 54px;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--sf);border:1px solid var(--ln)}
+.grk{font:900 17px var(--disp);color:var(--mut,#9bb);text-align:center}.gr.gtop .grk{color:#e5a93b}.gr.gtop:nth-child(1) .grk:after{content:' 🐐';font-size:12px}
+.gri{min-width:0}.gri span{display:block;font:800 15px var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gri span em{font-style:normal;color:#e5a93b}.gri small{display:block;font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grs{font:900 20px var(--disp);text-align:right}.gr.past{border-style:dashed}.gr.me{background:linear-gradient(90deg,#e5a93b33,var(--sf));border:1.5px solid #e5a93b;box-shadow:0 0 18px #e5a93b44;position:relative;z-index:2}.gr.me .grs,.gr.me .grk{color:#e5a93b}
+.gr.me.done{animation:gDone 1s 2}@keyframes gDone{50%{box-shadow:0 0 34px #e5a93b}}
+.gme .gmeR,.gclimb .gmeR{display:flex;gap:26px;margin:6px 0}.gmeR b{display:block;font:900 34px/1 var(--disp);color:#e5a93b}.gmeR small{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.08em}
+.gclimb{position:sticky;top:8px;z-index:6;box-shadow:0 10px 30px #0008}
+.ghow summary{font:800 15px var(--disp);cursor:pointer}.ghg{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:10px 0;font-size:13.5px}.ghg b{color:#e5a93b;text-align:right}
+.gchip{margin-top:8px;border:1px solid #e5a93b66;background:#e5a93b1f;color:#e5a93b;border-radius:99px;padding:5px 12px;font:800 12px var(--disp);letter-spacing:.06em;cursor:pointer}
+.gret p{margin:6px 0 10px}
 .albo{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:10px 12px}
 .albo.hof{border-color:var(--gold)}.albo .rk{font:800 18px var(--disp);color:var(--mute);text-align:center}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:20px}
@@ -626,7 +636,7 @@ body.noanim *{animation:none!important;transition:none!important}
 <script src="bab.js"></script>
 <script src="roster.js"></script>
 <script src="croster.js"></script>
-<script src="home.js"></script><script src="awards.js"></script><script src="league.js"></script><script src="draftshow.js"></script><script src="colseason.js"></script><script src="nbaseason.js"></script>
+<script src="home.js"></script><script src="awards.js"></script><script src="league.js"></script><script src="draftshow.js"></script><script src="goat.js"></script><script src="colseason.js"></script><script src="nbaseason.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="c3d.js"></script>
 </body>
