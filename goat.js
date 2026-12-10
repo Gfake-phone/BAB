@@ -53,20 +53,23 @@ const GOAT=[
  ['Walt Frazier','E','1967-1980',{ring:2,n1:4,n2:2,as:7,d1:7,asg:1},15581,13],
  ['Jalen Brunson','E','2018-',{ring:1,fmvp:1,n2:1,n3:3,as:3,cupMvp:1},11000,8]];
 function goatScore(a,pts,seas){let s=0;for(const k in GW)s+=(a[k]||0)*GW[k];return s+pts/1500+seas*.5}
-function goatList(){const L=GOAT.map(([n,pos,y,a,pts,seas])=>({n,pos,y,a,pts,seas,s:goatScore(a,pts,seas)}));
+/* scores of the real legends; Jordan and LeBron share the top spot on the same score (co-GOATs) */
+const GTIE={'LeBron James':'Michael Jordan'};
+function goatS(){if(goatS.c)return goatS.c;const m={};GOAT.forEach(x=>m[x[0]]=goatScore(x[3],x[4],x[5]));for(const k in GTIE)m[k]=m[GTIE[k]];return goatS.c=m}
+function goatList(){const L=GOAT.map(([n,pos,y,a,pts,seas])=>({n,pos,y,a,pts,seas,s:goatS()[n]}));
  for(const x of(store.get(ALBO)||[]))L.push({n:x.name,pos:x.pos,y:DSL2('tua carriera','your career'),a:{ring:x.rings||0,mvp:x.mvp||0},s:x.legacy,past:1});
  if(C&&C.hist&&C.phase!=='retired'&&C.hist.some(h=>h.k==='nba'))L.push(goatMe());
  return L.sort((a,b)=>b.s-a.s)}
 const DSL2=(it,en)=>P.lang==='it'?it:en;
 function goatMe(){const a=k=>C.aw[k]||0;return{n:C.name,pos:C.pos,y:DSL2('in corso','active'),a:{mvp:a('mvp'),ring:a('nbaChamp'),fmvp:a('fmvp'),as:a('allStar')},s:legacy(),me:1}}
-function goatRank(s){return GOAT.filter(x=>goatScore(x[3],x[4],x[5])>s).length+1}
+function goatRank(s){return GOAT.filter(x=>goatS()[x[0]]>s).length+1}
 
 /* ---------- screen ---------- */
 function goatRow(x,i){const a=x.a||{},chips=[a.ring?`🏆${a.ring}`:'',a.mvp?`MVP ${a.mvp}`:'',a.fmvp?`FMVP ${a.fmvp}`:'',a.as?`AS ${a.as}`:''].filter(Boolean).join(' · ');
- return`<div class="gr${x.me?' me':''}${x.past?' past':''}${i<3?' gtop':''}" ${x.me?'id="goatMe"':''}><b class="grk">${i+1}</b><div class="gri"><span>${esc(x.n)}${x.past?' <em>★</em>':''}</span><small>${esc(x.y)}${chips?' · '+chips:''}</small></div><b class="grs">${Math.round(x.s)}</b></div>`}
+ return`<div class="gr${x.me?' me':''}${x.past?' past':''}${i<3?' gtop':''}${i===0?' g1':''}" ${x.me?'id="goatMe"':''}><b class="grk">${i+1}</b><div class="gri"><span>${esc(x.n)}${x.past?' <em>★</em>':''}</span><small>${esc(x.y)}${chips?' · '+chips:''}</small></div><b class="grs">${Math.round(x.s)}</b></div>`}
 function scGoat(){const L=goatList(),climb=ui.goatClimb&&C&&C.ret;let mine='';
  if(climb){/* the retired player is added during the climb animation */}
- else if(C&&C.hist&&C.phase!=='retired'&&C.hist.some(h=>h.k==='nba')){const s=legacy(),r=goatRank(s),nx=GOAT.map(x=>({n:x[0],s:goatScore(x[3],x[4],x[5])})).filter(x=>x.s>s).sort((a,b)=>a.s-b.s)[0];
+ else if(C&&C.hist&&C.phase!=='retired'&&C.hist.some(h=>h.k==='nba')){const s=legacy(),r=goatRank(s),nx=GOAT.map(x=>({n:x[0],s:goatS()[x[0]]})).filter(x=>x.s>s).sort((a,b)=>a.s-b.s)[0];
   mine=`<section class="card gme"><div class="kick">${DSL2('LA TUA CARRIERA ADESSO','YOUR CAREER RIGHT NOW')}</div><div class="gmeR"><div><b>#${r}</b><small>${DSL2('di sempre','all-time')}</small></div><div><b>${Math.round(s)}</b><small>${DSL2('punti GOAT','GOAT points')}</small></div></div>
    ${nx?`<p class="mute small">${DSL2(`Prossimo da superare: <b>${esc(nx.n)}</b> (${Math.round(nx.s)}), mancano ${Math.ceil(nx.s-s)} punti`,`Next to pass: <b>${esc(nx.n)}</b> (${Math.round(nx.s)}), ${Math.ceil(nx.s-s)} points to go`)}</p>`:`<p class="mute small">${DSL2('Sei il GOAT. Nessuno davanti a te.','You are the GOAT. Nobody ahead of you.')}</p>`}</section>`}
  const list=climb?L.filter(x=>!(x.past&&x.n===C.name&&Math.round(x.s)===C.ret.legacy)):L;
@@ -76,7 +79,7 @@ function scGoat(){const L=goatList(),climb=ui.goatClimb&&C&&C.ret;let mine='';
   [DSL2('Ogni 1.500 punti segnati','Every 1,500 career points'),1],[DSL2('Ogni stagione NBA','Every NBA season'),.5]];
  return`${hdr(DSL2('Classifica GOAT','GOAT ranking'))}<p class="mute pad1">${DSL2('I più grandi di sempre, con i premi reali fino alla stagione 2025-26. La tua carriera guadagna punti con le stesse regole: a fine carriera scopri fin dove sei arrivato.','The greatest ever, with real honors through the 2025-26 season. Your career earns points by the same rules: at the end you find out how high you climbed.')}</p>
  ${climb?`<section class="card gclimb" id="gClimb"><div class="kick">${esc(C.name)}</div><div class="gmeR"><div><b id="gcR">–</b><small>${DSL2('posizione','rank')}</small></div><div><b id="gcS">0</b><small>${DSL2('punti GOAT','GOAT points')}</small></div></div><p class="mute small" id="gcT">${DSL2('La scalata comincia…','The climb begins…')}</p></section>`:mine}
- <div class="glist" id="gList">${list.map(goatRow).join('')}</div>
+ <div class="glist" id="gList">${list.map((x,i)=>goatRow(x,list.findIndex(y=>y.s===x.s))).join('')}</div>
  <details class="card ghow"><summary>${DSL2('Come si guadagnano i punti GOAT','How GOAT points are earned')}</summary><div class="ghg">${how.map(([k,v])=>`<span>${k}</span><b>+${v}</b>`).join('')}</div><p class="mute small">${DSL2('Sono gli stessi punti della tua legacy: superi i 110 con almeno 8 stagioni NBA ed entri nella Hall of Fame.','These are the same points as your legacy: pass 110 with at least 8 NBA seasons to make the Hall of Fame.')}</p></details>
  ${actions(climb?`<button class="btn pri full" onclick="ui.goatClimb=0;go('retired')">${DSL2('Torna al riepilogo','Back to summary')}</button>`:`<button class="btn pri full" onclick="go(C&&C.phase&&C.phase!=='retired'?C.phase:'home')">${DSL2('Indietro','Back')}</button>`)}`}
 
@@ -89,7 +92,7 @@ function goatClimb(){const box=document.getElementById('gList'),R_=document.getE
  setTimeout(()=>mine.scrollIntoView({block:'center',behavior:'smooth'}),100);
  const frame=now=>{if(!document.body.contains(box))return;const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3),s=fin*e;S_.textContent=Math.round(s);mine.querySelector('.grs').textContent=Math.round(s);
   const r=rankOf(s);if(r<cur){/* FLIP: move the row up past the players it just overtook */const before=new Map([...box.children].map(c=>[c,c.getBoundingClientRect().top]));
-   const target=box.children[r];box.insertBefore(mine,target);[...box.children].forEach((c,i)=>{c.querySelector('.grk').textContent=i+1;const b=before.get(c),a=c.getBoundingClientRect().top;if(b!=null&&b!==a){c.style.transition='none';c.style.transform=`translateY(${b-a}px)`;requestAnimationFrame(()=>{c.style.transition='transform .35s';c.style.transform=''})}});
+   const target=box.children[r];box.insertBefore(mine,target);const sv=[...box.children].map(c=>+c.querySelector('.grs').textContent);[...box.children].forEach((c,i)=>{c.querySelector('.grk').textContent=sv.indexOf(sv[i])+1;const b=before.get(c),a=c.getBoundingClientRect().top;if(b!=null&&b!==a){c.style.transition='none';c.style.transform=`translateY(${b-a}px)`;requestAnimationFrame(()=>{c.style.transition='transform .35s';c.style.transform=''})}});
    const passed=box.children[r+1];T_.innerHTML=passed?DSL2(`Superato <b>${esc(passed.querySelector('.gri span').textContent)}</b>`,`Passed <b>${esc(passed.querySelector('.gri span').textContent)}</b>`):'';cur=r;mine.scrollIntoView({block:'center'});
    try{typeof snd==='function'&&sndOn()&&snd('whoosh',.5)}catch(e){}}
   R_.textContent='#'+(cur+1);
