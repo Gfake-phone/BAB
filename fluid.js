@@ -34,5 +34,5 @@
  /* 4) warm up the 3D player while the menu is idle */
  const warm=()=>{try{if(window.PG_MESH_B64||document.getElementById('pgWarm'))return;const s=document.createElement('script');s.id='pgWarm';s.src='model/pg_mesh.js';s.async=true;document.head.appendChild(s);
    ['model/pg_d.jpg','model/pg_n.jpg','model/pg_mask1.png','model/pg_mask2.png','model/pg_mask3.png'].forEach(u=>{const i=new Image();i.decoding='async';i.src=u})}catch(e){}};
- const idle=window.requestIdleCallback||(f=>setTimeout(f,1200));setTimeout(()=>idle(warm,{timeout:4000}),2500);
+ const idle=window.requestIdleCallback||(f=>setTimeout(f,1200));if(typeof C3!=='undefined')setTimeout(()=>idle(warm,{timeout:4000}),2500);
 })();
