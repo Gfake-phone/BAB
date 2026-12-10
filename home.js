@@ -57,17 +57,11 @@ function courtSVG(){
  <g>${trees}</g>
  <rect width="360" height="250" fill="url(#vg)"/>
  </svg>`}
-/* foreground canopies that spill over the frame: drawn in an unclipped layer on top, for a fake 3D pop-out */
-function treesPop(){const T=(x,y,r,dark,mid,hi,sw)=>`<g class="tp" style="--sw:${sw}s"><circle cx="${x}" cy="${y}" r="${r}" fill="${dark}"/><circle cx="${x-r*.28}" cy="${y-r*.26}" r="${r*.64}" fill="${mid}"/><circle cx="${x+r*.34}" cy="${y-r*.12}" r="${r*.42}" fill="${mid}" opacity=".85"/><circle cx="${x-r*.36}" cy="${y-r*.4}" r="${r*.24}" fill="${hi}" opacity=".7"/><circle cx="${x+r*.22}" cy="${y+r*.34}" r="${r*.3}" fill="#0002"/></g>`;
- return`<svg class="hm-pop" viewBox="0 0 360 250" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
- ${T(2,26,30,'#173016','#2f5a22','#b9c24f',6.5)}${T(-2,150,28,'#1a3618','#3a6a26','#c4c957',7.2)}
- ${T(362,112,32,'#173016','#2f5a22','#b9c24f',6.8)}${T(348,-4,20,'#1a3618','#3e6a26','#c4c957',5.9)}
- ${T(118,-4,19,'#1d3a1b','#3e6a26','#b9c24f',6.1)}${T(262,-6,22,'#173016','#2f5a22','#c4c957',7.5)}</svg>`}
 const _shH=scHome;
 scHome=function(){
  if(ui.sets)return scSettings();
  const albo=store.get(ALBO)||[],live=C&&C.phase!=='retired';
- return`<main class="hm"><section class="hm-hero"><div class="hm-art">${courtSVG()}</div>${treesPop()}<button class="hm-gear" onclick="openSet()" aria-label="${t('setT')}">${GEAR}</button>
+ return`<main class="hm"><section class="hm-hero"><div class="hm-art">${courtSVG()}</div><button class="hm-gear" onclick="openSet()" aria-label="${t('setT')}">${GEAR}</button>
  <div class="hm-title"><h1>Hoop <span>Builder</span></h1><p>${t('tagline')}</p></div></section>
  ${live?`<section class="hm-resume"><div class="resh">${C.look?portrait(C.look,jc(),"sm"):""}<div><div class="kick">${t('inProgress')}</div><div class="rn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})}${C.cur?' · OVR '+oC():''}${C.lvl==='nba'&&C.nba?' · '+esc(T[C.nba.t].name):C.col?' · '+esc(C.col):''}</div></div></div><button class="btn pri full hm-cta" onclick="go(C.phase)">${t('resume')}</button></section>`:''}
  <div class="hm-act"><button class="btn ${live?'ghost':'pri'} full hm-cta" onclick="newCareer()">${t('newCareer')}</button><button class="btn full ghost" onclick="go('albo')">${t('records',{n:albo.length})}</button><button class="btn full ghost" onclick="go('goat')">🐐 ${P.lang==='it'?'Classifica GOAT':'GOAT ranking'}</button><button class="btn full ghost" onclick="fbOpen()">💬 Feedback</button>${typeof FB!=='undefined'&&FB.owner?`<button class="btn full ghost" onclick="go('fbin')">📬 ${P.lang==='it'?'Feedback ricevuti':'Received feedback'}</button>`:''}</div>
