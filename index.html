@@ -315,6 +315,22 @@ button,a,.btn,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:tr
 .mIn{animation:mIn .42s cubic-bezier(.16,1,.3,1) both}@keyframes mIn{0%{opacity:0;transform:translate3d(0,8px,0)}100%{opacity:1;transform:none}}
 .noanim .mIn,.noanim #app.scrIn>*{animation:none!important}
 @media (prefers-reduced-motion:reduce){#app.scrIn>*,.mIn{animation:none!important}}
+.nmCard{border:1.5px solid color-mix(in srgb,var(--gold,#e5a93b) 55%,var(--ln));box-shadow:0 0 0 4px color-mix(in srgb,var(--gold,#e5a93b) 10%,transparent)}
+.field label.nmLab,.nmLab{display:block;font:800 18px var(--font);color:var(--ink);margin-bottom:10px;letter-spacing:0;text-transform:none}
+.nmWrap{display:flex;gap:8px;align-items:stretch}
+.inp.nmBig{flex:1;font:700 21px var(--font);padding:15px 16px;border:2px solid color-mix(in srgb,var(--gold,#e5a93b) 70%,transparent);background:color-mix(in srgb,var(--sf2) 70%,#ffffff 14%);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.inp.nmBig::placeholder{color:color-mix(in srgb,var(--ink) 55%,transparent);font-weight:600}
+.inp.nmBig:focus{outline:none;border-color:var(--gold,#e5a93b);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold,#e5a93b) 30%,transparent)}
+.inp.nmBig.pop{animation:nmPop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes nmPop{40%{transform:scale(1.03)}}
+.nmDice{width:56px;border-radius:12px;border:2px solid color-mix(in srgb,var(--gold,#e5a93b) 70%,transparent);background:color-mix(in srgb,var(--gold,#e5a93b) 16%,transparent);font-size:24px;cursor:pointer}
+.nmDice:active{transform:scale(.92) rotate(-12deg)}
+.nmCard small{display:block;margin-top:9px;font-size:12.5px}
+.card.camp.live{border:1.5px solid var(--gold,#e5a93b);background:linear-gradient(150deg,color-mix(in srgb,var(--gold,#e5a93b) 18%,var(--sf)),var(--sf) 70%);box-shadow:0 8px 24px color-mix(in srgb,var(--gold,#e5a93b) 22%,transparent)}
+.camp h3{font-size:18px;margin:0}.campD{margin:8px 0 12px;color:var(--ink);opacity:.85}
+.campTag{font:800 12px var(--font);color:#1b1200;background:var(--gold,#e5a93b);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.btn.campGo{font-size:17px;padding:15px;position:relative;overflow:hidden}
+.btn.campGo:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%);animation:campSh 2.6s ease-in-out infinite}@keyframes campSh{60%,100%{transform:translateX(120%)}}
+.noanim .btn.campGo:after{animation:none}
 .albo{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:10px 12px}
 .albo.hof{border-color:var(--gold)}.albo .rk{font:800 18px var(--disp);color:var(--mute);text-align:center}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:20px}
