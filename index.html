@@ -331,6 +331,16 @@ button,a,.btn,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:tr
 .btn.campGo{font-size:17px;padding:15px;position:relative;overflow:hidden}
 .btn.campGo:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%);animation:campSh 2.6s ease-in-out infinite}@keyframes campSh{60%,100%{transform:translateX(120%)}}
 .noanim .btn.campGo:after{animation:none}
+.cdec{display:flex!important;flex-direction:column;gap:9px;width:100%}
+.actions .btn.cdBig,.btn.cdBig{display:flex!important;width:100%;justify-content:flex-start;align-items:center;gap:12px;text-align:left;padding:13px 16px;min-height:64px;border-radius:16px}
+.cdI{font-size:26px;line-height:1;flex:none}.cdT{flex:1;min-width:0;display:block}.cdT b{display:block;font-weight:800;font-size:17px;line-height:1.2}.cdT small{display:block;font-size:12.5px;opacity:.85;margin-top:2px;font-weight:600}
+.cdA{font-size:28px;line-height:1;opacity:.7;flex:none}
+.btn.cdDraft{position:relative;box-shadow:0 10px 26px color-mix(in srgb,var(--acc) 45%,transparent)}.btn.cdDraft:after{content:'';position:absolute;inset:-3px;border-radius:19px;border:2px solid var(--acc);opacity:0;pointer-events:none;animation:cdGlow 2.4s ease-in-out infinite}
+@keyframes cdGlow{50%{opacity:.6}}
+.actions .btn.cdStay,.btn.cdStay{background:var(--sf);color:var(--ink);border:2px solid var(--acc);box-shadow:0 6px 16px #0002}
+.btn.cdStay .cdT small{color:var(--acc);opacity:1}
+.actions .cdPortal{align-self:center;width:auto}
+.noanim .btn.cdDraft:after{animation:none}
 .albo{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:10px 12px}
 .albo.hof{border-color:var(--gold)}.albo .rk{font:800 18px var(--disp);color:var(--mute);text-align:center}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:20px}
