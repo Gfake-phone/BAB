@@ -706,12 +706,12 @@ function scRetired(){const r=C.ret,p=r.gp||1,li=legIdx(r.legacy);return`<div cla
 function scAlbo(){const a=store.get(ALBO)||[];return`${hdr(t('alboT'))}<p class="mute pad1">${t('alboD')}</p>${a.length?`<div class="stack">${a.map((x,i)=>`<div class="albo ${x.hof?'hof':''}"><span class="rk">${i+1}</span><span class="oi"><b>${esc(x.name)}</b><small>${t('posSh')[x.pos]} · ${t('seasonsN',{n:x.seasons})} · ${f1(x.ppg)} ${t('h_pts')}${x.rings?' · '+x.rings+'💍':''}${x.mvp?' · '+x.mvp+' MVP':''}</small></span><span class="or"><b>${esc(t('leg')[legIdx(x.legacy)])}</b><small>${x.legacy}</small></span></div>`).join('')}</div>`:`<p class="mute">${t('alboNone')}</p>`}`}
 function dlg(){const d=ui.dlg;return`<div class="ov" onclick="if(event.target===this){ui.dlg=null;render()}"><div class="dlg" role="dialog"><p>${esc(d.t)}</p><div class="row2"><button class="btn" onclick="ui.dlg=null;render()">${t('cancel')}</button><button class="btn pri" id="dlgOk" onclick="const f=window[ui.dlg.ok];ui.dlg=null;f()">${t('confirm')}</button></div></div></div>`}
 
-function theme(){const s=ui.screen;if(!C||['home','setup','albo','goat','build','built'].includes(s)||(s==='look'&&C.phase==='look'))return'base';
+function theme(){const s=ui.screen;if(!C||['home','setup','albo','goat','fb','fbin','build','built'].includes(s)||(s==='look'&&C.phase==='look'))return'base';
  if(s==='combine'||s==='draft')return'draft';if(s==='retired')return C.ret&&C.ret.hof?'hof':'draft';
  if(s==='recruit')return'college';const lv=s==='season'&&C.S?C.S.k:(s==='sdone'||s==='awards')&&C.last?C.last.k:C.lvl;
  return lv==='col'?'college':TIERS[C.tier||0]}
-function render(){if(!C&&!['home','setup','albo','goat'].includes(ui.screen))ui.screen='home';
- const SC={goat:typeof scGoat==='function'?scGoat:scHome,look:scLook,home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,ready:scReady,season:scSeason,sdone:scSDone,combine:scCombine,draft:scDraft,fa:scFA,retired:scRetired,albo:scAlbo,awards:typeof scAwards==='function'?scAwards:scHome};
+function render(){if(!C&&!['home','setup','albo','goat','fb','fbin'].includes(ui.screen))ui.screen='home';
+ const SC={fb:typeof scFb==='function'?scFb:scHome,fbin:typeof scFbIn==='function'?scFbIn:scHome,goat:typeof scGoat==='function'?scGoat:scHome,look:scLook,home:scHome,setup:scSetup,build:scBuild,built:scBuilt,recruit:scRecruit,ready:scReady,season:scSeason,sdone:scSDone,combine:scCombine,draft:scDraft,fa:scFA,retired:scRetired,albo:scAlbo,awards:typeof scAwards==='function'?scAwards:scHome};
  const th=theme();document.body.dataset.theme=th;const sc=C&&C.col&&COL[C.col]?COL[C.col].c:'#2f5d50';document.body.style.setProperty('--sc',sc);
  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#f6f1e6';
  const setOv=ui.sets&&ui.screen!=='home'&&typeof scSettings==='function';
