@@ -10,7 +10,12 @@
  let last=ui.screen;const _r=render;
  render=function(){const from=last,out=_r.apply(this,arguments),to=ui.screen;
   if(to!==from){const a=document.getElementById('app');if(a){a.classList.remove('fwd','back');a.classList.add(to==='home'||(from!=='home'&&to==='season'&&from==='awards')?'back':'fwd')}}
-  last=to;return out};
+  last=to;fitBar();return out};
+ /* keep the page scrollable past the fixed bottom bar, whatever its height */
+ let ro=null;function fitBar(){const app=document.getElementById('app'),bar=document.querySelector('.actions');if(!app)return;
+  const set=()=>{const h=bar&&bar.isConnected?bar.getBoundingClientRect().height:0;app.style.paddingBottom=h?`${Math.ceil(h)+18}px`:''};set();
+  if(ro)ro.disconnect();if(bar&&window.ResizeObserver){ro=new ResizeObserver(set);ro.observe(bar)}}
+ setTimeout(fitBar,0);
  /* 2) rolling numbers: patched into the in-place season updater through a MutationObserver on text */
  const NUM=/^\s*(-?\d+(?:\.\d+)?)(\s*[-–]\s*(\d+))?\s*$/;const run=new WeakMap();
  function roll(node,from,to){if(calm())return;const m1=from.match(NUM),m2=to.match(NUM);if(!m1||!m2)return;
