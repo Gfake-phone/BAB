@@ -1,5 +1,5 @@
 // Service worker: caches every file on first launch so the game runs offline.
-const V = 'hoopbuilder-v94';
+const V = 'hoopbuilder-v95';
 const FILES = ['./arena3pt/index.html','./arena3pt/three.module.min.js','./arena3pt/addons/loaders/GLTFLoader.js','./arena3pt/addons/utils/SkeletonUtils.js','./arena3pt/player_glb.js','./', './index.html', './data.js', './cdata.js', './i18n.js', './avatar.js','./tattoo.js','./tattoo2.js','./avatar2.js','./i18n2.js', './mg.js', './mg3d.js','./mg2d.js', './mgpx.js','./mgdef.js', './app.js', './bab.js', './roster.js', './croster.js', './home.js','./awards.js','./league.js','./zones.js','./draftshow.js','./goat.js','./feedback.js','./fluid.js','./colseason.js','./nbaseason.js','./c3d.js','./model/pg_mesh.js','./model/hoop_anims.js','./model/pg_d.jpg','./model/pg_n.jpg','./model/pg_mask1.png','./model/pg_mask2.png','./model/pg_mask3.png','./vendor/three.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
