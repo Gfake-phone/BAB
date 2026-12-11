@@ -153,7 +153,7 @@ async function parseGLTF(buf){
       const a = readAccessor(j, bin, s.inverseBindMatrices).array;
       for (let k = 0; k < bones.length; k++) inv.push(new THREE.Matrix4().fromArray(a, k * 16));
     } else for (let k = 0; k < bones.length; k++) inv.push(new THREE.Matrix4());
-    for (const m of objs[i].userData._meshes) if (m.isSkinnedMesh) m.bind(new THREE.Skeleton(bones, inv), m.matrixWorld);
+    for (const m of objs[i].userData._meshes) if (m.isSkinnedMesh){ m.updateMatrix(); m.bind(new THREE.Skeleton(bones, inv), m === objs[i] ? m.matrix : new THREE.Matrix4().multiplyMatrices(objs[i].matrix, m.matrix)); }
   });
   for (const o of objs) delete o.userData._meshes;
 
