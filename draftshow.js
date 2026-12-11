@@ -25,7 +25,8 @@ const dsStatL=p=>{const s=dsStats(p);return s?`${s.p.toFixed(1)} ${DSL('PT','PTS
 function dsFace(p,big){if(p.me)return portrait(C.look,[T[p.t].c1,T[p.t].c2],big?'big':'');
  let L;try{L=lookSeed(p.ls||1)}catch(e){L=randLook()}return portrait(L,[T[p.t].c1,T[p.t].c2],big?'big':'')}
 const dsAb=x=>esc(String(T[x].id||x).toUpperCase().slice(0,3));
-const dsPos=ps=>DSL(ps==='E'?'Esterno':'Lungo',ps==='E'?'Wing':'Big');
+/* position shown on draft cards: the player's own role, a stable role for everyone else (from the name, within their group) */
+const dsPos=(ps,n)=>{if(n&&C&&n===C.name)return myRole();const pool=ps==='L'?['PF','C']:['PG','SG','SF'];let h=0;for(const ch of (n||''))h=(h*31+ch.charCodeAt(0))>>>0;return pool[h%pool.length]};
 function dsCol(p){if(!p.col)return'';const c=(typeof COL!=='undefined'&&COL[p.col])?COL[p.col].n||COL[p.col].name||p.col:p.col;return esc(c)}
 
 /* ---------- screen: a TV broadcast of draft night ---------- */
@@ -69,7 +70,7 @@ function dsCardHTML(p,i,mine,diff){const tm=T[p.t],q=p.me?dsMe():p,g=dsGrade(dif
   <div class="dsTeam">${esc(tm.name)}</div>
   <div class="dsFace">${dsFace(p,mine)}<i class="dsCap" style="--tc:${tm.c1};--tc2:${tm.c2}"></i></div>
   <div class="dsName" data-n="${esc(q.n)}"></div>
-  <div class="dsMeta"><span>${dsPos(q.pos)}${p.col?' · '+dsCol(p):''}</span></div>
+  <div class="dsMeta"><span>${dsPos(q.pos,q.n)}${p.col?' · '+dsCol(p):''}</span></div>
   <div class="dsRow"><div class="dsOv"><b data-o="${q.o}">0</b><span>OVR</span></div><div class="dsGr g${g[0]}"><b>${g}</b><span>${DSL('VOTO','GRADE')}</span></div></div>
   <div class="dsSt">${dsStatL(p)}</div>${tag}
   ${mine?`<div class="dsYou">${DSL('SEI TU!','THAT\'S YOU!')}</div>`:''}</div>`}
@@ -138,7 +139,7 @@ function dsSkip(){dsFinish()}
 function dsBoardHTML(){const d=C.draft,b=d.board,tm=T[d.t],r=ui.dsR||((d.k>30&&d.k<=60)?2:1);
  const rows=b.slice((r-1)*30,r*30).map((p,j)=>{const i=(r-1)*30+j,q=p.me?dsMe():p,t2=T[p.t];
   return`<div class="dbR${p.me?' dbme':''}" ${p.me?'id="dbMe"':''}><div class="dbN">${i+1}</div><div class="dbF" style="--tc:${t2.c1}">${dsFace(p,false)}</div>
-   <div class="dbI"><b>${esc(q.n)}</b><span>${dsPos(q.pos)}${p.col?' · '+dsCol(p):''}</span><em>${dsStatL(p)}</em></div>
+   <div class="dbI"><b>${esc(q.n)}</b><span>${dsPos(q.pos,q.n)}${p.col?' · '+dsCol(p):''}</span><em>${dsStatL(p)}</em></div>
    <div class="dbTm" style="--tc:${t2.c1};--tc2:${t2.c2}" title="${esc(t2.name)}">${dsAb(p.t)}</div><div class="dbO">${q.o}</div></div>`}).join('');
  const mine=d.k<=60?`<div class="dbMine" style="--tc:${tm.c1}"><div class="dav">${portrait(C.look,[tm.c1,tm.c2],"big")}</div><div><div class="kick">${t(d.k<=30?'round1':'round2')} · #${d.k}</div><h2 class="dn">${esc(C.name)}</h2><div class="dteam" style="--tc:${tm.c1}">${esc(tm.name)}</div></div></div>`
   :`<div class="dbMine"><div><h2 class="dn">${t('undrafted')}</h2><p>${t('undraftedD',{t:tm.name})}</p></div></div>`;

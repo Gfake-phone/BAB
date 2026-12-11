@@ -37,7 +37,7 @@ function nbaGame(S,i){const x=S.log[i],o=S.opp[i],h=(hsh(S.team+i+C.si)%2)===0;c
  return`<div class="csG ${x?(x.win?'w':'l'):'up'}"><div class="csGd"><b>G ${i+1}</b><span>${nbaDate(i)}</span></div><div class="csGc">${teamCrest(o,30)}</div>
  <div class="csGo"><div><i>${h?'vs':'@'}</i><b>${esc(T[o].name)}</b>${x&&x.cup?'<s>CUP</s>':''}</div><small>${ln}</small></div><div class="csGr">${x?`<u>${x.win?'W':'L'}</u><b>${x.us}-${x.th}</b>`:''}</div></div>`}
 
-function scNbaSeason(){const S=C.S,me=S.team,tm=T[me],L=S.L,done=S.g>=S.n,st=agg(L,{fg:0,tp:0}),rt=rates(C.pos,effR()),ft=Math.min(.92,.6+(C.cur[0]||0)/11*.3);
+function scNbaSeason(){const S=C.S,me=S.team,tm=T[me],L=S.L,done=S.g>=S.n,st=agg(L,{fg:0,tp:0}),rt=rates(myRole(),effR()),ft=Math.min(.92,.6+(C.cur[0]||0)/11*.3);
  const sd=nbaStand(S),pos=sd.findIndex(r=>r.me)+1,ms=nbaMiles(S),tiers=t('tiers'),tierI=C.tier||0;
  const sec=(a,r='')=>`<div class="csSec"><h3>${a}</h3><hr>${r}</div>`;
  const grid=Array.from({length:S.n},(_,i)=>{const x=S.log[i];return`<i class="${x?(x.win?'w':'l'):i===S.g?'nx':''}"></i>`}).join('');

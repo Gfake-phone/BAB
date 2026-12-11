@@ -76,15 +76,26 @@ function migAttr(c){if(!c||c.av===2)return;const pos=c.pos||'E',im=IMAP[pos],cv=
   [c.rost,c.cr].forEach(R_=>{if(!R_)return;Object.keys(R_).forEach(x=>['E','L'].forEach(ps=>(R_[x][ps]||[]).forEach(q=>{q.r=cv(q.r,q.n,ps);if(q.mr)q.mr=cv(q.mr,q.n,ps)})))})}catch(e){}
  c.av=2}
 migAttr(C);if(C)store.set(LS,C);
-const ui={screen:'home',busy:false,dlg:null,setup:{name:'',pos:'E',start:'col',pool:'H',hide:false}};
+const ui={screen:'home',busy:false,dlg:null,setup:{name:'',pos:'E',role:'SG',start:'col',pool:'H',hide:false}};
 function save(){store.set(LS,C)}
 function go(s){ui.screen=s;render();window.scrollTo(0,0)}
 function phase(p){C.phase=p;save();go(p)}
 
 /* ---------- stats model ---------- */
+/* five positions: each belongs to the guard/wing (E) or big (L) group used by the career engine, with a fixed height
+   and its own stat profile (multipliers on the group's base line; shooting percentages shifted) */
+const ROLES={PG:{g:'E',h:188,m:{pts:.95,reb:.72,ast:1.38,stl:1.18,blk:.55},fg:-.012,tp:.012},
+ SG:{g:'E',h:195,m:{pts:1.08,reb:.88,ast:.82,stl:1.05,blk:.75},fg:-.004,tp:.012},
+ SF:{g:'E',h:201,m:{pts:1.0,reb:1.28,ast:.88,stl:1.0,blk:1.35},fg:.008,tp:0},
+ PF:{g:'L',h:208,m:{pts:1.05,reb:.9,ast:1.12,stl:1.12,blk:.82},fg:-.012,tp:.02},
+ C:{g:'L',h:216,m:{pts:.95,reb:1.12,ast:.85,stl:.85,blk:1.22},fg:.022,tp:-.03}};
+const ROLE_K=['PG','SG','SF','PF','C'];
+const myRole=()=>C&&ROLES[C.role]?C.role:(C&&C.pos==='L'?'C':'SG');
+const roleName=k=>P.lang==='it'?{PG:'Playmaker',SG:'Guardia',SF:'Ala piccola',PF:'Ala grande',C:'Centro'}[k]:{PG:'Point guard',SG:'Shooting guard',SF:'Small forward',PF:'Power forward',C:'Center'}[k];
+const roleTag=k=>`${k} · ${roleName(k)}`;
 /* stat volume: scales points, rebounds, assists, steals and blocks (shooting percentages and overall untouched) */
 const SDN=.8;
-function rates(pos,r){const o=rates0(pos,r);for(const k of['pts','reb','ast','stl','blk'])o[k]*=SDN;return o}
+function rates(pos,r){const R_=ROLES[pos],o=rates0(R_?R_.g:pos,r);for(const k of['pts','reb','ast','stl','blk'])o[k]*=SDN*(R_?R_.m[k]:1);if(R_){o.fg+=R_.fg;o.tp=Math.max(.15,o.tp+R_.tp)}return o}
 function rates0(pos,r){const n=i=>(r[i]||0)/11;
  if(pos==='E'){const sc=.3*n(0)+.2*n(1)+.12*n(3)+.08*n(5)+.1*n(9)+.1*n(6)+.05*n(8)+.05*n(7);
   return{pts:6+26*sc,ast:1+9*(.45*n(2)+.25*n(3)+.2*n(8)+.1*n(5)),reb:2.5+4*(.35*n(7)+.3*n(6)+.2*n(8)+.15*n(5)),stl:.4+1.8*(.5*n(4)+.2*n(5)+.2*n(8)+.1*n(6)),blk:.1+.7*n(7)*n(6),fg:.40+.10*(.35*n(1)+.25*n(0)+.2*n(8)+.2*n(7)),tp:.27+.16*n(0)}}
@@ -112,11 +123,13 @@ const legIdx=l=>l>=280?5:l>=162?4:l>=92?3:l>=43?2:l>=15?1:0;
 /* ---------- setup & build ---------- */
 function newCareer(){if(C&&C.phase!=='retired'){ui.dlg={t:(P.lang==='it'?`Iniziare una nuova carriera? Quella di ${C.name} andrà persa.`:`Start a new career? ${C.name}'s career will be lost.`),ok:'reallyNew'};render();return}reallyNew()}
 function reallyNew(){ui.dlg=null;ui.setup={name:'',pos:'E',start:'col',pool:'H',hide:false};go('setup')}
-function setS(k,v){ui.setup[k]=v;render()}
+function setS(k,v){ui.setup[k]=v;if(k==='pos'&&!(ROLES[ui.setup.role]&&ROLES[ui.setup.role].g===v))ui.setup.role=v==='L'?'C':'SG';render()}
+function setRole(k){ui.setup.role=k;ui.setup.pos=ROLES[k].g;render()}
+function roleOpt(k,d){const on=(ROLES[ui.setup.role]?ui.setup.role:(ui.setup.pos==='L'?'C':'SG'))===k,h=ROLES[k].h;return`<button class="opt role5 ${on?'on':''}" onclick="setRole('${k}')"><span class="r5k">${k}</span><span class="r5t"><b>${roleName(k)}</b><small>${d}</small></span><span class="r5h">${(h/100).toFixed(2).replace('.',P.lang==='it'?',':'.')} m</span></button>`}
 function startBuild(){const s=ui.setup,n=(s.name||'').trim()||(P.lang==='it'?'Rookie senza nome':'Nameless Rookie');
  const str={};TIDS.forEach(x=>str[x]=clamp(.5+gauss()*.09,.25,.72));
- C={av:2,id:Date.now(),name:n.slice(0,28),pos:s.pos,start:s.start,pool:s.pool,sp:'C',hide:s.hide,phase:'build',slots:Array(10).fill(null),resp:{team:1,player:1},spin:null,
-  age:s.start==='col'?18:20,si:0,str,hist:[],aw:{},news:null,dp:0,tier:0,lvl:null,look:randLook(),height:s.pos==='E'?196:211};
+ const rk=ROLES[s.role]?s.role:(s.pos==='L'?'C':'SG');C={av:2,id:Date.now(),name:n.slice(0,28),pos:ROLES[rk].g,role:rk,start:s.start,pool:s.pool,sp:'C',hide:s.hide,phase:'build',slots:Array(10).fill(null),resp:{team:1,player:1},spin:null,
+  age:s.start==='col'?18:20,si:0,str,hist:[],aw:{},news:null,dp:0,tier:0,lvl:null,look:randLook(),height:ROLES[rk].h};
  phase('look')}
 const isColDraft=()=>C.start==='col';
 /* the wheel may use all-time players; seasons always use the current ones (older saves keep their pool) */
@@ -179,7 +192,7 @@ function newSeason(k){const isC=k==='col',n=isC?31:82;const S={k,n,g:0,w:0,l:0,l
  if(!isC){dead=ri(44,54);set.push(dead)}
  let guard=0;while(set.length<cnt&&guard++<200){const x=ri(lo,hi);if(set.every(y=>Math.abs(y-x)>=6))set.push(x)}
  S.ev=set.sort((a,b)=>a-b);S.dead=dead;const kn=isC?1:ri(1,2),km=[];guard=0;while(km.length<kn&&guard++<200){const x=ri(4,n-2);if(!S.ev.includes(x)&&!km.includes(x))km.push(x)}S.km=km;
- const rt=rates(C.pos,C.cur),f=S.min/36*(isC?1.05:1),sec=C.pos==='E'?['apg',rt.ast]:['rpg',rt.reb];
+ const rt=rates(myRole(),C.cur),f=S.min/36*(isC?1.05:1),sec=C.pos==='E'?['apg',rt.ast]:['rpg',rt.reb];
  S.gb=[['ppg',Math.max(4,Math.round(rt.pts*f*1.08))],[sec[0],Math.max(2,Math.round(sec[1]*f*1.1))],['w',Math.round(n*clamp(S.ts+.03,.25,.85))]];S.gl=[1,1,1];
  S.goals=S.gb.map((g,i)=>[g[0],goalTarget(S,i)]);
  C.S=S}
@@ -192,7 +205,7 @@ function setGoal(i,lv){const S=C.S;if(!S||S.g>0||!S.gb)return;S.gl[i]=lv;S.goals
 function startSeason(){newSeason(C.lvl);C.news=null;phase('season')}
 function simGame(force,km){const S=C.S,r=effR(),o=ovrS(r),out=S.inj>0,isC=S.k==='col';
  const imp=out?0:(o+fitO(C.pos,r)-(isC?62:70))*.012*(S.min/36)+attrEdge(r,S.min),p=clamp(S.ts+tMod()+imp,.08,.92),win=force!=null?force:R()<p;
- const ln=out?null:gline(rates(C.pos,r),S.min,isC?1.05:1);if(ln&&km&&win)ln.pts+=2;
+ const ln=out?null:gline(rates(myRole(),r),S.min,isC?1.05:1);if(ln&&km&&win)ln.pts+=2;
  const b=isC?71:113,hi=Math.round(b+gauss()*8),lo=hi-ri(1,17);
  const cg=!!(S.cup&&S.g>=10&&S.g<=13);if(cg)win?S.cup.w++:S.cup.l++;S.log.push({o:S.opp[S.g],win,us:win?hi:lo,th:win?lo:hi,ln,km:km?1:0,cup:cg?1:0});if(ln)S.L.push(ln);
  win?S.w++:S.l++;S.g++;if(out)S.inj--;else if(R()<(100-(C.dur!=null?C.dur:80))/100*.007){S.inj=ri(1,5)}tickMods()}
@@ -252,7 +265,7 @@ function makeRound(r,lv){const S=C.S,P_=S.post;
 function postGame(force,km){const S=C.S,P_=S.post,r=P_.rounds[P_.idx],ef=effR(),o=ovrS(ef),out=S.inj>0,isC=S.k==='col';
  const e=clamp(S.ts+tMod()+(out?0:(o+fitO(C.pos,ef)-(isC?62:70))*.012*((S.min+2)/36)+attrEdge(ef,S.min+2)),.1,.95),clt=!out&&(r.a===r.need-1||r.b===r.need-1)?(ef[9]-5.5)*.008:0,p=clamp(.5+(e-r.str)*(isC?1.4:1.3)+clt,.08,.92);
  const win=force!=null?force:R()<p;
- if(!out){const ln=gline(rates(C.pos,ef),S.min+2,isC?1.05:1);if(km&&win)ln.pts+=2;P_.PL.push(ln)}else S.inj--;
+ if(!out){const ln=gline(rates(myRole(),ef),S.min+2,isC?1.05:1);if(km&&win)ln.pts+=2;P_.PL.push(ln)}else S.inj--;
  tickMods();
  if(r.need===1&&!win&&r.tries>1){r.tries--;r.second=1;return}
  win?r.a++:r.b++}
@@ -280,7 +293,7 @@ function cupRound(r){const S=C.S,c=S.cup,me=S.team,cf=T[me].conf,used=c.rounds.m
 function cupGame(force,km){const S=C.S,c=S.cup,r=c.rounds[c.idx];if(!r||r.done||c.st!=='ko')return;
  if(force==null&&P.mg!=='off'&&r.ri===2&&S.inj===0&&!r.km){r.km=1;S.pend=Object.assign(makeKM(r.o),{cup:1});save();render();return}
  const ef=effR(),o=ovrS(ef),out=S.inj>0,e=clamp(S.ts+tMod()+(out?0:(o+fitO(C.pos,ef)-70)*.012*((S.min+2)/36)+attrEdge(ef,S.min+2)),.1,.95),p=clamp(.5+(e-r.str)*1.3,.08,.92),win=force!=null?force:R()<p;
- const ln=out?null:gline(rates(C.pos,ef),S.min+2,1);if(ln&&km&&win)ln.pts+=2;const hi=Math.round(113+gauss()*8),lo=hi-ri(1,15);
+ const ln=out?null:gline(rates(myRole(),ef),S.min+2,1);if(ln&&km&&win)ln.pts+=2;const hi=Math.round(113+gauss()*8),lo=hi-ri(1,15);
  Object.assign(r,{done:1,win,a:win?1:0,b:win?0:1,us:win?hi:lo,th:win?lo:hi,ln});
  if(!win)c.st='out';else if(r.ri===2){c.st='champ';c.mvp=!out&&R()<clamp(.35+(o-74)*.035,.15,.9)}else{c.idx++;c.rounds.push(cupRound(r.ri+1))}
  save();render()}
@@ -299,7 +312,7 @@ function cupLine(S){const c=S.cup;if(!c||S.g<11)return'';const st=c.st==='grp'?t
 function pendCard(p){return p.t==='ev'?evCard(p):p.t==='cup'?cupCard():p.t==='asb'?asbCard():kmCard(p)}
 
 /* ---------- All-Star weekend ---------- */
-function asbStart(){const S=C.S,rt=rates(C.pos,C.cur),st=agg(S.L,rt),sc=score(st,S.w/Math.max(1,S.g),25);
+function asbStart(){const S=C.S,rt=rates(myRole(),C.cur),st=agg(S.L,rt),sc=score(st,S.w/Math.max(1,S.g),25);
  S.asb={sel:S.inj===0&&st.gp>=20&&sc>48+gauss()*3,st:'pick',q:[],aw:[],dp:0};S.pend={t:'asb'}}
 function asbPick(ch){const A=C.S.asb;if(A.st!=='pick')return;A.ch=ch;A.q=[];if(ch==='both'||ch==='tp')A.q.push('tp');if(ch==='both'||ch==='dk')A.q.push('dk');if(A.sel)A.q.push('asg');asbNext()}
 function asbNext(){const A=C.S.asb,x=A.q.shift();if(!x){A.st='done';save();render();return}
@@ -345,7 +358,7 @@ function dkView(A){const D=A.dk,k='s'+D.r;let h=`<h3>${t('dkT')} · ${t(D.r===1?
  if(D.r===1){const q=D.pos<2;h+=`<p><b>${t(q?'dkQual':'dkOut')}</b></p><button class="btn pri full" id="asbBtn" onclick="${q?'dkFinal()':'asbNext()'}">${t(q?'dkFinalB':'cont')}</button>`}
  else h+=`<p class="${D.win?'champ':''}"><b>${D.win?t('dkWin'):t('placeN',{n:D.pos+1})}</b></p>${D.win?`<p class="mute small">${t('prizeL',{p:awl('dunkC')})}</p>`:''}<button class="btn pri full" id="asbBtn" onclick="asbNext()">${t('cont')}</button>`;
  return h}
-function asgPlay(){const A=C.S.asb,ln=gline(rates(C.pos,C.cur),ri(20,28),1.3),win=R()<.5,hi=Math.round(170+gauss()*9),lo=hi-ri(2,18);
+function asgPlay(){const A=C.S.asb,ln=gline(rates(myRole(),C.cur),ri(20,28),1.3),win=R()<.5,hi=Math.round(170+gauss()*9),lo=hi-ri(2,18);
  const mvp=win&&ln.pts>=20&&R()<clamp(.3+(ln.pts-20)*.06,0,.9);if(mvp){A.aw.push('asgMvp');A.dp++}
  A.asg={ln,win,mvp,us:win?hi:lo,th:win?lo:hi};asbNext()}
 function asbSummary(A){const L=[];
@@ -365,7 +378,7 @@ function calcTier(h){const a=h.aw,lg=legacy(),n=C.hist.filter(z=>z.k==='nba').le
  if(a.includes('allStar')||h.ovr>=80||h.ppg>=22)x=1;
  if(lg>=30&&(top||a.includes('allNba2')||(h.ovr>=88&&h.ppg>=26)))x=2;
  if(n>=8&&((x>=1&&lg>=110)||(x===2&&mvps>=2&&lg>=75)))x=3;return x}
-function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(C.pos,C.cur),P_=S.post;
+function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(myRole(),C.cur),P_=S.post;
  const st=agg(S.L,rt),po=P_&&P_.PL.length?agg(P_.PL,rt):null,wp=S.w/S.n,aw=[];let dp=0;
  const vals={ppg:st.ppg,rpg:st.rpg,apg:st.apg,w:S.w},goals=S.goals.map((g,i)=>[g[0],g[1],vals[g[0]],vals[g[0]]>=g[1],goalLv(S,i)]),met=goals.filter(g=>g[3]).length;dp+=goalDp(S,goals.map(g=>g[3]));
  const res={k:S.k,si:C.si,label:sLabel(C.si),t:S.team,age:C.age,ovr:o,min:S.min,w:S.w,l:S.l,...st,po:po?{gp:po.gp,ppg:po.ppg}:null,aw,
@@ -510,7 +523,7 @@ function ring(o,p){const r=26,L=2*Math.PI*r,a=o/99,b=p/99,ang=b*2*Math.PI-Math.P
 const durV=()=>C&&C.dur!=null?C.dur:80,durL11=()=>clamp(durV()/100*11,0,11);
 const durBar=upOn=>`<div class="br" style="--cc:${CATC.p}"><span>${t('durL')}</span><i><u style="width:${durV()}%"></u></i><b class="g ${gcls(durL11())}">${GR[durL11()]}</b>${upOn?'<span class="up ph"></span>':''}</div>`;
 function card(opt={}){const r=C.cur,p=C.pot,upOn=opt.up&&C.dp>0;
- return`<section class="pc"><div class="pch">${portrait(C.look,jc(),"pcav")}<div class="pcid"><div class="pcn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})} · ${C.height} ${t('cm')}</div><div class="arch">${esc(arch())}</div></div>${ring(oC(),oP())}</div>
+ return`<section class="pc"><div class="pch">${portrait(C.look,jc(),"pcav")}<div class="pcid"><div class="pcn">${esc(C.name)}</div><div class="mute small">${roleTag(myRole())} · ${t('ageN',{n:C.age})} · ${C.height} ${t('cm')}</div><div class="arch">${esc(arch())}</div></div>${ring(oC(),oP())}</div>
  <div class="pcm"><span>${t('ceilingN',{n:oP()})}${ncaaScale()?` · <b class="ncaa">${t('ncaaScale')}</b>`:''}</span>${C.lvl==='nba'?`<span class="tier t${C.tier}">${t('tiers')[C.tier]}</span>`:''}</div>
  <div class="bars">${byCat([...Array(10).keys()]).map(([cg,ix])=>catH(cg)+ix.map(i=>{const v=r[i],c=upCost(i);return`<div class="br${isSpec(i)?' spec':''}${opt.shine&&isSpec(i)?' shine':''}" style="--cc:${CATC[cg]}"><span>${trn(i)}${specM(i)}</span><i><u style="width:${v/11*100}%"></u><s style="left:${p[i]/11*100}%"></s></i><b class="g ${gcls(v)}">${GR[v]}</b>${upOn?(v<11?`<button class="up" ${C.dp<c?'disabled':''} onclick="up(${i})" aria-label="+">+${c}</button>`:'<span class="up ph"></span>'):''}</div>`}).join('')+(cg==='p'?durBar(upOn):'')).join('')}</div>
  <div class="legend">${t('barLegend')}${C.spec&&C.spec.length?` · ✦ ${t('specT')}`:''}</div></section>`}
@@ -544,7 +557,7 @@ function nmRandom(){const F=['Marco','Luca','Andrea','Jalen','Tyrese','Darius','
  const n=F[Math.floor(Math.random()*F.length)]+' '+L[Math.floor(Math.random()*L.length)];ui.setup.name=n;const el=document.getElementById('nm');if(el){el.value=n;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}
 function scSetup(){const s=ui.setup;return`${hdr(t('setupT'))}
  <section class="card nmCard"><div class="field"><label for="nm" class="nmLab">✍️ ${P.lang==='it'?'Come si chiama il tuo giocatore?':'What is your player called?'}</label><div class="nmWrap"><input id="nm" class="inp nmBig" maxlength="28" placeholder="${esc(t('namePh'))}" value="${esc(s.name)}" oninput="ui.setup.name=this.value" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button type="button" class="nmDice" onclick="nmRandom()" aria-label="${P.lang==='it'?'Nome casuale':'Random name'}">🎲</button></div><small class="mute">${P.lang==='it'?'Lo vedrai sulla maglia, al draft e nella classifica GOAT. Tocca 🎲 per un nome a caso.':'You will see it on the jersey, at the draft and in the GOAT ranking. Tap 🎲 for a random name.'}</small></div></section>
- <section class="card"><h3>${t('role')}</h3><div class="opts">${opt('pos','E',t('posE'),t('posED'))}${opt('pos','L',t('posL'),t('posLD'))}</div></section>
+ <section class="card"><h3>${t('role')}</h3><div class="opts roles5">${roleOpt('PG',P.lang==='it'?'Regia e assist, tiro da fuori, recuperi.':'Playmaking and assists, outside shot, steals.')}${roleOpt('SG',P.lang==='it'?'Il miglior realizzatore: tiro e punti.':'The scorer: shooting and points.')}${roleOpt('SF',P.lang==='it'?'Completo: punti, rimbalzi e difesa.':'All-round: points, boards and defense.')}${roleOpt('PF',P.lang==='it'?'Rimbalzi, gioco in post e tiro dalla media.':'Boards, post game and mid-range touch.')}${roleOpt('C',P.lang==='it'?'Area, rimbalzi e stoppate.':'The paint: rebounds and blocks.')}</div></section>
  <section class="card"><h3>${t('startAt')}</h3><div class="opts">${opt('start','col',t('startCol'),t('startColD'))}${opt('start','nba',t('startNba'),t('startNbaD'))}</div></section>
  <section class="card"><h3>${t('pool')}</h3><div class="opts">${opt('pool','H',t('poolH'),t('poolHD'))}${opt('pool','C',t('poolC'),t('poolCD'))}</div>
  <label class="tog"><input type="checkbox" ${s.hide?'checked':''} onchange="ui.setup.hide=this.checked"><span><b>${t('hide')}</b><small>${t('hideD')}</small></span></label></section>
@@ -568,7 +581,7 @@ function scLook(){C.look=normLook(C.look);const L=C.look,cr=C.phase==='look',jc_
  const chipK=(k,names,def)=>`<div class="lchips">${names.map((n,i)=>`<button class="lchip ${(L[k]==null?def||0:L[k])===i?'on':''}" onclick="setLook('${k}',${i})">${esc(n)}</button>`).join('')}</div>`;
  const hairNm=h=>t('hairN')[HAIRS.indexOf(h)]||h,hcBg=v=>`background:${v}`;
  const VBH='21 3 58 62',VBF='25 17 50 50',VBE='31 29 38 20',VBN='36 38 28 24';
- const P={body:()=>F(t('lk_skin'),sw('skin',SKIN,v=>`background:${v}`))+(cr?`<div class="field"><label for="lh">${t('lk_h')} · <b id="hv">${C.height} ${t('cm')}</b></label><input id="lh" type="range" min="${HR[C.pos][0]}" max="${HR[C.pos][1]}" value="${C.height}" oninput="setLook('height',this.value)"></div>`:'')+
+ const P={body:()=>F(t('lk_skin'),sw('skin',SKIN,v=>`background:${v}`))+(cr?`<div class="field"><label>${t('lk_h')} · <b id="hv">${C.height} ${t('cm')}</b></label><small class="mute">${roleTag(myRole())}: ${P.lang==='it'?'statura fissa del ruolo':'fixed height for the position'}</small></div>`:'')+
    `<div class="field"><label for="lnum">${t('lk_num')}</label><input id="lnum" class="inp num" type="number" inputmode="numeric" min="0" max="99" value="${L.num}" onchange="setLook('num',this.value)"></div>`,
   face:()=>F(t('lk_face'),thumbs('face',FACESH,t('faceN'),VBH,{hair:'bald',beard:'none',band:'none',accs:[]}))+F(t('lk_mark'),thumbs('mark',MARKS,t('markN'),VBF))+F(t('lk_ears'),`<div class="lchips">${[0,1,2].map(i=>`<button class="lchip ${(L.ears==null?1:L.ears)===i?'on':''}" onclick="setLook('ears',${i})">${esc(t('earsN')[i])}</button>`).join('')}</div>`),
   eyes:()=>F(t('lk_eyes'),thumbs('eyes',EYES,t('eyesN'),VBE,{accs:[]}))+F(t('lk_ec'),sw('ec',EYEC,v=>`background:radial-gradient(circle,#0d0a08 0 22%,${v} 24% 62%,#fbf8f2 64%)`))+F(t('lk_brows'),thumbs('brows',BROWS,t('browsN'),VBE,{accs:[]})),

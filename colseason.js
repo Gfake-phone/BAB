@@ -103,7 +103,7 @@ function standings(S){const cs=csInit(S),me=S.team,cg=S.log.filter((x,i)=>isConf
 /* ---------- screen ---------- */
 function scColSeason(){const S=C.S,cs=csInit(S),me=S.team,ap=cs.ap[cs.ap.length-1],cy=C.cyear||1;
  const yrs=CSL(['Matricola','Secondo anno','Terzo anno','Ultimo anno'],['Freshman','Sophomore','Junior','Senior']);
- const L=S.L,st=agg(L,{fg:0,tp:0}),rt=rates(C.pos,effR()),ft=Math.min(.92,.6+(C.cur[0]||0)/11*.3),done=S.g>=S.n;
+ const L=S.L,st=agg(L,{fg:0,tp:0}),rt=rates(myRole(),effR()),ft=Math.min(.92,.6+(C.cur[0]||0)/11*.3),done=S.g>=S.n;
  const ms=milestones(S),msAll=ui.csMs,schAll=ui.csSch;
  const grid=Array.from({length:S.n},(_,i)=>{const x=S.log[i];return`<i class="${x?(x.win?'w':'l'):i===S.g?'nx':''}"></i>`}).join('');
  const sched=(schAll?[...Array(S.n).keys()]:[...Array(Math.min(S.n,Math.max(4,S.g+1))).keys()].slice(-4)).map(i=>gameCard(S,i)).join('');
@@ -120,7 +120,7 @@ function scColSeason(){const S=C.S,cs=csInit(S),me=S.team,ap=cs.ap[cs.ap.length-
  <div class="csHub" style="--tc:${colColor(me)}">
   <header class="csHead">${crest(me,64)}<div><div class="csKick">${esc(cs.cf)}${ap?` · AP NO. ${ap}`:''}</div><h1>${esc(me)}</h1>
    <div class="csGr"><span>OFF</span><b>${gradeOf(cs.off)}</b><span>DEF</span><b>${gradeOf(cs.def)}</b></div></div></header>
-  <div class="csWho">${esc(C.name)} · ${t('posSh')[C.pos]} · ${yrs[Math.min(3,cy-1)]} · ${esc(arch())}</div>
+  <div class="csWho">${esc(C.name)} · ${roleTag(myRole())} · ${yrs[Math.min(3,cy-1)]} · ${esc(arch())}</div>
   <div class="csSteps">${step}</div>
   ${sec(CSL('STAGIONE REGOLARE','REGULAR SEASON'))}
   <div class="csGame">${done?CSL('STAGIONE FINITA','SEASON COMPLETE'):CSL(`PARTITA ${S.g+1} DI ${S.n}`,`GAME ${S.g+1} OF ${S.n}`)}</div>

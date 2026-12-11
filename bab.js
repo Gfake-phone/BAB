@@ -276,7 +276,7 @@ function fullBody(){try{const L=myLook(),s=figV2(L,jc(),'stand','front',L.num,su
 const jerI=(c1,c2,txt)=>`<span class="jer sm" style="--j1:${c1};--j2:${c2}">${esc(txt||'')}</span>`;
 function slotCols(sl){if(!sl)return['#888','#fff'];if(T[sl.t])return[T[sl.t].c1,T[sl.t].c2];if(COL[sl.t])return[COL[sl.t].c,'#fff'];return['#5b6b64','#fff']}
 function pCard(){const r=C.cur,o=oC();
- return`<section class="pcx"><div class="pcxh">${fullBody()}<div class="pcxi"><div class="pcxo"><b>${o}</b><small>${t('ovrL')}</small></div><div class="pcxn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})} · ${C.height} ${t('cm')}</div><div class="arch">${esc(arch())}</div></div></div>
+ return`<section class="pcx"><div class="pcxh">${fullBody()}<div class="pcxi"><div class="pcxo"><b>${o}</b><small>${t('ovrL')}</small></div><div class="pcxn">${esc(C.name)}</div><div class="mute small">${roleTag(myRole())} · ${t('ageN',{n:C.age})} · ${C.height} ${t('cm')}</div><div class="arch">${esc(arch())}</div></div></div>
  <div class="agr">${[...Array(10).keys()].map(i=>{const sl=C.slots&&C.slots[i],c=slotCols(sl),up=sl?r[i]-sl.v:0,sn=sl?lastN(sl.n):'';
   return`<div class="ag${isSpec(i)?' sp':''}">${jerI(c[0],c[1])}<div><b>${esc(trn(i))}</b><small>${esc(sn)}${up>0?` <em class="u">+${up}</em>`:''}</small>${isSpec(i)?`<span class="spb">${t('specB')}</span>`:''}</div><span class="g ${gcls(r[i])}">${GR[r[i]]}</span></div>`}).join('')}
   <div class="ag dur">${jerI('#3b4a44','#fff')}<div><b>${t('durL')}</b><small>${(C.dur||80)}/100</small></div><span class="g ${gcls(clamp(Math.round((C.dur||80)/100*11),0,11))}">${durG()}</span></div></div></section>`}
