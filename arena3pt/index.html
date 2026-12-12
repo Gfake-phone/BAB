@@ -1258,9 +1258,23 @@ function updateSlotUI(k){
 buildSlotUI();
 /* the player model ships as a script (base64) so it can be served anywhere; other slots load as files */
 function loadPlayerScript(){ return new Promise((ok, ko) => { if (window.PLAYER_GLB_B64) return ok(); const sc = document.createElement('script'); sc.src = './player_glb.js'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); }
+/* in the career the shooter is the user's customised 3D player (built by ../role3d.js with this page's three.js, same animations retargeted) */
+async function customPlayer(){
+  let PW=null;try{PW=window.parent!==window&&window.parent.r3Ctx?window.parent:null}catch(e){}
+  if(!PW)return;const ctx=PW.r3Ctx();if(!ctx||!ctx.C||!ctx.ROLES)return;
+  window.R3B='../';window.C=ctx.C;window.ROLES=ctx.ROLES;window.P=ctx.P||{lang:'it'};window.myRole=ctx.myRole||PW.myRole;window.save=()=>{};window.esc=PW.esc||(x=>x);
+  if(!window.r3BuildRig)await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='../role3d.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
+  R3.three=THREE;const r=await window.r3BuildRig();if(!r)return;
+  SLOTS.player.fit.size=r.h;CUSTOM_P=true;setGLB('player',r.scene,'custom',r.clips);window.__customOK=true;
+}
+let CUSTOM_P=false;
+function loadDefaultPlayer(){ const k='player'; loadPlayerScript().then(() => { const bin = atob(window.PLAYER_GLB_B64), u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); window.PLAYER_GLB_B64 = null;
+    gltfLoader.parse(u.buffer, './', g => setGLB(k, g.scene, 'player.glb', g.animations), e => console.warn('GLB non caricato', k, e)); }).catch(e => console.warn('GLB non caricato', k, e)); }
 for (const k in ASSET_URLS) if (ASSET_URLS[k]){
-  if (k === 'player') loadPlayerScript().then(() => { const bin = atob(window.PLAYER_GLB_B64), u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); window.PLAYER_GLB_B64 = null;
-    gltfLoader.parse(u.buffer, './', g => setGLB(k, g.scene, 'player.glb', g.animations), e => console.warn('GLB non caricato', k, e)); }).catch(e => console.warn('GLB non caricato', k, e));
+  if (k === 'player' && EMB && (()=>{try{return !!(window.parent!==window&&window.parent.r3Ctx&&window.parent.r3Ctx().C)}catch(e){return false}})()){
+    customPlayer().catch(e=>{console.warn('custom player failed',e)}).then(()=>{ if(!CUSTOM_P) loadDefaultPlayer(); });
+  }
+  else if (k === 'player') loadDefaultPlayer();
   else gltfLoader.load(ASSET_URLS[k], g => setGLB(k, g.scene, ASSET_URLS[k], g.animations), undefined, e => console.warn('GLB non caricato', k, e));
 }
 

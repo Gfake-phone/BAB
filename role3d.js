@@ -2,6 +2,7 @@
    PG and SG choose between two detailed models (user-supplied Meshy models, packed by model/roles/*.js:
    quantized positions, octahedral normals, gzip'd index deltas, JPEG textures). Shown at the position's height,
    turning slowly; drag to rotate, pinch or use the buttons to zoom. Other positions get their models later. */
+var R3B=window.R3B||'';
 const R3M={PG:['guard_a'],SG:['guard_a'],SF:['forward_a'],PF:['power_a'],C:['center_a']};
 const R3L=(it,en)=>P.lang==='it'?it:en;
 const R3={three:null,cache:{},view:null,loading:{}};
@@ -21,7 +22,7 @@ function r3Card(){const ms=r3Models();if(!ms)return'';const cur=r3Pick();
  <p class="mute small">${R3L('Un dito: gira intorno al giocatore. Due dita: zoom e spostati. Doppio tocco: torna al centro. Il modello è più pesante da scaricare la prima volta, poi resta salvato.','One finger: orbit around the player. Two fingers: zoom and move. Double tap: recenter. The model takes longer to download the first time, then it stays saved.')}</p></section>`}
 function r3Src(id,src,ok){return new Promise((res,rej)=>{if(ok())return res();let s=document.getElementById(id);
  if(!s){s=document.createElement('script');s.id=id;s.src=src;s.async=true;document.head.appendChild(s)}s.addEventListener('load',()=>res());s.addEventListener('error',()=>rej(new Error('load '+src)))})}
-function r3Script(k){return r3Src('r3s_'+k,'model/roles/'+k+'.js',()=>window.ROLE3D&&window.ROLE3D[k])}
+function r3Script(k){return r3Src('r3s_'+k,R3B+'model/roles/'+k+'.js',()=>window.ROLE3D&&window.ROLE3D[k])}
 async function r3Geom(k){if(R3.cache[k])return R3.cache[k];const THREE=R3.three;await r3Script(k);
  const b64=window.ROLE3D[k];const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));window.ROLE3D[k]=null;
  const dv=new DataView(bin.buffer),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(bin.subarray(4,4+hl)));let o=4+hl;
@@ -38,11 +39,11 @@ async function r3Geom(k){if(R3.cache[k])return R3.cache[k];const THREE=R3.three;
  const [map,nm,mr]=await Promise.all([tex(tx[0],true),tex(tx[1],false),tex(tx[2],false)]);
  const mat=new THREE.MeshStandardMaterial({map,normalMap:nm,roughnessMap:mr,metalnessMap:mr,metalness:H.mf,roughness:H.rf,side:H.ds?THREE.DoubleSide:THREE.FrontSide});mat.normalScale.set(1,-1);
  return R3.cache[k]={g,mat,h:H.h}}
-async function r3Heads(){await r3Src('r3s_heads','model/hair/heads.js',()=>window.HAIRHEAD);return window.HAIRHEAD}
+async function r3Heads(){await r3Src('r3s_heads',R3B+'model/hair/heads.js',()=>window.HAIRHEAD);return window.HAIRHEAD}
 function r3Unz(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 async function r3Bald(k){const ck='bald_'+k;if(R3.cache[ck])return R3.cache[ck];const THREE=R3.three,M=await r3Geom(k),HD=(await r3Heads())[k];
  const bits=new Uint8Array(await r3Unz(HD.m)),[cx,cy,cz,rx,ry,rz]=HD.e,g0=M.g,pos=g0.attributes.position.array.slice(),nor=g0.attributes.normal.array.slice(),nv=pos.length/3,mix=new Float32Array(nv);
- await r3Src('r3b_'+k,'model/hair/bald_'+k+'.js',()=>window.HAIRBALD&&window.HAIRBALD[k]);const BD=window.HAIRBALD[k],bq=new Uint16Array(await r3Unz(BD.p));
+ await r3Src('r3b_'+k,R3B+'model/hair/bald_'+k+'.js',()=>window.HAIRBALD&&window.HAIRBALD[k]);const BD=window.HAIRBALD[k],bq=new Uint16Array(await r3Unz(BD.p));
  let n=0;for(let i=0;i<nv;i++){if(!(bits[i>>3]>>(i&7)&1))continue;mix[i]=1;for(let c=0;c<3;c++)pos[i*3+c]=BD.lo[c]+bq[n*3+c]/65535*(BD.hi[c]-BD.lo[c]);n++}
  const ix=g0.index.array,acc=new Float32Array(nv*3);for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2];if(!(mix[a]||mix[b]||mix[c]))continue;
   const ux=pos[b*3]-pos[a*3],uy=pos[b*3+1]-pos[a*3+1],uz=pos[b*3+2]-pos[a*3+2],vx=pos[c*3]-pos[a*3],vy=pos[c*3+1]-pos[a*3+1],vz=pos[c*3+2]-pos[a*3+2],fx=uy*vz-uz*vy,fy=uz*vx-ux*vz,fz=ux*vy-uy*vx;
@@ -56,7 +57,7 @@ async function r3Bald(k){const ck='bald_'+k;if(R3.cache[ck])return R3.cache[ck];
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 skinCol;\nvarying float vSkin;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,skinCol,vSkin);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,vSkin));').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.62,vSkin);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,0.,vSkin);')};
  mat.customProgramCacheKey=()=>'bald';return R3.cache[ck]={g,mat,h:M.h,HD,skin}}
 async function r3Hair(h,k){const ck='hair_'+h+'_'+k+'_'+r3TonePick();if(R3.cache[ck])return R3.cache[ck];const THREE=R3.three,B=await r3Bald(k);
- if(!R3.cache['hraw_'+h])await r3Src('r3h_'+h,'model/hair/'+h+'.js',()=>window.HAIR3D&&window.HAIR3D[h]);
+ if(!R3.cache['hraw_'+h])await r3Src('r3h_'+h,R3B+'model/hair/'+h+'.js',()=>window.HAIR3D&&window.HAIR3D[h]);
  let D=R3.cache['hraw_'+h];if(!D){const b64=window.HAIR3D[h];const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));window.HAIR3D[h]=null;
   const dv=new DataView(bin.buffer),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(bin.subarray(4,4+hl)));
   const raw=new Uint8Array(await new Response(new Blob([bin.subarray(4+hl)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
@@ -102,8 +103,8 @@ function r3Squeeze(g,B,R,hg,ey,on,E){if(!g)return;const pa=g.attributes.position
  g.userData.sq={idx,p};pa.needsUpdate=true}
 async function r3HbApply(v){if(!v)return;const want=r3HbPick()==='y';
  if(!want){if(v.band){v.pivot.remove(v.band);v.band=null}r3Squeeze(v.mesh.geometry,0,0,0,0,false);v.hmesh&&r3Squeeze(v.hmesh.geometry,0,0,0,0,false);return}if(v.band)return;
- const THREE=R3.three;await r3Src('r3t_hb','model/tattoo/headband.js',()=>window.HEADBAND);await r3Heads();const B=window.HEADBAND[v.k],HD=window.HAIRHEAD[v.k];if(!B||R3.view!==v||v.band||r3HbPick()!=='y')return;
- R3.hbtex=R3.hbtex||await new THREE.TextureLoader().loadAsync('model/tattoo/headband.jpg');R3.hbtex.colorSpace=THREE.SRGBColorSpace;R3.hbtex.anisotropy=4;if(R3.view!==v||v.band||r3HbPick()!=='y')return;
+ const THREE=R3.three;await r3Src('r3t_hb',R3B+'model/tattoo/headband.js',()=>window.HEADBAND);await r3Heads();const B=window.HEADBAND[v.k],HD=window.HAIRHEAD[v.k];if(!B||R3.view!==v||v.band||r3HbPick()!=='y')return;
+ R3.hbtex=R3.hbtex||await new THREE.TextureLoader().loadAsync(R3B+'model/tattoo/headband.jpg');R3.hbtex.colorSpace=THREE.SRGBColorSpace;R3.hbtex.anisotropy=4;if(R3.view!==v||v.band||r3HbPick()!=='y')return;
  const orig=v.vk.endsWith('|'),NB=B.b.length,Rr=B.b.map((b,i)=>orig?b+.45*(B.o[i]-b):b),[cx,cz]=B.c,R=a=>{let f=(a+Math.PI)/(2*Math.PI)*NB-.5;f=((f%NB)+NB)%NB;const i=Math.floor(f),t=f-i;return Rr[i]*(1-t)+Rr[(i+1)%NB]*t};
  let per=0;for(let i=0;i<NB;i++)per+=B.b[i]*2*Math.PI/NB;const hg=per*.085,th=.004,S=160;
  r3Squeeze(v.mesh.geometry,B,R,hg,HD.ey,true);if(v.hmesh){const hg2=v.hmesh.geometry;const was=!!hg2.userData.sq;r3Squeeze(hg2,B,R,hg,-9,true,HD.e);if(!was&&hg2.userData.sq&&hg2.userData.sq.idx.length){hg2.userData.sqn=hg2.attributes.normal.array.slice();hg2.computeVertexNormals()}}
@@ -120,7 +121,7 @@ async function r3HbApply(v){if(!v)return;const want=r3HbPick()==='y';
 const R3SH=[['','Originali','Original'],['bred','Nere e rosse','Black & red'],['white','Bianche','White'],['pine','Verdi','Green']];
 function r3ShoePick(){const v=C.shoe3d||'';return R3SH.some(x=>x[0]===v)?v:''}
 function r3SetShoe(v){C.shoe3d=v;save();document.querySelectorAll('.r3shoe button').forEach((b,i)=>b.classList.toggle('on',R3SH[i][0]===v));r3ShoeApply(R3.view)}
-async function r3ShoeGeom(key){R3.shoeG=R3.shoeG||{};if(R3.shoeG[key])return R3.shoeG[key];const THREE=R3.three;await r3Src('r3sh_'+key,'model/shoes/'+key+'.js',()=>window.SHOE3D&&window.SHOE3D[key]);
+async function r3ShoeGeom(key){R3.shoeG=R3.shoeG||{};if(R3.shoeG[key])return R3.shoeG[key];const THREE=R3.three;await r3Src('r3sh_'+key,R3B+'model/shoes/'+key+'.js',()=>window.SHOE3D&&window.SHOE3D[key]);
  const bin=Uint8Array.from(atob(window.SHOE3D[key]),c=>c.charCodeAt(0));window.SHOE3D[key]=null;const dv=new DataView(bin.buffer),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(bin.subarray(4,4+hl)));
  const raw=new Uint8Array(await new Response(new Blob([bin.subarray(4+hl)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());const nv=H.nv,ni=H.ni;let p=0;
  const q=new Uint16Array(raw.buffer.slice(p,p+nv*6));p+=nv*6;const oc=new Int8Array(raw.buffer.slice(p,p+nv*2));p+=nv*2;const co=raw.slice(p,p+nv*3);p+=nv*3;const zz=new Uint32Array(raw.buffer.slice(p,p+ni*4));
@@ -141,7 +142,7 @@ function r3FootSqueeze(g,F,on){if(!g)return;const pa=g.attributes.position,a=pa.
    idx.push(j);p.push(x,y,z);a[j*3]=f.c2[0]+nal*ax-npe*az;a[j*3+2]=f.c2[1]+nal*az+npe*ax;a[j*3+1]=y*(1-.2*t)}}
  g.userData.fsq={idx,p};pa.needsUpdate=true}
 async function r3ShoeApply(v){if(!v)return;const key=r3ShoePick();if(v.shoes&&v.shoes.key===key)return;if(v.shoes){v.pivot.remove(v.shoes);v.shoes=null}if(!key){r3FootSqueeze(v.mesh.geometry,0,false);return}
- const THREE=R3.three;await r3Src('r3sh_feet','model/shoes/feet.js',()=>window.FEET3D);const S=await r3ShoeGeom(key),F=window.FEET3D[v.k];if(R3.view!==v||r3ShoePick()!==key||v.shoes||!F)return;
+ const THREE=R3.three;await r3Src('r3sh_feet',R3B+'model/shoes/feet.js',()=>window.FEET3D);const S=await r3ShoeGeom(key),F=window.FEET3D[v.k];if(R3.view!==v||r3ShoePick()!==key||v.shoes||!F)return;
  r3FootSqueeze(v.mesh.geometry,F,true);const grp=new THREE.Group();grp.scale.copy(v.mesh.scale);grp.key=key;
  for(const sd of ['R','L']){const f=F[sd],u=new THREE.Vector3(-f.ax[0],0,-f.ax[1]).normalize(),up=new THREE.Vector3(0,1,0),w=new THREE.Vector3(-u.z,0,u.x),mir=sd==='L'?-1:1;
   const sx=f.L*1.07/S.La,sy=f.H*1.05/S.Ha,sz=f.W*1.17/S.Wa,m=new THREE.Mesh(S.g,S.mat);m.matrixAutoUpdate=false;
@@ -169,9 +170,9 @@ function r3DecOn(k){return !!(C.dec3d&&C.dec3d[k])}
 function r3TogDec(k){C.dec3d=C.dec3d||{};C.dec3d[k]=!C.dec3d[k];save();document.querySelectorAll('.r3dec button[data-k="'+k+'"]').forEach(b=>b.classList.toggle('on',!!C.dec3d[k]));r3TatApply()}
 function r3DecRows(){return R3DG.map(([it,en,list])=>`<div class="r3hl">${R3L('Tatuaggi · '+it,'Tattoos · '+en)}</div><div class="r3dec">${list.map(([k,i2,e2])=>`<button data-k="${k}" class="${r3DecOn(k)?'on':''}" onclick="r3TogDec('${k}')">${R3L(i2,e2)}</button>`).join('')}</div>`).join('')}
 async function r3DecApply(v,U){const THREE=R3.three,any=R3DG.some(g=>g[2].some(x=>r3DecOn(x[0])));if(!any){U.dhOn.value.set(0,0);U.dcN.value=0;U.jw.value.w=0;U.wrOn.value.set(0,0);U.lgOn.value.set(0,0);return}
- await r3Src('r3t_anch','model/tattoo/anchors.js',()=>window.TATANCH);const AN=window.TATANCH[v.k];if(!AN||R3.view!==v)return;
- if(!R3.dtex){R3.dtex=await new THREE.TextureLoader().loadAsync('model/tattoo/decals.png');R3.dtex.generateMipmaps=false;R3.dtex.minFilter=THREE.LinearFilter}
- if(!R3.lgtex&&(r3DecOn('ll')||r3DecOn('lr'))){R3.lgtex=await new THREE.TextureLoader().loadAsync('model/tattoo/leg1.jpg');R3.lgtex.generateMipmaps=false;R3.lgtex.minFilter=THREE.LinearFilter;R3.lgtex.wrapS=THREE.RepeatWrapping}
+ await r3Src('r3t_anch',R3B+'model/tattoo/anchors.js',()=>window.TATANCH);const AN=window.TATANCH[v.k];if(!AN||R3.view!==v)return;
+ if(!R3.dtex){R3.dtex=await new THREE.TextureLoader().loadAsync(R3B+'model/tattoo/decals.png');R3.dtex.generateMipmaps=false;R3.dtex.minFilter=THREE.LinearFilter}
+ if(!R3.lgtex&&(r3DecOn('ll')||r3DecOn('lr'))){R3.lgtex=await new THREE.TextureLoader().loadAsync(R3B+'model/tattoo/leg1.jpg');R3.lgtex.generateMipmaps=false;R3.lgtex.minFilter=THREE.LinearFilter;R3.lgtex.wrapS=THREE.RepeatWrapping}
  if(R3.view!==v)return;U.dTex.value=R3.dtex;U.lgTex.value=R3.lgtex||R3.dtex;const R4=a=>new THREE.Vector4(a[0],a[1],a[2],a[3]);
  /* hands: R = +x = character left (lion), L = -x = right (compass) */
  [['R','hl','hand_l'],['L','hr','hand_r']].forEach(([sd,k,rk],i)=>{const h=AN['h'+sd];U.dhC.value[i].fromArray(h.c);U.dhU.value[i].fromArray(h.u);U.dhV.value[i].fromArray(h.v);U.dhN.value[i].fromArray(h.n);U.dhS.value[i].set(h.hu*1.05,h.hv*1.02);U.dhR.value[i].copy(R4(R3DR[rk]))});
@@ -191,7 +192,7 @@ const R3BD=[['','Originale','Original'],['sh','Rasata','Shaved'],['stb','Leggera
 function r3BdPick(){const v=C.beard3d||'';return R3BD.some(x=>x[0]===v)?v:''}
 function r3SetBd(v){C.beard3d=v;save();document.querySelectorAll('.r3bd button').forEach((b,i)=>b.classList.toggle('on',R3BD[i][0]===v));r3TatApply()}
 async function r3BdApply(v,U){const i=R3BD.findIndex(x=>x[0]===r3BdPick());if(i<=0){U.bdSt.value=0;return}
- await r3Src('r3t_anch','model/tattoo/anchors.js',()=>window.TATANCH);const AN=window.TATANCH[v.k];if(!AN||R3.view!==v)return;const H=AN.head,HD=(await r3Heads())[v.k],sk=r3Tint(HD.sk,v.k);
+ await r3Src('r3t_anch',R3B+'model/tattoo/anchors.js',()=>window.TATANCH);const AN=window.TATANCH[v.k];if(!AN||R3.view!==v)return;const H=AN.head,HD=(await r3Heads())[v.k],sk=r3Tint(HD.sk,v.k);
  U.bdH.value.set(H.c[0],H.c[1],H.ey,H.ch);U.bdR.value=H.r;U.bdSk.value.setRGB(sk[0]/255,sk[1]/255,sk[2]/255,R3.three.SRGBColorSpace);U.bdSt.value=i}
 function r3TatPick(){const t=C.tat3d||{};return{d:R3T.some(x=>x[0]===t.d)?t.d:'',a:R3TA.some(x=>x[0]===t.a)?t.a:'b'}}
 function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Barba','Beard')}</div><div class="r3dec r3bd">${R3BD.map(([v,it,en])=>`<button class="${v===r3BdPick()?'on':''}" onclick="r3SetBd('${v}')">${R3L(it,en)}</button>`).join('')}</div>
@@ -210,7 +211,7 @@ function r3SetTat(d,a){const t=r3TatPick();if(d!==null)t.d=d;if(a!==null)t.a=a;C
  document.querySelectorAll('.r3tat button').forEach((b,i)=>b.classList.toggle('on',R3T[i][0]===t.d));document.querySelectorAll('.r3arm button').forEach((b,i)=>b.classList.toggle('on',R3TA[i][0]===t.a));
  const ar=document.querySelector('.r3arm');ar&&(ar.style.display=t.d?'':'none');r3TatApply()}
 async function r3TatU(k){R3.tatU=R3.tatU||{};if(R3.tatU[k])return R3.tatU[k];const THREE=R3.three;
- await r3Src('r3t_arms','model/tattoo/arms.js',()=>window.TATARMS);const A=window.TATARMS[k],HD=(await r3Heads())[k],V=(a,b,c)=>Array.isArray(a)?new THREE.Vector3(a[0],a[1],a[2]):new THREE.Vector3(a||0,b||0,c||0),g=v=>Math.pow(v/255,1/1);
+ await r3Src('r3t_arms',R3B+'model/tattoo/arms.js',()=>window.TATARMS);const A=window.TATARMS[k],HD=(await r3Heads())[k],V=(a,b,c)=>Array.isArray(a)?new THREE.Vector3(a[0],a[1],a[2]):new THREE.Vector3(a||0,b||0,c||0),g=v=>Math.pow(v/255,1/1);
  const sk=HD.sk;return R3.tatU[k]={tS:{value:[V(A.R.S),V(A.L.S)]},tE:{value:[V(A.R.E),V(A.L.E)]},tW:{value:[V(A.R.W),V(A.L.W)]},tR:{value:[A.R.r,A.L.r]},
   tTex:{value:null},slOn:{value:new THREE.Vector2(0,0)},bdSt:{value:0},bdH:{value:new THREE.Vector4()},bdR:{value:.08},bdSk:{value:new THREE.Color()},dTex:{value:null},lgTex:{value:null},dhC:{value:[V(0,0,0),V(0,0,0)]},dhU:{value:[V(0,0,0),V(0,0,0)]},dhV:{value:[V(0,0,0),V(0,0,0)]},dhN:{value:[V(0,0,0),V(0,0,0)]},dhS:{value:[new THREE.Vector2(),new THREE.Vector2()]},dhR:{value:[new THREE.Vector4(),new THREE.Vector4()]},dhOn:{value:new THREE.Vector2()},
   dcA:{value:Array.from({length:10},()=>new THREE.Vector4())},dcR:{value:Array.from({length:10},()=>new THREE.Vector4())},dcC:{value:Array.from({length:10},()=>new THREE.Vector4())},dcN:{value:0},jw:{value:new THREE.Vector4()},jwR:{value:new THREE.Vector4()},
@@ -332,11 +333,11 @@ async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPic
  /* R / +x = the character's left */const tl=r3TlPick(),bg=r3BgPick();U.tiLeg.value.set(tl==='sx'||tl==='b'?1:0,tl==='dx'||tl==='b'?1:0);U.bgOff.value.set(bg==='sx'||bg==='b'?1:0,bg==='dx'||bg==='b'?1:0);
  const tr=r3ToneRatio(v.k);U.skOn.value=tr?1:0;if(tr)U.skR.value.set(tr[0],tr[1],tr[2]);
  r3DecApply(v,U);r3BdApply(v,U);
- const sl=r3SlPick();if(!sl.d)U.slOn.value.set(0,0);else{R3.sltex=R3.sltex||{};let st=R3.sltex[sl.d];if(!st){st=await new THREE.TextureLoader().loadAsync('model/tattoo/'+sl.d+'.jpg');st.colorSpace=THREE.SRGBColorSpace;st.wrapS=THREE.RepeatWrapping;st.generateMipmaps=false;st.minFilter=THREE.LinearFilter;R3.sltex[sl.d]=st}
+ const sl=r3SlPick();if(!sl.d)U.slOn.value.set(0,0);else{R3.sltex=R3.sltex||{};let st=R3.sltex[sl.d];if(!st){st=await new THREE.TextureLoader().loadAsync(R3B+'model/tattoo/'+sl.d+'.jpg');st.colorSpace=THREE.SRGBColorSpace;st.wrapS=THREE.RepeatWrapping;st.generateMipmaps=false;st.minFilter=THREE.LinearFilter;R3.sltex[sl.d]=st}
   if(R3.view!==v)return;U.slTex.value=st;U.slOn.value.set(sl.a==='sx'||sl.a==='b'?1:0,sl.a==='dx'||sl.a==='b'?1:0)}
  const tiv=r3TightPick();U.tiOn.value=tiv?1:0;if(tiv==='k'){U.tiCol.value.setRGB(.014,.014,.016);U.tiTrim.value.setRGB(.2,.2,.21)}else if(tiv==='w'){U.tiCol.value.setRGB(.78,.78,.8);U.tiTrim.value.setRGB(.32,.32,.34)}
  if(!t.d){U.tOn.value.set(0,0);return}
- R3.ttex=R3.ttex||{};let tx=R3.ttex[t.d];if(!tx){tx=await new THREE.TextureLoader().loadAsync('model/tattoo/'+t.d+'.jpg');tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;tx.magFilter=THREE.LinearFilter;tx.wrapS=THREE.RepeatWrapping;R3.ttex[t.d]=tx}
+ R3.ttex=R3.ttex||{};let tx=R3.ttex[t.d];if(!tx){tx=await new THREE.TextureLoader().loadAsync(R3B+'model/tattoo/'+t.d+'.jpg');tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;tx.magFilter=THREE.LinearFilter;tx.wrapS=THREE.RepeatWrapping;R3.ttex[t.d]=tx}
  if(r3TatPick().d!==t.d||R3.view!==v)return;U.tTex.value=tx;U.tMode.value=t.d==='t1'?1:0;
  /* R = +x arm = the character's left */U.tOn.value.set(t.a==='sx'||t.a==='b'?1:0,t.a==='dx'||t.a==='b'?1:0)}
 /* 3D bust snapshot used in place of the 2D portrait next to the attributes (C.p3d, with the look signature in C.p3dK) */
@@ -394,7 +395,7 @@ async function r3Mount(){const bgb=document.querySelector('#r3v[data-bg]'),box0=
 /* the appearance step is only the 3D player: no 2D figure, colors or accessories */
 function r3Soon(){return`<section class="card r3c"><div class="row2"><h3>${R3L('Il tuo giocatore in 3D','Your player in 3D')}</h3><span class="pill">${roleTag(myRole())} · ${(ROLES[myRole()].h/100).toFixed(2).replace('.',P.lang==='it'?',':'.')} m</span></div>
  <div class="r3v"><div class="r3ask"><b style="color:#fff;font-size:17px">${R3L('Modello 3D in arrivo','3D model coming soon')}</b><small>${R3L('Il modello per questo ruolo non è ancora pronto: puoi andare avanti e iniziare la carriera.','The model for this position is not ready yet: you can go ahead and start your career.')}</small></div></div></section>`}
-(function(){scLook=function(){C.look=normLook(C.look);const cr=C.phase==='look';
+(function(){if(typeof scLook!=='function'||typeof render!=='function')return;scLook=function(){C.look=normLook(C.look);const cr=C.phase==='look';
   return`${hdr(t('lookT'),!cr)}${r3Card()||r3Soon()}${actions(`<button class="btn pri full" id="lookDone" onclick="lookDone()">${cr?t('toWheels'):t('save')}</button>`)}`};
  const _r=render;render=function(){const o=_r.apply(this,arguments);setTimeout(r3Mount,30);return o}})();
 
@@ -402,3 +403,30 @@ function r3Soon(){return`<section class="card r3c"><div class="row2"><h3>${R3L('
 (function(){if(typeof card!=='function')return;const _c=card;card=function(){const h=_c.apply(this,arguments);try{const b=r3Bust('pcav');if(!b)return h;return h.replace(/<svg class="av pcav"[\s\S]*?<\/svg>/,b)}catch(e){return h}};
  const wrap=n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const p=f.apply(this,arguments);Promise.resolve(p).then(()=>{const v=R3.view;if(v&&!v.bg)r3SnapSoon(v,900)});return p}};
  ['r3TatApply','r3HbApply','r3ShoeApply'].forEach(wrap)})();
+
+/* expose state to the 3-point arena iframe (lexical globals are not window properties) */
+window.r3Ctx=()=>({C:typeof C!=='undefined'?C:null,ROLES:typeof ROLES!=='undefined'?ROLES:null,P:typeof P!=='undefined'?P:null,myRole:typeof myRole==='function'?myRole:null});
+/* build the customised character as a skinned, animated model (used by the 3-point contest):
+   detailed body + customisation shader, skin weights and retargeted clips from model/rig/<k>.js; hair, headband and shoes ride on the bones */
+async function r3BuildRig(){const k=r3Pick();if(!k)return null;const THREE=R3.three;
+ await r3Src('r3rig_'+k,R3B+'model/rig/'+k+'.js',()=>window.RIG3D&&window.RIG3D[k]);const RG=window.RIG3D[k];
+ const hs=r3HairPick(),M=hs?await r3Bald(k):await r3Geom(k),HM=hs?await r3Hair(hs,k):null,g=M.g;
+ const sw=new Uint8Array(await r3Unz(RG.sw)),nv=RG.nv;if(g.attributes.position.count!==nv)throw new Error('rig/vertex mismatch');
+ g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(sw.subarray(0,nv*4)),4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(Float32Array.from(sw.subarray(nv*4,nv*8),x=>x/255),4));
+ const G=new THREE.Group(),arm=new THREE.Object3D();arm.matrixAutoUpdate=false;arm.matrix.fromArray(RG.arm);arm.matrix.decompose(arm.position,arm.quaternion,arm.scale);arm.matrixAutoUpdate=true;G.add(arm);
+ const bones=RG.joints.map(j=>{const b=new THREE.Bone();b.name=j.n;b.position.fromArray(j.t);b.quaternion.fromArray(j.r);b.scale.fromArray(j.s);return b});
+ RG.joints.forEach((j,i)=>(j.p<0?arm:bones[j.p]).add(bones[i]));
+ const mesh=new THREE.SkinnedMesh(g,M.mat);mesh.frustumCulled=false;G.add(mesh);G.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones),mesh.matrixWorld);
+ let hmesh=null;if(HM){hmesh=new THREE.Mesh(HM.g,HM.mat);G.add(hmesh)}
+ const U=await r3TatU(k);r3TatMat(M.mat,U,hs?'bald+tat':'tat');
+ if(hs){const sc0=HM.scalp,t=r3Tint(M.HD.sk,k);M.skin.copy(sc0?new THREE.Color().setRGB(sc0[0]/255,sc0[1]/255,sc0[2]/255,THREE.SRGBColorSpace):new THREE.Color().setRGB(t[0]/255,t[1]/255,t[2]/255,THREE.SRGBColorSpace))}
+ const v={k,vk:k+'|'+r3TonePick()+'|'+hs,tu:U,mesh,hmesh,pivot:G,rig:1};R3.view=v;
+ await r3TatApply();await r3HbApply(v);await r3ShoeApply(v);R3.view=null;
+ const by=n=>bones.find(b=>b.name===n);G.updateMatrixWorld(true);
+ const head=by('Head');if(hmesh)head.attach(hmesh);if(v.band)head.attach(v.band);
+ if(v.shoes){[...v.shoes.children].forEach((m,i)=>{by(i===0?'LeftFoot':'RightFoot').attach(m)});G.remove(v.shoes)}
+ const clips=RG.clips.map(c=>{const T=c.t.length,q=new Float32Array(Uint8Array.from(atob(c.q),x=>x.charCodeAt(0)).buffer),hp=new Float32Array(Uint8Array.from(atob(c.hp),x=>x.charCodeAt(0)).buffer),NJ=RG.joints.length,tr=[];
+  RG.joints.forEach((j,ji)=>{const vals=new Float32Array(T*4);for(let f=0;f<T;f++)for(let e=0;e<4;e++)vals[f*4+e]=q[(f*NJ+ji)*4+e];tr.push(new THREE.QuaternionKeyframeTrack(j.n+'.quaternion',c.t,vals))});
+  tr.push(new THREE.VectorKeyframeTrack(RG.joints[0].n+'.position',c.t,hp));return new THREE.AnimationClip(c.name,c.t[T-1],tr)});
+ return{scene:G,clips,h:(ROLES[myRole()]||{h:195}).h/100}}
+window.r3BuildRig=r3BuildRig;
