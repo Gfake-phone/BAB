@@ -103,7 +103,7 @@ async function r3TatU(k){R3.tatU=R3.tatU||{};if(R3.tatU[k])return R3.tatU[k];con
   tTex:{value:null},tOn:{value:new THREE.Vector2(0,0)},shOn:{value:0},tiOn:{value:0},tiLeg:{value:new THREE.Vector2(1,1)},bgOff:{value:new THREE.Vector2(0,0)},bgY:{value:new THREE.Vector2(A.G.blo||0,A.G.bhi||0)},bgA:{value:new THREE.Vector4(...(A.G.axR||[0,0,0,0]))},bgB:{value:new THREE.Vector4(...(A.G.axL||[0,0,0,0]))},bgR:{value:new THREE.Vector4(...(A.G.arR||[0,0]),...(A.G.arL||[0,0]))},bgSk:{value:new THREE.Color().setRGB(...(A.G.bsk||sk).map(v=>v/255),THREE.SRGBColorSpace)},tiCol:{value:new THREE.Color(0,0,0)},tiTrim:{value:new THREE.Color(0,0,0)},tiG:{value:new THREE.Vector3(A.G.hem,A.G.cr+.1,A.G.xm)},shN:{value:new THREE.Vector2(A.N.ny,A.N.nz)},shCol:{value:new THREE.Color(0,0,0)},shTrim:{value:new THREE.Color(0,0,0)},tMode:{value:0},tSkin:{value:new THREE.Vector2(g(sk[1])/g(sk[0]),g(sk[2])/g(sk[0]))},tSkV:{value:Math.max(sk[0],sk[1],sk[2])/255}}}
 const R3TGL=`
 uniform vec3 tS[2];uniform vec3 tE[2];uniform vec3 tW[2];uniform float tR[2];uniform sampler2D tTex;uniform vec2 tOn;uniform float tMode;uniform vec2 tSkin;uniform float tSkV;varying vec3 vMP;
-float shM=0.;uniform float tiOn;uniform vec2 tiLeg;uniform vec2 bgOff;uniform vec2 bgY;uniform vec4 bgA;uniform vec4 bgB;uniform vec4 bgR;uniform vec3 bgSk;uniform vec3 tiG;uniform vec3 tiCol;uniform vec3 tiTrim;uniform float shOn;uniform vec2 shN;uniform vec3 shCol;uniform vec3 shTrim;
+float shM=0.;float bgM=0.;varying vec3 vBgN;varying float vBgW;uniform float tiOn;uniform vec2 tiLeg;uniform vec2 bgOff;uniform vec2 bgY;uniform vec4 bgA;uniform vec4 bgB;uniform vec4 bgR;uniform vec3 bgSk;uniform vec3 tiG;uniform vec3 tiCol;uniform vec3 tiTrim;uniform float shOn;uniform vec2 shN;uniform vec3 shCol;uniform vec3 shTrim;
 float shArm(vec3 p,vec3 S,vec3 E,float R){vec3 a=E-S;float l=length(a);vec3 d=a/l;float t=dot(p-S,d);float D=length(p-S-d*clamp(t,0.,l));
  if(D>R*1.15)return -1.;float e=.52*l;return t<e?(t>e-.011?2.:1.):0.;}
 float tatInk(vec3 p,vec3 S,vec3 E,vec3 W,float R,float sg){
@@ -118,7 +118,10 @@ float tatInk(vec3 p,vec3 S,vec3 E,vec3 W,float R,float sg){
  return ink*al*(1.-smoothstep(.8,1.,D/R))*smoothstep(-.03,0.,t1)*(1.-smoothstep(l2-.03,l2-.012,t2));}
 `;
 function r3TatInject(sh,U){Object.assign(sh.uniforms,U);
- sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMP=transformed;');
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMP;varying vec3 vBgN;varying float vBgW;uniform vec2 bgOff;uniform vec2 bgY;uniform vec4 bgA;uniform vec4 bgB;uniform vec4 bgR;').replace('#include <begin_vertex>',`#include <begin_vertex>
+vMP=transformed;vBgW=0.;vBgN=vec3(0.,0.,1.);{vec3 p=transformed;float sd=p.x>0.?bgOff.x:bgOff.y;vec4 ax=p.x>0.?bgA:bgB;vec2 ar=p.x>0.?bgR.xy:bgR.zw;float dy=p.y-bgY.x;
+ vec3 rd=vec3(p.x-ax.x-ax.z*dy,0.,p.z-ax.y-ax.w*dy);float dl=length(rd);float rr=max(ar.x+ar.y*dy,ar.x);
+ if(sd>.5&&dl<rr*1.3+.01&&dl>1e-4){vBgW=1.-smoothstep(.02,.034,abs(dy));vBgN=normalize(normalMatrix*(rd/dl));}}`);
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+R3TGL).replace('#include <map_fragment>',`#include <map_fragment>
  if(tOn.x+tOn.y>0.){vec3 sc=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float skm=1.-smoothstep(.07,.17,length(vec2(sc.g/sc.r,sc.b/sc.r)-tSkin));
   float ik=0.;if(tOn.x>0.)ik=max(ik,tatInk(vMP,tS[0],tE[0],tW[0],tR[0],1.));if(tOn.y>0.)ik=max(ik,tatInk(vMP,tS[1],tE[1],tW[1],tR[1],-1.));
@@ -131,9 +134,9 @@ function r3TatInject(sh,U){Object.assign(sh.uniforms,U);
  if(bgOff.x+bgOff.y>0.){vec3 p=vMP;float sd=p.x>0.?bgOff.x:bgOff.y;vec4 ax=p.x>0.?bgA:bgB;vec2 ar=p.x>0.?bgR.xy:bgR.zw;float dy=p.y-bgY.x;float rr=max(ar.x+ar.y*dy,ar.x);float dl=length(p.xz-vec2(ax.x+ax.z*dy,ax.y+ax.w*dy));
   if(sd>.5&&p.y>bgY.x-.024&&p.y<bgY.y+.05&&dl<rr*1.08+.006){
   vec3 c4=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float mx4=max(c4.r,max(c4.g,c4.b)),mn4=min(c4.r,min(c4.g,c4.b));
-  float fab=1.-smoothstep(.09,.17,(mx4-mn4)/max(mx4,.02))*step(c4.b,c4.r)*smoothstep(.3*tSkV,.5*tSkV,mx4);fab=max(fab,1.-smoothstep(.012,.022,abs(dy)));diffuseColor.rgb=mix(diffuseColor.rgb,bgSk,fab);shM=max(shM,fab);}}
+  float fab=1.-smoothstep(.09,.17,(mx4-mn4)/max(mx4,.02))*step(c4.b,c4.r)*smoothstep(.3*tSkV,.5*tSkV,mx4);fab=max(fab,smoothstep(-.024,-.012,dy));diffuseColor.rgb=mix(diffuseColor.rgb,bgSk,fab);shM=max(shM,fab);bgM=max(bgM,fab);}}
  if(tiOn>.5){vec3 sc3=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float mx3=max(sc3.r,max(sc3.g,sc3.b)),mn3=min(sc3.r,min(sc3.g,sc3.b));float sk3=smoothstep(.09,.17,(mx3-mn3)/max(mx3,.02))*step(sc3.b,sc3.r)*smoothstep(.3*tSkV,.5*tSkV,mx3);
-  vec3 p=vMP;if(p.y>tiG.x&&p.y<tiG.y&&abs(p.x)<tiG.z&&(p.x>0.?tiLeg.x:tiLeg.y)>.5){float m3=sk3;shM=max(shM,m3);diffuseColor.rgb=mix(diffuseColor.rgb,p.y<tiG.x+.013?tiTrim:tiCol,m3);}}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.72,shM);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,shM*.7));')}
+  vec3 p=vMP;if(p.y>tiG.x&&p.y<tiG.y&&abs(p.x)<tiG.z&&(p.x>0.?tiLeg.x:tiLeg.y)>.5){float m3=sk3;shM=max(shM,m3);diffuseColor.rgb=mix(diffuseColor.rgb,p.y<tiG.x+.013?tiTrim:tiCol,m3);}}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.72,shM);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,max(shM*.7,bgM)));normal=normalize(mix(normal,normalize(vBgN),vBgW*bgM));')}
 const R3TM=new WeakSet();function r3TatMat(mat,U,key){if(R3TM.has(mat))return mat;R3TM.add(mat);const prev=mat.onBeforeCompile;mat.onBeforeCompile=(sh,r)=>{prev&&prev.call(mat,sh,r);r3TatInject(sh,U)};mat.customProgramCacheKey=()=>key;mat.needsUpdate=true;return mat}
 async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPick(),THREE=R3.three,U=v.tu;
  /* compression undershirt (short sleeves) painted on the visible skin from the neck to mid upper arm, under the tank top */
@@ -162,7 +165,7 @@ async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Sto
   const H=ROLES[myRole()].h/100,s=H/M.h;if(hs){const sc0=HM.scalp;M.skin.copy(sc0?new THREE.Color().setRGB(sc0[0]/255,sc0[1]/255,sc0[2]/255,THREE.SRGBColorSpace):new THREE.Color().setRGB(M.HD.sk[0]/255,M.HD.sk[1]/255,M.HD.sk[2]/255,THREE.SRGBColorSpace))}
   const TU=await r3TatU(k);if(!document.body.contains(box))return;r3TatMat(M.mat,TU,hs?'bald+tat':'tat');
   const mesh=new THREE.Mesh(M.g,M.mat);mesh.scale.setScalar(s);const pivot=new THREE.Group();pivot.add(mesh);if(HM){const hm=new THREE.Mesh(HM.g,HM.mat);hm.scale.setScalar(s);pivot.add(hm)}sc.add(pivot);
-  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};r3TatApply();
+  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};r3TatApply();
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);r.domElement.style.width='100%';r.domElement.style.height='100%';cam.aspect=w/h;cam.updateProjectionMatrix()};size();
   if(window.ResizeObserver){v.ro=new ResizeObserver(size);v.ro.observe(box)}
   const el=r.domElement;el.style.touchAction='none';const pts=new Map();let pd=0;
