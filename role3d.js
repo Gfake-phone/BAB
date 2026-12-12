@@ -116,8 +116,40 @@ async function r3HbApply(v){if(!v)return;const want=r3HbPick()==='y';
  for(let i=0;i<S;i++){const a=i*np,b=(i+1)*np;ix.push(a,a+np-1,b,b,a+np-1,b+np-1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:R3.hbtex,roughness:.92,metalness:0,side:THREE.DoubleSide}));m.scale.copy(v.mesh.scale);v.band=m;v.pivot.add(m)}
+/* sneakers (user-supplied models, simplified to vertex colors): fitted over each foot's original shoe (model/shoes/feet.js), mirrored for the other foot */
+const R3SH=[['','Originali','Original'],['bred','Nere e rosse','Black & red'],['white','Bianche','White'],['pine','Verdi','Green']];
+function r3ShoePick(){const v=C.shoe3d||'';return R3SH.some(x=>x[0]===v)?v:''}
+function r3SetShoe(v){C.shoe3d=v;save();document.querySelectorAll('.r3shoe button').forEach((b,i)=>b.classList.toggle('on',R3SH[i][0]===v));r3ShoeApply(R3.view)}
+async function r3ShoeGeom(key){R3.shoeG=R3.shoeG||{};if(R3.shoeG[key])return R3.shoeG[key];const THREE=R3.three;await r3Src('r3sh_'+key,'model/shoes/'+key+'.js',()=>window.SHOE3D&&window.SHOE3D[key]);
+ const bin=Uint8Array.from(atob(window.SHOE3D[key]),c=>c.charCodeAt(0));window.SHOE3D[key]=null;const dv=new DataView(bin.buffer),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(bin.subarray(4,4+hl)));
+ const raw=new Uint8Array(await new Response(new Blob([bin.subarray(4+hl)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());const nv=H.nv,ni=H.ni;let p=0;
+ const q=new Uint16Array(raw.buffer.slice(p,p+nv*6));p+=nv*6;const oc=new Int8Array(raw.buffer.slice(p,p+nv*2));p+=nv*2;const co=raw.slice(p,p+nv*3);p+=nv*3;const zz=new Uint32Array(raw.buffer.slice(p,p+ni*4));
+ const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=new Float32Array(nv*3),idx=new Uint32Array(ni),xc=(H.lo[0]+H.hi[0])/2,zc=(H.lo[2]+H.hi[2])/2,lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+ for(let i=0;i<nv;i++){pos[i*3]=H.lo[0]+q[i*3]/65535*(H.hi[0]-H.lo[0])-xc;pos[i*3+1]=q[i*3+1]/65535*(H.hi[1]-H.lo[1]);pos[i*3+2]=H.lo[2]+q[i*3+2]/65535*(H.hi[2]-H.lo[2])-zc;
+  let a=oc[i*2]/127,b=oc[i*2+1]/127,c=1-Math.abs(a)-Math.abs(b);if(c<0){const oa=a;a=(1-Math.abs(b))*Math.sign(oa||1);b=(1-Math.abs(oa))*Math.sign(b||1)}const l=Math.hypot(a,b,c)||1;nor[i*3]=a/l;nor[i*3+1]=b/l;nor[i*3+2]=c/l;
+  col[i*3]=lin(co[i*3]);col[i*3+1]=lin(co[i*3+1]);col[i*3+2]=lin(co[i*3+2])}
+ let acc=0;for(let i=0;i<ni;i++){const v=zz[i];acc+=(v>>>1)^-(v&1);idx[i]=acc}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(idx,1));
+ return R3.shoeG[key]={g,La:H.hi[0]-H.lo[0],Ha:H.hi[1]-H.lo[1],Wa:H.hi[2]-H.lo[2],mat:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:0})}}
+/* shrink the original shoes a little so they stay inside the sneakers */
+function r3FootSqueeze(g,F,on){if(!g)return;const pa=g.attributes.position,a=pa.array;
+ if(!on){const q=g.userData.fsq;if(q){for(let i=0;i<q.idx.length;i++){const j=q.idx[i];a[j*3]=q.p[i*3];a[j*3+1]=q.p[i*3+1];a[j*3+2]=q.p[i*3+2]}g.userData.fsq=null;pa.needsUpdate=true}return}
+ if(g.userData.fsq)return;const idx=[],p=[];
+ for(const sd of ['R','L']){const f=F[sd],top=f.H+.05,ax=f.ax[0],az=f.ax[1];
+  for(let j=0,n=a.length/3;j<n;j++){const y=a[j*3+1];if(y>top)continue;const x=a[j*3],z=a[j*3+2];if((x>0)!==(sd==='R'))continue;const dx=x-f.c2[0],dz=z-f.c2[1];if(Math.hypot(dx,dz)>f.L*.75)continue;
+   let t=(top-y)/.05;t=t<=0?0:t>=1?1:t*t*(3-2*t);const al=dx*ax+dz*az,pe=-dx*az+dz*ax,ka=1-.08*t,kp=1-.26*t,nal=al*ka,npe=pe*kp;
+   idx.push(j);p.push(x,y,z);a[j*3]=f.c2[0]+nal*ax-npe*az;a[j*3+2]=f.c2[1]+nal*az+npe*ax;a[j*3+1]=y*(1-.2*t)}}
+ g.userData.fsq={idx,p};pa.needsUpdate=true}
+async function r3ShoeApply(v){if(!v)return;const key=r3ShoePick();if(v.shoes&&v.shoes.key===key)return;if(v.shoes){v.pivot.remove(v.shoes);v.shoes=null}if(!key){r3FootSqueeze(v.mesh.geometry,0,false);return}
+ const THREE=R3.three;await r3Src('r3sh_feet','model/shoes/feet.js',()=>window.FEET3D);const S=await r3ShoeGeom(key),F=window.FEET3D[v.k];if(R3.view!==v||r3ShoePick()!==key||v.shoes||!F)return;
+ r3FootSqueeze(v.mesh.geometry,F,true);const grp=new THREE.Group();grp.scale.copy(v.mesh.scale);grp.key=key;
+ for(const sd of ['R','L']){const f=F[sd],u=new THREE.Vector3(-f.ax[0],0,-f.ax[1]).normalize(),up=new THREE.Vector3(0,1,0),w=new THREE.Vector3(-u.z,0,u.x),mir=sd==='L'?-1:1;
+  const sx=f.L*1.07/S.La,sy=f.H*1.05/S.Ha,sz=f.W*1.17/S.Wa,m=new THREE.Mesh(S.g,S.mat);m.matrixAutoUpdate=false;
+  m.matrix.makeBasis(u.clone().multiplyScalar(sx),up.clone().multiplyScalar(sy),w.clone().multiplyScalar(sz*mir));m.matrix.setPosition(f.c2[0],-.002,f.c2[1]);grp.add(m)}
+ v.shoes=grp;v.pivot.add(grp)}
 function r3TatPick(){const t=C.tat3d||{};return{d:R3T.some(x=>x[0]===t.d)?t.d:'',a:R3TA.some(x=>x[0]===t.a)?t.a:'b'}}
-function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Fascia per la testa','Headband')}</div><div class="segc r3pick r3hb">${R3HB.map(([v,it,en])=>`<button class="${v===r3HbPick()?'on':''}" onclick="r3SetHb('${v}')">${R3L(it,en)}</button>`).join('')}</div>
+function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Scarpe','Shoes')}</div><div class="segc r3pick r3shoe">${R3SH.map(([v,it,en])=>`<button class="${v===r3ShoePick()?'on':''}" onclick="r3SetShoe('${v}')">${R3L(it,en)}</button>`).join('')}</div>
+ <div class="r3hl">${R3L('Fascia per la testa','Headband')}</div><div class="segc r3pick r3hb">${R3HB.map(([v,it,en])=>`<button class="${v===r3HbPick()?'on':''}" onclick="r3SetHb('${v}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="r3hl">${R3L('Maglia termica','Compression shirt')}</div><div class="segc r3pick r3shirt">${R3S.map(([v,it,en])=>`<button class="${v===r3ShirtPick()?'on':''}" onclick="r3SetShirt('${v}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="r3hl">${R3L('Calzamaglia 3/4','3/4 tights')}</div><div class="segc r3pick r3tight">${R3S.map(([v,it,en])=>`<button class="${v===r3TightPick()?'on':''}" onclick="r3SetTight('${v}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="segc r3pick r3tl" style="${r3TightPick()?'':'display:none'}">${R3TL.map(([v,it,en])=>`<button class="${v===r3TlPick()?'on':''}" onclick="r3SetTl('${v}')">${R3L(it,en)}</button>`).join('')}</div>
@@ -195,7 +227,7 @@ async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Sto
   const H=ROLES[myRole()].h/100,s=H/M.h;if(hs){const sc0=HM.scalp;M.skin.copy(sc0?new THREE.Color().setRGB(sc0[0]/255,sc0[1]/255,sc0[2]/255,THREE.SRGBColorSpace):new THREE.Color().setRGB(M.HD.sk[0]/255,M.HD.sk[1]/255,M.HD.sk[2]/255,THREE.SRGBColorSpace))}
   const TU=await r3TatU(k);if(!document.body.contains(box))return;r3TatMat(M.mat,TU,hs?'bald+tat':'tat');
   const mesh=new THREE.Mesh(M.g,M.mat);mesh.scale.setScalar(s);const pivot=new THREE.Group();pivot.add(mesh);let hmesh=null;if(HM){hmesh=new THREE.Mesh(HM.g,HM.mat);hmesh.scale.setScalar(s);pivot.add(hmesh)}sc.add(pivot);
-  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,hmesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};r3TatApply();r3HbApply(v);
+  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,hmesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};r3TatApply();r3HbApply(v);r3ShoeApply(v);
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);r.domElement.style.width='100%';r.domElement.style.height='100%';cam.aspect=w/h;cam.updateProjectionMatrix()};size();
   if(window.ResizeObserver){v.ro=new ResizeObserver(size);v.ro.observe(box)}
   const el=r.domElement;el.style.touchAction='none';const pts=new Map();let pd=0;
