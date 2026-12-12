@@ -339,13 +339,26 @@ async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPic
  R3.ttex=R3.ttex||{};let tx=R3.ttex[t.d];if(!tx){tx=await new THREE.TextureLoader().loadAsync('model/tattoo/'+t.d+'.jpg');tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;tx.magFilter=THREE.LinearFilter;tx.wrapS=THREE.RepeatWrapping;R3.ttex[t.d]=tx}
  if(r3TatPick().d!==t.d||R3.view!==v)return;U.tTex.value=tx;U.tMode.value=t.d==='t1'?1:0;
  /* R = +x arm = the character's left */U.tOn.value.set(t.a==='sx'||t.a==='b'?1:0,t.a==='dx'||t.a==='b'?1:0)}
+/* 3D bust snapshot used in place of the 2D portrait next to the attributes (C.p3d, with the look signature in C.p3dK) */
+function r3Sig(){return JSON.stringify([C.role,r3Pick(),r3HairPick(),r3TonePick(),C.tat3d||0,C.dec3d||0,C.shirt3d||0,C.tights3d||0,C.tleg3d||0,C.base3d||0,C.hb3d||0,C.shoe3d||0,C.sl3d||0,C.beard3d||0,2])}
+function r3Snap(v){if(!v||R3.view!==v||!C)return;try{const THREE=R3.three,r=v.r,cam=v.cam,H=ROLES[myRole()].h/100,sz=new THREE.Vector2();r.getSize(sz);const pr=r.getPixelRatio(),fov=cam.fov,asp=cam.aspect,yaw=v.pivot.rotation.y;
+ r.setPixelRatio(1);r.setSize(256,256,false);cam.aspect=1;cam.fov=24;cam.updateProjectionMatrix();v.pivot.rotation.y=.32;cam.position.set(0,H*.9,1.02);cam.lookAt(0,H*.895,0);r.render(v.sc,cam);
+ let url=r.domElement.toDataURL('image/webp',.86);if(!url.startsWith('data:image/webp'))url=r.domElement.toDataURL('image/png');r.setPixelRatio(pr);r.setSize(sz.x,sz.y,false);cam.aspect=asp;cam.fov=fov;cam.updateProjectionMatrix();v.pivot.rotation.y=yaw;
+ if(url&&url.length>2000){C.p3d=url;C.p3dK=r3Sig();save()}}catch(e){console.error(e)}}
+function r3SnapSoon(v,ms){clearTimeout(R3.snapT);R3.snapT=setTimeout(()=>{const w=v||R3.view;if(!w)return;Promise.resolve(w.ready).then(()=>{setTimeout(()=>{r3Snap(w);if(w.bg)r3BgDone(w)},120)})},ms||700)}
+/* when a card needs the bust and no 3D view is open, mount a hidden one, snapshot it and close it */
+function r3BgDone(v){if(R3.view===v)r3Stop();const b=document.getElementById('r3v');if(b&&b.dataset.bg)b.remove();R3.force=R3.bgPrevForce||0;R3.bgBusy=0;if(typeof render==='function'&&ui.screen!=='look')render()}
+function r3BgSnap(){if(R3.bgBusy||R3.view||!C||document.getElementById('r3v'))return;const sg=r3Sig();R3.bgTry=R3.bgTry||{};if((R3.bgTry[sg]=(R3.bgTry[sg]||0)+1)>2)return;if(!window.DecompressionStream)return;R3.bgBusy=1;R3.bgPrevForce=R3.force;R3.force=1;
+ const b=document.createElement('div');b.id='r3v';b.dataset.bg='1';b.style.cssText='position:fixed;left:-2000px;top:0;width:256px;height:256px;opacity:0;pointer-events:none';document.body.appendChild(b);
+ r3Mount().then(()=>{const v=R3.view;if(v&&v.box===b){v.bg=1;r3SnapSoon(v,300)}else{b.remove();R3.force=R3.bgPrevForce||0;R3.bgBusy=0}}).catch(()=>{b.remove();R3.bgBusy=0})}
+function r3Bust(cls){if(!C)return'';const ok=C.p3d&&C.p3dK===r3Sig();if(!ok)setTimeout(r3BgSnap,50);return C.p3d?`<div class="${cls} p3dw"><img alt="" src="${C.p3d}"></div>`:''}
 function r3Stop(){const v=R3.view;if(!v)return;cancelAnimationFrame(v.raf);v.ro&&v.ro.disconnect();v.r.dispose();v.r.domElement.remove();R3.view=null}
 function r3Zoom(d){const v=R3.view;if(v){v.zoom=Math.max(.55,Math.min(7,v.zoom*(d>0?1.22:1/1.22)));v.idle=0;v.free=1}}
 function r3Crt(){try{return localStorage.getItem('hb_r3crt')==='1'}catch(e){return false}}
 function r3CrtT(){const on=!r3Crt();try{localStorage.setItem('hb_r3crt',on?'1':'0')}catch(e){}const o=document.getElementById('r3crt'),b=document.getElementById('r3crtB');o&&o.classList.toggle('on',on);b&&b.classList.toggle('on',on)}
 function r3Auto(){try{return localStorage.getItem('hb_r3auto')==='1'}catch(e){return false}}
 function r3Go(){try{localStorage.setItem('hb_r3auto','1')}catch(e){}const a=document.getElementById('r3ask');if(a)a.outerHTML=`<div class="r3load" id="r3load">${R3L('Carico il modello 3D…','Loading the 3D model…')}</div>`;R3.force=1;r3Mount()}
-async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Stop();return}if(!r3Auto()&&!R3.force)return;const k=r3Pick(),hs=r3HairPick(),vk=k+'|'+r3TonePick()+'|'+hs;if(R3.view&&R3.view.box===box&&R3.view.vk===vk)return;const keep=R3.view&&R3.view.box===box?{yaw:R3.view.yaw,zoom:R3.view.zoom,pitch:R3.view.pitch,tg:R3.view.tg,free:R3.view.free}:null;r3Stop();
+async function r3Mount(){const bgb=document.querySelector('#r3v[data-bg]'),box0=document.getElementById('r3v');if(bgb&&box0!==bgb){if(R3.view&&R3.view.box===bgb)r3Stop();bgb.remove();R3.bgBusy=0;R3.force=R3.bgPrevForce||R3.force}const box=document.getElementById('r3v');if(!box){r3Stop();return}if(!r3Auto()&&!R3.force)return;const k=r3Pick(),hs=r3HairPick(),vk=k+'|'+r3TonePick()+'|'+hs;if(R3.view&&R3.view.box===box&&R3.view.vk===vk)return;const keep=R3.view&&R3.view.box===box?{yaw:R3.view.yaw,zoom:R3.view.zoom,pitch:R3.view.pitch,tg:R3.view.tg,free:R3.view.free}:null;r3Stop();
  const ld=document.getElementById('r3load');
  try{if(!R3.three)R3.three=await import('./arena3pt/three.module.min.js');const THREE=R3.three;
   if(keep&&!document.getElementById('r3load'))box.insertAdjacentHTML('afterbegin',`<div class="r3load" id="r3load">${R3L('Cambio i capelli…','Changing the hair…')}</div>`);
@@ -356,7 +369,7 @@ async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Sto
   const H=ROLES[myRole()].h/100,s=H/M.h;if(hs){const sc0=HM.scalp;M.skin.copy(sc0?new THREE.Color().setRGB(sc0[0]/255,sc0[1]/255,sc0[2]/255,THREE.SRGBColorSpace):(()=>{const t=r3Tint(M.HD.sk,k);return new THREE.Color().setRGB(t[0]/255,t[1]/255,t[2]/255,THREE.SRGBColorSpace)})())}
   const TU=await r3TatU(k);if(!document.body.contains(box))return;r3TatMat(M.mat,TU,hs?'bald+tat':'tat');
   const mesh=new THREE.Mesh(M.g,M.mat);mesh.scale.setScalar(s);const pivot=new THREE.Group();pivot.add(mesh);let hmesh=null;if(HM){hmesh=new THREE.Mesh(HM.g,HM.mat);hmesh.scale.setScalar(s);pivot.add(hmesh)}sc.add(pivot);
-  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,hmesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,pitch:keep&&keep.pitch!=null?keep.pitch:.03,tg:keep&&keep.tg?keep.tg:[0,H*.52,0],free:keep?keep.free:0,drag:null,last:performance.now(),idle:0};r3TatApply();r3HbApply(v);r3ShoeApply(v);
+  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,hmesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,pitch:keep&&keep.pitch!=null?keep.pitch:.03,tg:keep&&keep.tg?keep.tg:[0,H*.52,0],free:keep?keep.free:0,drag:null,last:performance.now(),idle:0};v.ready=Promise.all([r3TatApply(),r3HbApply(v),r3ShoeApply(v)]).catch(e=>console.error(e)).then(()=>r3SnapSoon(v,400));
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);r.domElement.style.width='100%';r.domElement.style.height='100%';cam.aspect=w/h;cam.updateProjectionMatrix()};size();
   if(window.ResizeObserver){v.ro=new ResizeObserver(size);v.ro.observe(box)}
   const el=r.domElement;el.style.touchAction='none';const pts=new Map();let pd=0,pm=null,lastTap=0,btn=0;
@@ -384,3 +397,8 @@ function r3Soon(){return`<section class="card r3c"><div class="row2"><h3>${R3L('
 (function(){scLook=function(){C.look=normLook(C.look);const cr=C.phase==='look';
   return`${hdr(t('lookT'),!cr)}${r3Card()||r3Soon()}${actions(`<button class="btn pri full" id="lookDone" onclick="lookDone()">${cr?t('toWheels'):t('save')}</button>`)}`};
  const _r=render;render=function(){const o=_r.apply(this,arguments);setTimeout(r3Mount,30);return o}})();
+
+/* the attributes card shows the 3D bust instead of the 2D portrait once a snapshot exists */
+(function(){if(typeof card!=='function')return;const _c=card;card=function(){const h=_c.apply(this,arguments);try{const b=r3Bust('pcav');if(!b)return h;return h.replace(/<svg class="av pcav"[\s\S]*?<\/svg>/,b)}catch(e){return h}};
+ const wrap=n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const p=f.apply(this,arguments);Promise.resolve(p).then(()=>{const v=R3.view;if(v&&!v.bg)r3SnapSoon(v,900)});return p}};
+ ['r3TatApply','r3HbApply','r3ShoeApply'].forEach(wrap)})();

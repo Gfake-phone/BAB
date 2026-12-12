@@ -496,7 +496,7 @@ function runCamp(){if(C.campSi===C.si)return;const ty=pick(KMT[C.pos]),sp=KMS[ty
 /* ---------- save transfer (no account needed) ---------- */
 const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function packSave(){const j=JSON.stringify({v:1,c:store.get(LS),a:store.get(ALBO)||[]}),u=new TextEncoder().encode(j);
+async function packSave(){const c0=store.get(LS);if(c0){delete c0.p3d;delete c0.p3dK}const j=JSON.stringify({v:1,c:c0,a:store.get(ALBO)||[]}),u=new TextEncoder().encode(j);
  if(window.CompressionStream){try{const z=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());return'HB1:'+b64e(z)}catch(e){}}return'HB0:'+b64e(u)}
 async function unpackSave(code){code=(code||'').trim().replace(/\s+/g,'');let u;
  if(code.startsWith('HB1:')){u=new Uint8Array(await new Response(new Blob([b64d(code.slice(4))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
