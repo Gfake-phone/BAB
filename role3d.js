@@ -121,7 +121,7 @@ function r3TatInject(sh,U){Object.assign(sh.uniforms,U);
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMP;varying vec3 vBgN;varying float vBgW;uniform vec2 bgOff;uniform vec2 bgY;uniform vec4 bgA;uniform vec4 bgB;uniform vec4 bgR;').replace('#include <begin_vertex>',`#include <begin_vertex>
 vMP=transformed;vBgW=0.;vBgN=vec3(0.,0.,1.);{vec3 p=transformed;float sd=p.x>0.?bgOff.x:bgOff.y;vec4 ax=p.x>0.?bgA:bgB;vec2 ar=p.x>0.?bgR.xy:bgR.zw;float dy=p.y-bgY.x;
  vec3 rd=vec3(p.x-ax.x-ax.z*dy,0.,p.z-ax.y-ax.w*dy);float dl=length(rd);float rr=max(ar.x+ar.y*dy,ar.x);
- if(sd>.5&&dl<rr*1.3+.01&&dl>1e-4){vBgW=1.-smoothstep(.02,.034,abs(dy));vBgN=normalize(normalMatrix*(rd/dl));}}`);
+ if(sd>.5&&dl<rr*1.6+.01&&dl>1e-4){vBgW=smoothstep(-.08,-.045,dy)*(1.-smoothstep(.02,.034,dy));vBgN=normalize(normalMatrix*(rd/dl));}}`);
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+R3TGL).replace('#include <map_fragment>',`#include <map_fragment>
  if(tOn.x+tOn.y>0.){vec3 sc=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float skm=1.-smoothstep(.07,.17,length(vec2(sc.g/sc.r,sc.b/sc.r)-tSkin));
   float ik=0.;if(tOn.x>0.)ik=max(ik,tatInk(vMP,tS[0],tE[0],tW[0],tR[0],1.));if(tOn.y>0.)ik=max(ik,tatInk(vMP,tS[1],tE[1],tW[1],tR[1],-1.));
@@ -132,9 +132,9 @@ vMP=transformed;vBgW=0.;vBgN=vec3(0.,0.,1.);{vec3 p=transformed;float sd=p.x>0.?
   else if(p.y<ny&&p.y>tS[0].y-.6&&abs(p.x)<abs(tS[0].x)+.03){on=1.;tr=p.y>ny-.01?1.:0.;}
   float m=on*sk2;shM=m;diffuseColor.rgb=mix(diffuseColor.rgb,mix(shCol,shTrim,tr),m);}
  if(bgOff.x+bgOff.y>0.){vec3 p=vMP;float sd=p.x>0.?bgOff.x:bgOff.y;vec4 ax=p.x>0.?bgA:bgB;vec2 ar=p.x>0.?bgR.xy:bgR.zw;float dy=p.y-bgY.x;float rr=max(ar.x+ar.y*dy,ar.x);float dl=length(p.xz-vec2(ax.x+ax.z*dy,ax.y+ax.w*dy));
-  if(sd>.5&&p.y>bgY.x-.024&&p.y<bgY.y+.05&&dl<rr*1.08+.006){
+  float rf=mix(1.55,1.08,smoothstep(bgY.y-.06,bgY.y-.02,p.y));if(sd>.5&&p.y>bgY.x-.14&&p.y<bgY.y+.05&&dl<rr*rf+.006){
   vec3 c4=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float mx4=max(c4.r,max(c4.g,c4.b)),mn4=min(c4.r,min(c4.g,c4.b));
-  float fab=1.-smoothstep(.09,.17,(mx4-mn4)/max(mx4,.02))*step(c4.b,c4.r)*smoothstep(.3*tSkV,.5*tSkV,mx4);fab=max(fab,smoothstep(-.024,-.012,dy));diffuseColor.rgb=mix(diffuseColor.rgb,bgSk,fab);shM=max(shM,fab);bgM=max(bgM,fab);}}
+  float fab=1.-smoothstep(.09,.17,(mx4-mn4)/max(mx4,.02))*step(c4.b,c4.r)*smoothstep(.3*tSkV,.5*tSkV,mx4);fab=max(fab,smoothstep(-.14,-.015,dy));diffuseColor.rgb=mix(diffuseColor.rgb,bgSk*.84,fab);shM=max(shM,fab);bgM=max(bgM,fab);}}
  if(tiOn>.5){vec3 sc3=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float mx3=max(sc3.r,max(sc3.g,sc3.b)),mn3=min(sc3.r,min(sc3.g,sc3.b));float sk3=smoothstep(.09,.17,(mx3-mn3)/max(mx3,.02))*step(sc3.b,sc3.r)*smoothstep(.3*tSkV,.5*tSkV,mx3);
   vec3 p=vMP;if(p.y>tiG.x&&p.y<tiG.y&&abs(p.x)<tiG.z&&(p.x>0.?tiLeg.x:tiLeg.y)>.5){float m3=sk3;shM=max(shM,m3);diffuseColor.rgb=mix(diffuseColor.rgb,p.y<tiG.x+.013?tiTrim:tiCol,m3);}}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.72,shM);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,max(shM*.7,bgM)));normal=normalize(mix(normal,normalize(vBgN),vBgW*bgM));')}
 const R3TM=new WeakSet();function r3TatMat(mat,U,key){if(R3TM.has(mat))return mat;R3TM.add(mat);const prev=mat.onBeforeCompile;mat.onBeforeCompile=(sh,r)=>{prev&&prev.call(mat,sh,r);r3TatInject(sh,U)};mat.customProgramCacheKey=()=>key;mat.needsUpdate=true;return mat}
