@@ -147,8 +147,14 @@ async function r3ShoeApply(v){if(!v)return;const key=r3ShoePick();if(v.shoes&&v.
   const sx=f.L*1.07/S.La,sy=f.H*1.05/S.Ha,sz=f.W*1.17/S.Wa,m=new THREE.Mesh(S.g,S.mat);m.matrixAutoUpdate=false;
   m.matrix.makeBasis(u.clone().multiplyScalar(sx),up.clone().multiplyScalar(sy),w.clone().multiplyScalar(sz*mir));m.matrix.setPosition(f.c2[0],-.002,f.c2[1]);grp.add(m)}
  v.shoes=grp;v.pivot.add(grp)}
+const R3SL=[['','Nessuna','None'],['sl_white','Bianca','White'],['sl_red','Rossa','Red']];
+function r3SlPick(){const t=C.sl3d||{};return{d:R3SL.some(x=>x[0]===t.d)?t.d:'',a:R3TA.some(x=>x[0]===t.a)?t.a:'dx'}}
+function r3SetSl(d,a){const t=r3SlPick();if(d!==null)t.d=d;if(a!==null)t.a=a;C.sl3d=t;save();document.querySelectorAll('.r3sl button').forEach((b,i)=>b.classList.toggle('on',R3SL[i][0]===t.d));
+ document.querySelectorAll('.r3sla button').forEach((b,i)=>b.classList.toggle('on',R3TA[i][0]===t.a));const ar=document.querySelector('.r3sla');ar&&(ar.style.display=t.d?'':'none');r3TatApply()}
 function r3TatPick(){const t=C.tat3d||{};return{d:R3T.some(x=>x[0]===t.d)?t.d:'',a:R3TA.some(x=>x[0]===t.a)?t.a:'b'}}
-function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Scarpe','Shoes')}</div><div class="segc r3pick r3shoe">${R3SH.map(([v,it,en])=>`<button class="${v===r3ShoePick()?'on':''}" onclick="r3SetShoe('${v}')">${R3L(it,en)}</button>`).join('')}</div>
+function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Shooting sleeve','Shooting sleeve')}</div><div class="segc r3pick r3sl">${R3SL.map(([v,it,en])=>`<button class="${v===r3SlPick().d?'on':''}" onclick="r3SetSl('${v}',null)">${R3L(it,en)}</button>`).join('')}</div>
+ <div class="segc r3pick r3sla" style="${r3SlPick().d?'':'display:none'}">${R3TA.map(([a,it,en])=>`<button class="${a===r3SlPick().a?'on':''}" onclick="r3SetSl(null,'${a}')">${R3L(it,en)}</button>`).join('')}</div>
+ <div class="r3hl">${R3L('Scarpe','Shoes')}</div><div class="segc r3pick r3shoe">${R3SH.map(([v,it,en])=>`<button class="${v===r3ShoePick()?'on':''}" onclick="r3SetShoe('${v}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="r3hl">${R3L('Fascia per la testa','Headband')}</div><div class="segc r3pick r3hb">${R3HB.map(([v,it,en])=>`<button class="${v===r3HbPick()?'on':''}" onclick="r3SetHb('${v}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="r3hl">${R3L('Maglia termica','Compression shirt')}</div><div class="segc r3pick r3shirt">${R3S.map(([v,it,en])=>`<button class="${v===r3ShirtPick()?'on':''}" onclick="r3SetShirt('${v}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="r3hl">${R3L('Calzamaglia 3/4','3/4 tights')}</div><div class="segc r3pick r3tight">${R3S.map(([v,it,en])=>`<button class="${v===r3TightPick()?'on':''}" onclick="r3SetTight('${v}')">${R3L(it,en)}</button>`).join('')}</div>
@@ -162,12 +168,18 @@ function r3SetTat(d,a){const t=r3TatPick();if(d!==null)t.d=d;if(a!==null)t.a=a;C
 async function r3TatU(k){R3.tatU=R3.tatU||{};if(R3.tatU[k])return R3.tatU[k];const THREE=R3.three;
  await r3Src('r3t_arms','model/tattoo/arms.js',()=>window.TATARMS);const A=window.TATARMS[k],HD=(await r3Heads())[k],V=a=>new THREE.Vector3(a[0],a[1],a[2]),g=v=>Math.pow(v/255,1/1);
  const sk=HD.sk;return R3.tatU[k]={tS:{value:[V(A.R.S),V(A.L.S)]},tE:{value:[V(A.R.E),V(A.L.E)]},tW:{value:[V(A.R.W),V(A.L.W)]},tR:{value:[A.R.r,A.L.r]},
-  tTex:{value:null},tOn:{value:new THREE.Vector2(0,0)},shOn:{value:0},tiOn:{value:0},tiLeg:{value:new THREE.Vector2(1,1)},bgOff:{value:new THREE.Vector2(0,0)},bgY:{value:new THREE.Vector2(A.G.blo||0,A.G.bhi||0)},bgA:{value:new THREE.Vector4(...(A.G.axR||[0,0,0,0]))},bgB:{value:new THREE.Vector4(...(A.G.axL||[0,0,0,0]))},bgR:{value:new THREE.Vector4(...(A.G.arR||[0,0]),...(A.G.arL||[0,0]))},bgSk:{value:new THREE.Color().setRGB(...(A.G.bsk||sk).map(v=>v/255),THREE.SRGBColorSpace)},tiCol:{value:new THREE.Color(0,0,0)},tiTrim:{value:new THREE.Color(0,0,0)},tiG:{value:new THREE.Vector3(A.G.hem,A.G.cr+.1,A.G.xm)},shN:{value:new THREE.Vector2(A.N.ny,A.N.nz)},shCol:{value:new THREE.Color(0,0,0)},shTrim:{value:new THREE.Color(0,0,0)},tMode:{value:0},tSkin:{value:new THREE.Vector2(g(sk[1])/g(sk[0]),g(sk[2])/g(sk[0]))},tSkV:{value:Math.max(sk[0],sk[1],sk[2])/255}}}
+  tTex:{value:null},slOn:{value:new THREE.Vector2(0,0)},slTex:{value:null},tOn:{value:new THREE.Vector2(0,0)},shOn:{value:0},tiOn:{value:0},tiLeg:{value:new THREE.Vector2(1,1)},bgOff:{value:new THREE.Vector2(0,0)},bgY:{value:new THREE.Vector2(A.G.blo||0,A.G.bhi||0)},bgA:{value:new THREE.Vector4(...(A.G.axR||[0,0,0,0]))},bgB:{value:new THREE.Vector4(...(A.G.axL||[0,0,0,0]))},bgR:{value:new THREE.Vector4(...(A.G.arR||[0,0]),...(A.G.arL||[0,0]))},bgSk:{value:new THREE.Color().setRGB(...(A.G.bsk||sk).map(v=>v/255),THREE.SRGBColorSpace)},tiCol:{value:new THREE.Color(0,0,0)},tiTrim:{value:new THREE.Color(0,0,0)},tiG:{value:new THREE.Vector3(A.G.hem,A.G.cr+.1,A.G.xm)},shN:{value:new THREE.Vector2(A.N.ny,A.N.nz)},shCol:{value:new THREE.Color(0,0,0)},shTrim:{value:new THREE.Color(0,0,0)},tMode:{value:0},tSkin:{value:new THREE.Vector2(g(sk[1])/g(sk[0]),g(sk[2])/g(sk[0]))},tSkV:{value:Math.max(sk[0],sk[1],sk[2])/255}}}
 const R3TGL=`
 uniform vec3 tS[2];uniform vec3 tE[2];uniform vec3 tW[2];uniform float tR[2];uniform sampler2D tTex;uniform vec2 tOn;uniform float tMode;uniform vec2 tSkin;uniform float tSkV;varying vec3 vMP;
-float shM=0.;float bgM=0.;varying vec3 vBgN;varying float vBgW;uniform float tiOn;uniform vec2 tiLeg;uniform vec2 bgOff;uniform vec2 bgY;uniform vec4 bgA;uniform vec4 bgB;uniform vec4 bgR;uniform vec3 bgSk;uniform vec3 tiG;uniform vec3 tiCol;uniform vec3 tiTrim;uniform float shOn;uniform vec2 shN;uniform vec3 shCol;uniform vec3 shTrim;
+float shM=0.;uniform vec2 slOn;uniform sampler2D slTex;float bgM=0.;varying vec3 vBgN;varying float vBgW;uniform float tiOn;uniform vec2 tiLeg;uniform vec2 bgOff;uniform vec2 bgY;uniform vec4 bgA;uniform vec4 bgB;uniform vec4 bgR;uniform vec3 bgSk;uniform vec3 tiG;uniform vec3 tiCol;uniform vec3 tiTrim;uniform float shOn;uniform vec2 shN;uniform vec3 shCol;uniform vec3 shTrim;
 float shArm(vec3 p,vec3 S,vec3 E,float R){vec3 a=E-S;float l=length(a);vec3 d=a/l;float t=dot(p-S,d);float D=length(p-S-d*clamp(t,0.,l));
  if(D>R*1.15)return -1.;float e=.52*l;return t<e?(t>e-.011?2.:1.):0.;}
+vec4 slCol(vec3 p,vec3 S,vec3 E,vec3 W,float R,float sg){
+ vec3 a1=E-S;float l1=length(a1);vec3 d1=a1/l1;float t1=dot(p-S,d1);vec3 c1=S+d1*clamp(t1,0.,l1);float D1=length(p-c1);
+ vec3 a2=W-E;float l2=length(a2);vec3 d2=a2/l2;float t2=dot(p-E,d2);vec3 c2=E+d2*clamp(t2,0.,l2);float D2=length(p-c2);
+ if(t2>l2-.008)return vec4(0.);float s;vec3 c;vec3 d;float D;if(D1<D2){s=clamp(t1,0.,l1)/(l1+l2);c=c1;d=d1;D=D1;}else{s=(l1+clamp(t2,0.,l2))/(l1+l2);c=c2;d=d2;D=D2;}
+ float s0=.2;if(s<s0||D>R*1.3)return vec4(0.);vec3 lat=vec3(sg,0.,0.);vec3 rf=normalize(lat-dot(lat,d)*d);vec3 fr=cross(d,rf);if(fr.z<0.)fr=-fr;vec3 w=p-c;
+ float u=atan(dot(w,rf),dot(w,fr))/6.2831853+.5;float v=.045+(s-s0)/(1.-s0)*.925;return vec4(texture2D(slTex,vec2(u,1.-v)).rgb,1.);}
 float tatInk(vec3 p,vec3 S,vec3 E,vec3 W,float R,float sg){
  vec3 a1=E-S;float l1=length(a1);vec3 d1=a1/l1;float t1=dot(p-S,d1);vec3 c1=S+d1*clamp(t1,0.,l1);float D1=length(p-c1);
  vec3 a2=W-E;float l2=length(a2);vec3 d2=a2/l2;float t2=dot(p-E,d2);vec3 c2=E+d2*clamp(t2,0.,l2);float D2=length(p-c2);
@@ -188,6 +200,9 @@ vMP=transformed;vBgW=0.;vBgN=vec3(0.,0.,1.);{vec3 p=transformed;float sd=p.x>0.?
  if(tOn.x+tOn.y>0.){vec3 sc=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float skm=1.-smoothstep(.07,.17,length(vec2(sc.g/sc.r,sc.b/sc.r)-tSkin));
   float ik=0.;if(tOn.x>0.)ik=max(ik,tatInk(vMP,tS[0],tE[0],tW[0],tR[0],1.));if(tOn.y>0.)ik=max(ik,tatInk(vMP,tS[1],tE[1],tW[1],tR[1],-1.));
   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.05,.055,.07)+vec3(.004,.005,.008),ik*skm*.95);}
+ if(slOn.x+slOn.y>0.){vec3 c5=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float mx5=max(c5.r,max(c5.g,c5.b)),mn5=min(c5.r,min(c5.g,c5.b));float sk5=smoothstep(.09,.17,(mx5-mn5)/max(mx5,.02))*step(c5.b,c5.r)*smoothstep(.3*tSkV,.5*tSkV,mx5);
+  vec4 q=vec4(0.);if(slOn.x>0.)q=slCol(vMP,tS[0],tE[0],tW[0],tR[0],1.);if(q.a<.5&&slOn.y>0.)q=slCol(vMP,tS[1],tE[1],tW[1],tR[1],-1.);
+  if(q.a>.5){diffuseColor.rgb=mix(diffuseColor.rgb,q.rgb,sk5);shM=max(shM,sk5);}}
  if(shOn>.5){vec3 sc2=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float mx=max(sc2.r,max(sc2.g,sc2.b)),mn=min(sc2.r,min(sc2.g,sc2.b));float sk2=smoothstep(.09,.17,(mx-mn)/max(mx,.02))*step(sc2.b,sc2.r)*smoothstep(.3*tSkV,.5*tSkV,mx);
   vec3 p=vMP;float a1=shArm(p,tS[0],tE[0],tR[0]),a2=shArm(p,tS[1],tE[1],tR[1]);float ny=shN.x+(p.z<shN.y?.012:-.014);float on=0.,tr=0.;
   if(a1>=0.||a2>=0.){float a=max(a1,a2);on=a>.5?1.:0.;tr=a>1.5?1.:0.;}
@@ -205,6 +220,8 @@ async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPic
  const shv=r3ShirtPick();U.shOn.value=shv?1:0;if(shv==='k'){U.shCol.value.setRGB(.014,.014,.016);U.shTrim.value.setRGB(.2,.2,.21)}else if(shv==='w'){U.shCol.value.setRGB(.78,.78,.8);U.shTrim.value.setRGB(.32,.32,.34)}
  /* 3/4 compression tights painted on the visible leg skin from the shorts down to mid-calf */
  /* R / +x = the character's left */const tl=r3TlPick(),bg=r3BgPick();U.tiLeg.value.set(tl==='sx'||tl==='b'?1:0,tl==='dx'||tl==='b'?1:0);U.bgOff.value.set(bg==='sx'||bg==='b'?1:0,bg==='dx'||bg==='b'?1:0);
+ const sl=r3SlPick();if(!sl.d)U.slOn.value.set(0,0);else{R3.sltex=R3.sltex||{};let st=R3.sltex[sl.d];if(!st){st=await new THREE.TextureLoader().loadAsync('model/tattoo/'+sl.d+'.jpg');st.colorSpace=THREE.SRGBColorSpace;st.wrapS=THREE.RepeatWrapping;st.generateMipmaps=false;st.minFilter=THREE.LinearFilter;R3.sltex[sl.d]=st}
+  if(R3.view!==v)return;U.slTex.value=st;U.slOn.value.set(sl.a==='sx'||sl.a==='b'?1:0,sl.a==='dx'||sl.a==='b'?1:0)}
  const tiv=r3TightPick();U.tiOn.value=tiv?1:0;if(tiv==='k'){U.tiCol.value.setRGB(.014,.014,.016);U.tiTrim.value.setRGB(.2,.2,.21)}else if(tiv==='w'){U.tiCol.value.setRGB(.78,.78,.8);U.tiTrim.value.setRGB(.32,.32,.34)}
  if(!t.d){U.tOn.value.set(0,0);return}
  R3.ttex=R3.ttex||{};let tx=R3.ttex[t.d];if(!tx){tx=await new THREE.TextureLoader().loadAsync('model/tattoo/'+t.d+'.jpg');tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;tx.magFilter=THREE.LinearFilter;tx.wrapS=THREE.RepeatWrapping;R3.ttex[t.d]=tx}
