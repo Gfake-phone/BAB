@@ -7,7 +7,7 @@ const R3L=(it,en)=>P.lang==='it'?it:en;
 const R3={three:null,cache:{},view:null,loading:{}};
 function r3Models(){return R3M[myRole()]||null}
 function r3Pick(){const ms=r3Models();if(!ms)return null;return ms.includes(C.m3d)?C.m3d:ms[0]}
-function r3Card(){const ms=r3Models();if(!ms||C.phase!=='look')return'';const cur=r3Pick();
+function r3Card(){const ms=r3Models();if(!ms)return'';const cur=r3Pick();
  return`<section class="card r3c"><div class="row2"><h3>${R3L('Il tuo giocatore in 3D','Your player in 3D')}</h3><span class="pill">${roleTag(myRole())} · ${(ROLES[myRole()].h/100).toFixed(2).replace('.',P.lang==='it'?',':'.')} m</span></div>
  <div class="r3v" id="r3v">${r3Auto()?`<div class="r3load" id="r3load">${R3L('Carico il modello 3D…','Loading the 3D model…')}</div>`:`<div class="r3ask" id="r3ask"><button class="btn pri" onclick="r3Go()">🧍 ${R3L('Mostra in 3D','Show in 3D')}</button><small>${R3L('Circa 15 MB la prima volta, poi resta sul telefono','About 15 MB the first time, then it stays on the phone')}</small></div>`}<div class="r3z"><button onclick="r3Zoom(1)">＋</button><button onclick="r3Zoom(-1)">－</button></div></div>
  <div class="segc r3pick">${ms.map((k,i)=>`<button class="${k===cur?'on':''}" onclick="C.m3d='${k}';save();render()">${R3L('Modello','Model')} ${i+1}</button>`).join('')}</div>
@@ -56,5 +56,9 @@ async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Sto
   v.raf=requestAnimationFrame(loop)}
  catch(e){console.error(e);if(ld)ld.textContent=R3L('Non riesco a caricare il modello 3D su questo dispositivo.','Cannot load the 3D model on this device.')}}
 /* hooks: card on the appearance step, viewer mounted after each render */
-(function(){const _l=scLook;scLook=function(){const h=_l.apply(this,arguments),c=r3Card();if(!c)return h;const i=h.indexOf('<section');return i>=0?h.slice(0,i)+c+h.slice(i):c+h};
+/* the appearance step is only the 3D player: no 2D figure, colors or accessories */
+function r3Soon(){return`<section class="card r3c"><div class="row2"><h3>${R3L('Il tuo giocatore in 3D','Your player in 3D')}</h3><span class="pill">${roleTag(myRole())} · ${(ROLES[myRole()].h/100).toFixed(2).replace('.',P.lang==='it'?',':'.')} m</span></div>
+ <div class="r3v"><div class="r3ask"><b style="color:#fff;font-size:17px">${R3L('Modello 3D in arrivo','3D model coming soon')}</b><small>${R3L('Il modello per questo ruolo non è ancora pronto: puoi andare avanti e iniziare la carriera.','The model for this position is not ready yet: you can go ahead and start your career.')}</small></div></div></section>`}
+(function(){scLook=function(){C.look=normLook(C.look);const cr=C.phase==='look';
+  return`${hdr(t('lookT'),!cr)}${r3Card()||r3Soon()}${actions(`<button class="btn pri full" id="lookDone" onclick="lookDone()">${cr?t('toWheels'):t('save')}</button>`)}`};
  const _r=render;render=function(){const o=_r.apply(this,arguments);setTimeout(r3Mount,30);return o}})();
