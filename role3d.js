@@ -87,8 +87,27 @@ function r3BgPick(){const v=C.base3d||'';return R3BG.some(x=>x[0]===v)?v:''}
 function r3SetBg(v){C.base3d=v;save();document.querySelectorAll('.r3bg button').forEach((b,i)=>b.classList.toggle('on',R3BG[i][0]===v));r3TatApply()}
 function r3TlPick(){const v=C.tleg3d||'b';return R3TL.some(x=>x[0]===v)?v:'b'}
 function r3SetTl(v){C.tleg3d=v;save();document.querySelectorAll('.r3tl button').forEach((b,i)=>b.classList.toggle('on',R3TL[i][0]===v));r3TatApply()}
+/* headband: a ring built to each model's measured head outline (model/tattoo/headband.js), printed with the user's headband texture (crown at the front) */
+const R3HB=[['','Nessuna','None'],['y','Fascia','Headband']];
+function r3HbPick(){return C.hb3d==='y'?'y':''}
+function r3SetHb(v){C.hb3d=v;save();document.querySelectorAll('.r3hb button').forEach((b,i)=>b.classList.toggle('on',R3HB[i][0]===v));r3HbApply(R3.view)}
+async function r3HbApply(v){if(!v)return;const want=r3HbPick()==='y';if(!want){if(v.band){v.pivot.remove(v.band);v.band=null}return}if(v.band)return;
+ const THREE=R3.three;await r3Src('r3t_hb','model/tattoo/headband.js',()=>window.HEADBAND);const B=window.HEADBAND[v.k];if(!B||R3.view!==v||v.band||r3HbPick()!=='y')return;
+ R3.hbtex=R3.hbtex||await new THREE.TextureLoader().loadAsync('model/tattoo/headband.jpg');R3.hbtex.colorSpace=THREE.SRGBColorSpace;R3.hbtex.anisotropy=4;if(R3.view!==v||v.band||r3HbPick()!=='y')return;
+ const Rr=v.vk.endsWith('|')?B.o:B.b,NB=Rr.length,[cx,cz]=B.c,R=a=>{let f=(a+Math.PI)/(2*Math.PI)*NB-.5;f=((f%NB)+NB)%NB;const i=Math.floor(f),t=f-i;return Rr[i]*(1-t)+Rr[(i+1)%NB]*t};
+ let per=0;for(let i=0;i<NB;i++)per+=B.b[i]*2*Math.PI/NB;const hg=per*.085,th=.004,S=160;
+ const prof=[];const rad=.0035;prof.push([0,hg/2,0]);for(let j=0;j<=4;j++){const a=Math.PI/2*j/4;prof.push([th-rad+Math.sin(a)*rad,hg/2-rad+Math.cos(a)*rad,null])}
+ for(let j=1;j<=8;j++)prof.push([th,hg/2-rad-(hg-2*rad)*j/8,null]);for(let j=1;j<=4;j++){const a=Math.PI/2*j/4;prof.push([th-rad+Math.cos(a)*rad,-hg/2+rad-Math.sin(a)*rad,null])}prof.push([0,-hg/2,1]);
+ const np=prof.length,pos=[],uv=[],ix=[];
+ for(let i=0;i<=S;i++){const a=-Math.PI+2*Math.PI*i/S,r=R(a),sx=Math.sin(a),sz=Math.cos(a);
+  for(let j=0;j<np;j++){const [dr,dy]=prof[j],x=cx+sx*(r+dr),z=cz+sz*(r+dr),y=B.y0+B.t*(cz-z)+dy;pos.push(x,y,z);uv.push(i/S,Math.min(1,Math.max(0,.5+dy/hg)))}}
+ for(let i=0;i<S;i++)for(let j=0;j<np-1;j++){const a=i*np+j,b=(i+1)*np+j;ix.push(a,b,a+1,b,b+1,a+1)}
+ for(let i=0;i<S;i++){const a=i*np,b=(i+1)*np;ix.push(a,a+np-1,b,b,a+np-1,b+np-1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:R3.hbtex,roughness:.92,metalness:0,side:THREE.DoubleSide}));m.scale.copy(v.mesh.scale);v.band=m;v.pivot.add(m)}
 function r3TatPick(){const t=C.tat3d||{};return{d:R3T.some(x=>x[0]===t.d)?t.d:'',a:R3TA.some(x=>x[0]===t.a)?t.a:'b'}}
-function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Maglia termica','Compression shirt')}</div><div class="segc r3pick r3shirt">${R3S.map(([v,it,en])=>`<button class="${v===r3ShirtPick()?'on':''}" onclick="r3SetShirt('${v}')">${R3L(it,en)}</button>`).join('')}</div>
+function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Fascia per la testa','Headband')}</div><div class="segc r3pick r3hb">${R3HB.map(([v,it,en])=>`<button class="${v===r3HbPick()?'on':''}" onclick="r3SetHb('${v}')">${R3L(it,en)}</button>`).join('')}</div>
+ <div class="r3hl">${R3L('Maglia termica','Compression shirt')}</div><div class="segc r3pick r3shirt">${R3S.map(([v,it,en])=>`<button class="${v===r3ShirtPick()?'on':''}" onclick="r3SetShirt('${v}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="r3hl">${R3L('Calzamaglia 3/4','3/4 tights')}</div><div class="segc r3pick r3tight">${R3S.map(([v,it,en])=>`<button class="${v===r3TightPick()?'on':''}" onclick="r3SetTight('${v}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="segc r3pick r3tl" style="${r3TightPick()?'':'display:none'}">${R3TL.map(([v,it,en])=>`<button class="${v===r3TlPick()?'on':''}" onclick="r3SetTl('${v}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="r3hl">${R3L('Calzamaglia di serie','Built-in leggings')}</div><div class="segc r3pick r3bg">${R3BG.map(([v,it,en])=>`<button class="${v===r3BgPick()?'on':''}" onclick="r3SetBg('${v}')">${R3L(it,en)}</button>`).join('')}</div>
@@ -165,7 +184,7 @@ async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Sto
   const H=ROLES[myRole()].h/100,s=H/M.h;if(hs){const sc0=HM.scalp;M.skin.copy(sc0?new THREE.Color().setRGB(sc0[0]/255,sc0[1]/255,sc0[2]/255,THREE.SRGBColorSpace):new THREE.Color().setRGB(M.HD.sk[0]/255,M.HD.sk[1]/255,M.HD.sk[2]/255,THREE.SRGBColorSpace))}
   const TU=await r3TatU(k);if(!document.body.contains(box))return;r3TatMat(M.mat,TU,hs?'bald+tat':'tat');
   const mesh=new THREE.Mesh(M.g,M.mat);mesh.scale.setScalar(s);const pivot=new THREE.Group();pivot.add(mesh);if(HM){const hm=new THREE.Mesh(HM.g,HM.mat);hm.scale.setScalar(s);pivot.add(hm)}sc.add(pivot);
-  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};r3TatApply();
+  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};r3TatApply();r3HbApply(v);
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);r.domElement.style.width='100%';r.domElement.style.height='100%';cam.aspect=w/h;cam.updateProjectionMatrix()};size();
   if(window.ResizeObserver){v.ro=new ResizeObserver(size);v.ro.observe(box)}
   const el=r.domElement;el.style.touchAction='none';const pts=new Map();let pd=0;
