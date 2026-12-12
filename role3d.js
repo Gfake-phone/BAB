@@ -18,7 +18,7 @@ function r3Card(){const ms=r3Models();if(!ms)return'';const cur=r3Pick();
  ${ms.length>1?`<div class="segc r3pick">${ms.map((k,i)=>`<button class="${k===cur?'on':''}" onclick="C.m3d='${k}';save();render()">${R3L('Modello','Model')} ${i+1}</button>`).join('')}</div>`:''}
  <div class="r3hl">${R3L('Capelli','Hair')}</div><div class="segc r3pick r3hair">${R3H.map(([h,it,en])=>`<button class="${h===r3HairPick()?'on':''}" onclick="r3SetHair('${h}')">${R3L(it,en)}</button>`).join('')}</div>
  ${r3TatRows()}
- <p class="mute small">${R3L('Trascina per ruotarlo. Il modello è più pesante da scaricare la prima volta, poi resta salvato.','Drag to turn it. The model takes longer to download the first time, then it stays saved.')}</p></section>`}
+ <p class="mute small">${R3L('Un dito: gira intorno al giocatore. Due dita: zoom e spostati. Doppio tocco: torna al centro. Il modello è più pesante da scaricare la prima volta, poi resta salvato.','One finger: orbit around the player. Two fingers: zoom and move. Double tap: recenter. The model takes longer to download the first time, then it stays saved.')}</p></section>`}
 function r3Src(id,src,ok){return new Promise((res,rej)=>{if(ok())return res();let s=document.getElementById(id);
  if(!s){s=document.createElement('script');s.id=id;s.src=src;s.async=true;document.head.appendChild(s)}s.addEventListener('load',()=>res());s.addEventListener('error',()=>rej(new Error('load '+src)))})}
 function r3Script(k){return r3Src('r3s_'+k,'model/roles/'+k+'.js',()=>window.ROLE3D&&window.ROLE3D[k])}
@@ -239,12 +239,12 @@ async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPic
  if(r3TatPick().d!==t.d||R3.view!==v)return;U.tTex.value=tx;U.tMode.value=t.d==='t1'?1:0;
  /* R = +x arm = the character's left */U.tOn.value.set(t.a==='sx'||t.a==='b'?1:0,t.a==='dx'||t.a==='b'?1:0)}
 function r3Stop(){const v=R3.view;if(!v)return;cancelAnimationFrame(v.raf);v.ro&&v.ro.disconnect();v.r.dispose();v.r.domElement.remove();R3.view=null}
-function r3Zoom(d){const v=R3.view;if(v)v.zoom=Math.max(.55,Math.min(2.6,v.zoom*(d>0?1.18:1/1.18)))}
+function r3Zoom(d){const v=R3.view;if(v){v.zoom=Math.max(.55,Math.min(7,v.zoom*(d>0?1.22:1/1.22)));v.idle=0;v.free=1}}
 function r3Crt(){try{return localStorage.getItem('hb_r3crt')==='1'}catch(e){return false}}
 function r3CrtT(){const on=!r3Crt();try{localStorage.setItem('hb_r3crt',on?'1':'0')}catch(e){}const o=document.getElementById('r3crt'),b=document.getElementById('r3crtB');o&&o.classList.toggle('on',on);b&&b.classList.toggle('on',on)}
 function r3Auto(){try{return localStorage.getItem('hb_r3auto')==='1'}catch(e){return false}}
 function r3Go(){try{localStorage.setItem('hb_r3auto','1')}catch(e){}const a=document.getElementById('r3ask');if(a)a.outerHTML=`<div class="r3load" id="r3load">${R3L('Carico il modello 3D…','Loading the 3D model…')}</div>`;R3.force=1;r3Mount()}
-async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Stop();return}if(!r3Auto()&&!R3.force)return;const k=r3Pick(),hs=r3HairPick(),vk=k+'|'+r3TonePick()+'|'+hs;if(R3.view&&R3.view.box===box&&R3.view.vk===vk)return;const keep=R3.view&&R3.view.box===box?{yaw:R3.view.yaw,zoom:R3.view.zoom}:null;r3Stop();
+async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Stop();return}if(!r3Auto()&&!R3.force)return;const k=r3Pick(),hs=r3HairPick(),vk=k+'|'+r3TonePick()+'|'+hs;if(R3.view&&R3.view.box===box&&R3.view.vk===vk)return;const keep=R3.view&&R3.view.box===box?{yaw:R3.view.yaw,zoom:R3.view.zoom,pitch:R3.view.pitch,tg:R3.view.tg,free:R3.view.free}:null;r3Stop();
  const ld=document.getElementById('r3load');
  try{if(!R3.three)R3.three=await import('./arena3pt/three.module.min.js');const THREE=R3.three;
   if(keep&&!document.getElementById('r3load'))box.insertAdjacentHTML('afterbegin',`<div class="r3load" id="r3load">${R3L('Cambio i capelli…','Changing the hair…')}</div>`);
@@ -255,17 +255,25 @@ async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Sto
   const H=ROLES[myRole()].h/100,s=H/M.h;if(hs){const sc0=HM.scalp;M.skin.copy(sc0?new THREE.Color().setRGB(sc0[0]/255,sc0[1]/255,sc0[2]/255,THREE.SRGBColorSpace):(()=>{const t=r3Tint(M.HD.sk,k);return new THREE.Color().setRGB(t[0]/255,t[1]/255,t[2]/255,THREE.SRGBColorSpace)})())}
   const TU=await r3TatU(k);if(!document.body.contains(box))return;r3TatMat(M.mat,TU,hs?'bald+tat':'tat');
   const mesh=new THREE.Mesh(M.g,M.mat);mesh.scale.setScalar(s);const pivot=new THREE.Group();pivot.add(mesh);let hmesh=null;if(HM){hmesh=new THREE.Mesh(HM.g,HM.mat);hmesh.scale.setScalar(s);pivot.add(hmesh)}sc.add(pivot);
-  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,hmesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};r3TatApply();r3HbApply(v);r3ShoeApply(v);
+  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,hmesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,pitch:keep&&keep.pitch!=null?keep.pitch:.03,tg:keep&&keep.tg?keep.tg:[0,H*.52,0],free:keep?keep.free:0,drag:null,last:performance.now(),idle:0};r3TatApply();r3HbApply(v);r3ShoeApply(v);
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);r.domElement.style.width='100%';r.domElement.style.height='100%';cam.aspect=w/h;cam.updateProjectionMatrix()};size();
   if(window.ResizeObserver){v.ro=new ResizeObserver(size);v.ro.observe(box)}
-  const el=r.domElement;el.style.touchAction='none';const pts=new Map();let pd=0;
-  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);v.idle=0});
-  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
-   if(pts.size===1){v.yaw+=(e.clientX-pr[0])*.011}else if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)v.zoom=Math.max(.55,Math.min(2.6,v.zoom*d/pd));pd=d}v.idle=0});
-  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pd=0};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  const el=r.domElement;el.style.touchAction='none';const pts=new Map();let pd=0,pm=null,lastTap=0,btn=0;
+  /* free camera: 1 finger orbits (yaw + pitch), 2 fingers pinch-zoom and pan, double tap recenters; mouse: drag orbit, right/shift drag pan, wheel zoom */
+  const clampT=()=>{const t=v.tg;t[0]=Math.max(-.7,Math.min(.7,t[0]));t[1]=Math.max(.02,Math.min(H*1.02,t[1]));t[2]=Math.max(-.6,Math.min(.6,t[2]))};
+  const pan=(dx,dy)=>{const k=(4.2/v.zoom)*2*Math.tan(cam.fov*Math.PI/360)/Math.max(1,el.clientHeight),cp=Math.cos(v.pitch),sp=Math.sin(v.pitch);
+   v.tg[0]-=dx*k;v.tg[1]+=dy*k*cp;v.tg[2]+=dy*k*sp;clampT();v.free=1};
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);btn=e.button;v.idle=0;
+   if(pts.size===1){const now=performance.now();if(now-lastTap<300){v.tg=[0,H*.52,0];v.zoom=1;v.pitch=.03;v.free=0}lastTap=now}pm=null});
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);const dx=e.clientX-pr[0],dy=e.clientY-pr[1];
+   if(pts.size===1){if(btn===2||e.shiftKey)pan(dx,dy);else{v.yaw+=dx*.011;v.pitch=Math.max(-1.2,Math.min(1.35,v.pitch+dy*.008));if(Math.abs(dy)>1)v.free=1}}
+   else if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    if(pd)v.zoom=Math.max(.55,Math.min(7,v.zoom*d/pd));if(pm)pan((m[0]-pm[0]),(m[1]-pm[1]));pd=d;pm=m;v.free=1}v.idle=0});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2){pd=0;pm=null}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('wheel',e=>{e.preventDefault();r3Zoom(e.deltaY<0?1:-1)},{passive:false});
-  const loop=now=>{const dt=Math.min(.05,(now-v.last)/1000);v.last=now;v.idle+=dt;if(v.idle>2.5&&!document.body.classList.contains('noanim'))v.yaw+=dt*.35;
-   pivot.rotation.y=v.yaw;const z=v.zoom,ty=H*(.52+(z-1)*.18),dist=4.2/z;cam.position.set(0,ty+.12,dist);cam.lookAt(0,ty,0);r.render(sc,cam);v.raf=requestAnimationFrame(loop)};
+  const loop=now=>{const dt=Math.min(.05,(now-v.last)/1000);v.last=now;v.idle+=dt;if(v.idle>2.5&&!v.free&&!document.body.classList.contains('noanim'))v.yaw+=dt*.35;
+   pivot.rotation.y=v.yaw;const dist=4.2/v.zoom,t=v.tg,cp=Math.cos(v.pitch),sp=Math.sin(v.pitch);cam.position.set(t[0],t[1]+dist*sp,t[2]+dist*cp);cam.lookAt(t[0],t[1],t[2]);r.render(sc,cam);v.raf=requestAnimationFrame(loop)};
   v.raf=requestAnimationFrame(loop)}
  catch(e){console.error(e);if(ld)ld.textContent=R3L('Non riesco a caricare il modello 3D su questo dispositivo.','Cannot load the 3D model on this device.')}}
 /* hooks: card on the appearance step, viewer mounted after each render */
