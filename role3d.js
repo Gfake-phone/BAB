@@ -5,15 +5,22 @@
 const R3M={PG:['guard_a','guard_b'],SG:['guard_a','guard_b'],SF:['forward_a'],PF:['power_a'],C:['center_a']};
 const R3L=(it,en)=>P.lang==='it'?it:en;
 const R3={three:null,cache:{},view:null,loading:{}};
+/* hairstyles (user-supplied Meshy models, simplified to vertex colors): placed on a bald version of the chosen model,
+   whose own hair is tucked onto a skull-shaped surface and painted with its skin tone (model/hair/heads.js) */
+const R3H=[['','Originali','Original'],['fade','Sfumatura','Fade'],['afro','Afro','Afro'],['cornrows','Treccine','Cornrows'],['mullet','Mullet','Mullet']];
+function r3HairPick(){const h=C.hair3d||'';return R3H.some(x=>x[0]===h)?h:''}
+function r3SetHair(h){C.hair3d=h;save();document.querySelectorAll('.r3hair button').forEach((b,i)=>b.classList.toggle('on',R3H[i][0]===h));R3.force=R3.force||(r3Auto()?1:0);r3Mount()}
 function r3Models(){return R3M[myRole()]||null}
 function r3Pick(){const ms=r3Models();if(!ms)return null;return ms.includes(C.m3d)?C.m3d:ms[0]}
 function r3Card(){const ms=r3Models();if(!ms)return'';const cur=r3Pick();
  return`<section class="card r3c"><div class="row2"><h3>${R3L('Il tuo giocatore in 3D','Your player in 3D')}</h3><span class="pill">${roleTag(myRole())} · ${(ROLES[myRole()].h/100).toFixed(2).replace('.',P.lang==='it'?',':'.')} m</span></div>
  <div class="r3v" id="r3v">${r3Auto()?`<div class="r3load" id="r3load">${R3L('Carico il modello 3D…','Loading the 3D model…')}</div>`:`<div class="r3ask" id="r3ask"><button class="btn pri" onclick="r3Go()">🧍 ${R3L('Mostra in 3D','Show in 3D')}</button><small>${R3L('Circa 15 MB la prima volta, poi resta sul telefono','About 15 MB the first time, then it stays on the phone')}</small></div>`}<div class="r3crt${r3Crt()?' on':''}" id="r3crt"></div><div class="r3tools"><button class="${r3Crt()?'on':''}" id="r3crtB" onclick="r3CrtT()" title="TV">📺</button></div><div class="r3z"><button onclick="r3Zoom(1)">＋</button><button onclick="r3Zoom(-1)">－</button></div></div>
  ${ms.length>1?`<div class="segc r3pick">${ms.map((k,i)=>`<button class="${k===cur?'on':''}" onclick="C.m3d='${k}';save();render()">${R3L('Modello','Model')} ${i+1}</button>`).join('')}</div>`:''}
+ <div class="r3hl">${R3L('Capelli','Hair')}</div><div class="segc r3pick r3hair">${R3H.map(([h,it,en])=>`<button class="${h===r3HairPick()?'on':''}" onclick="r3SetHair('${h}')">${R3L(it,en)}</button>`).join('')}</div>
  <p class="mute small">${R3L('Trascina per ruotarlo. Il modello è più pesante da scaricare la prima volta, poi resta salvato.','Drag to turn it. The model takes longer to download the first time, then it stays saved.')}</p></section>`}
-function r3Script(k){return new Promise((res,rej)=>{if(window.ROLE3D&&window.ROLE3D[k])return res();const id='r3s_'+k;let s=document.getElementById(id);
- if(!s){s=document.createElement('script');s.id=id;s.src='model/roles/'+k+'.js';s.async=true;document.head.appendChild(s)}s.addEventListener('load',()=>res());s.addEventListener('error',()=>rej(new Error('load '+k)))})}
+function r3Src(id,src,ok){return new Promise((res,rej)=>{if(ok())return res();let s=document.getElementById(id);
+ if(!s){s=document.createElement('script');s.id=id;s.src=src;s.async=true;document.head.appendChild(s)}s.addEventListener('load',()=>res());s.addEventListener('error',()=>rej(new Error('load '+src)))})}
+function r3Script(k){return r3Src('r3s_'+k,'model/roles/'+k+'.js',()=>window.ROLE3D&&window.ROLE3D[k])}
 async function r3Geom(k){if(R3.cache[k])return R3.cache[k];const THREE=R3.three;await r3Script(k);
  const b64=window.ROLE3D[k];const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));window.ROLE3D[k]=null;
  const dv=new DataView(bin.buffer),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(bin.subarray(4,4+hl)));let o=4+hl;
@@ -30,21 +37,59 @@ async function r3Geom(k){if(R3.cache[k])return R3.cache[k];const THREE=R3.three;
  const [map,nm,mr]=await Promise.all([tex(tx[0],true),tex(tx[1],false),tex(tx[2],false)]);
  const mat=new THREE.MeshStandardMaterial({map,normalMap:nm,roughnessMap:mr,metalnessMap:mr,metalness:H.mf,roughness:H.rf,side:H.ds?THREE.DoubleSide:THREE.FrontSide});mat.normalScale.set(1,-1);
  return R3.cache[k]={g,mat,h:H.h}}
+async function r3Heads(){await r3Src('r3s_heads','model/hair/heads.js',()=>window.HAIRHEAD);return window.HAIRHEAD}
+function r3Unz(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+async function r3Bald(k){const ck='bald_'+k;if(R3.cache[ck])return R3.cache[ck];const THREE=R3.three,M=await r3Geom(k),HD=(await r3Heads())[k];
+ const bits=new Uint8Array(await r3Unz(HD.m)),[cx,cy,cz,rx,ry,rz]=HD.e,g0=M.g,pos=g0.attributes.position.array.slice(),nor=g0.attributes.normal.array.slice(),nv=pos.length/3,mix=new Float32Array(nv);
+ await r3Src('r3b_'+k,'model/hair/bald_'+k+'.js',()=>window.HAIRBALD&&window.HAIRBALD[k]);const BD=window.HAIRBALD[k],bq=new Uint16Array(await r3Unz(BD.p));
+ let n=0;for(let i=0;i<nv;i++){if(!(bits[i>>3]>>(i&7)&1))continue;mix[i]=1;for(let c=0;c<3;c++)pos[i*3+c]=BD.lo[c]+bq[n*3+c]/65535*(BD.hi[c]-BD.lo[c]);n++}
+ const ix=g0.index.array,acc=new Float32Array(nv*3);for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2];if(!(mix[a]||mix[b]||mix[c]))continue;
+  const ux=pos[b*3]-pos[a*3],uy=pos[b*3+1]-pos[a*3+1],uz=pos[b*3+2]-pos[a*3+2],vx=pos[c*3]-pos[a*3],vy=pos[c*3+1]-pos[a*3+1],vz=pos[c*3+2]-pos[a*3+2],fx=uy*vz-uz*vy,fy=uz*vx-ux*vz,fz=ux*vy-uy*vx;
+  for(const p of [a,b,c]){acc[p*3]+=fx;acc[p*3+1]+=fy;acc[p*3+2]+=fz}}
+ for(let i=0;i<nv;i++){if(!mix[i])continue;const qx=(pos[i*3]-cx)/rx,qy=(pos[i*3+1]-cy)/ry,qz=(pos[i*3+2]-cz)/rz;let nx,ny,nz;
+  nx=qx/rx;ny=qy/ry*(qy>0?1:.35);nz=qz/rz;const l=Math.hypot(nx,ny,nz)||1;nor[i*3]=nx/l;nor[i*3+1]=ny/l;nor[i*3+2]=nz/l}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',g0.attributes.uv);g.setAttribute('skinMix',new THREE.BufferAttribute(mix,1));g.setIndex(g0.index);
+ const skin=new THREE.Color().setRGB(HD.sk[0]/255,HD.sk[1]/255,HD.sk[2]/255,THREE.SRGBColorSpace),mat=M.mat.clone();
+ mat.onBeforeCompile=sh=>{sh.uniforms.skinCol={value:skin};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float skinMix;\nvarying float vSkin;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSkin=skinMix;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 skinCol;\nvarying float vSkin;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,skinCol,vSkin);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,vSkin));').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.62,vSkin);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,0.,vSkin);')};
+ mat.customProgramCacheKey=()=>'bald';return R3.cache[ck]={g,mat,h:M.h,HD,skin}}
+async function r3Hair(h,k){const ck='hair_'+h+'_'+k;if(R3.cache[ck])return R3.cache[ck];const THREE=R3.three,B=await r3Bald(k);
+ await r3Src('r3h_'+h,'model/hair/'+h+'.js',()=>window.HAIR3D&&window.HAIR3D[h]);
+ let D=R3.cache['hraw_'+h];if(!D){const b64=window.HAIR3D[h];const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));window.HAIR3D[h]=null;
+  const dv=new DataView(bin.buffer),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(bin.subarray(4,4+hl)));
+  const raw=new Uint8Array(await new Response(new Blob([bin.subarray(4+hl)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const nv=H.nv,ni=H.ni;let p=0;const q=new Uint16Array(raw.buffer.slice(p,p+nv*6));p+=nv*6;const oc=new Int8Array(raw.buffer.slice(p,p+nv*2));p+=nv*2;const co=raw.slice(p,p+nv*3);p+=nv*3;const sm=raw.slice(p,p+nv);p+=nv;const zz=new Uint32Array(raw.buffer.slice(p,p+ni*4));
+  const idx=new Uint32Array(ni);let acc=0;for(let i=0;i<ni;i++){const v=zz[i];acc+=(v>>>1)^-(v&1);idx[i]=acc}
+  D=R3.cache['hraw_'+h]={H,q,oc,co,sm,idx}}
+ const {H,q,oc,co,sm,idx}=D,nv=H.nv,[arx,arz,acz,atop]=H.A,[cx,cy,cz,rx,ry,rz]=B.HD.e,sx=rx/arx,sz=rz/arz,sa=(sx+sz)/2,mtop=cy+ry,ey=B.HD.ey,sy=Math.max(.75*sa,Math.min(sa,(H.k||0)*(mtop-ey)||sa)),f=H.inf,cut=ey+.012,fz=cz+.3*rz;
+ const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=new Float32Array(nv*3),lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},sk=B.HD.sk;
+ for(let i=0;i<nv;i++){const x=H.lo[0]+q[i*3]/65535*(H.hi[0]-H.lo[0]),y=H.lo[1]+q[i*3+1]/65535*(H.hi[1]-H.lo[1]),z=H.lo[2]+q[i*3+2]/65535*(H.hi[2]-H.lo[2]);
+  let X=x*sx,Y=(y-atop)*sy+mtop,Z=(z-acz)*sz+cz;pos[i*3]=cx+X*f;pos[i*3+1]=cy+(Y-cy)*f;pos[i*3+2]=cz+(Z-cz)*f;
+  let a=oc[i*2]/127,b=oc[i*2+1]/127,c=1-Math.abs(a)-Math.abs(b);if(c<0){const oa=a;a=(1-Math.abs(b))*Math.sign(oa||1);b=(1-Math.abs(oa))*Math.sign(b||1)}a/=sx;b/=sy;c/=sz;const l=Math.hypot(a,b,c)||1;nor[i*3]=a/l;nor[i*3+1]=b/l;nor[i*3+2]=c/l;
+  const r=co[i*3],gg=co[i*3+1],bb=co[i*3+2],s=sm[i]/255,sh=Math.min(1.1,(r+gg+bb)/3/H.lref);
+  col[i*3]=lin(r+(sk[0]*sh-r)*s);col[i*3+1]=lin(gg+(sk[1]*sh-gg)*s);col[i*3+2]=lin(bb+(sk[2]*sh-bb)*s)}
+ const low=i=>pos[i*3+1]<cut&&pos[i*3+2]>fz;let n=0;const ix=new Uint32Array(idx.length);for(let t=0;t<idx.length;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];if(low(a)||low(b)||low(c))continue;ix[n++]=a;ix[n++]=b;ix[n++]=c}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(ix.subarray(0,n),1));
+ const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0,side:THREE.DoubleSide});
+ return R3.cache[ck]={g,mat,scalp:H.sc}}
 function r3Stop(){const v=R3.view;if(!v)return;cancelAnimationFrame(v.raf);v.ro&&v.ro.disconnect();v.r.dispose();v.r.domElement.remove();R3.view=null}
 function r3Zoom(d){const v=R3.view;if(v)v.zoom=Math.max(.55,Math.min(2.6,v.zoom*(d>0?1.18:1/1.18)))}
 function r3Crt(){try{return localStorage.getItem('hb_r3crt')==='1'}catch(e){return false}}
 function r3CrtT(){const on=!r3Crt();try{localStorage.setItem('hb_r3crt',on?'1':'0')}catch(e){}const o=document.getElementById('r3crt'),b=document.getElementById('r3crtB');o&&o.classList.toggle('on',on);b&&b.classList.toggle('on',on)}
 function r3Auto(){try{return localStorage.getItem('hb_r3auto')==='1'}catch(e){return false}}
 function r3Go(){try{localStorage.setItem('hb_r3auto','1')}catch(e){}const a=document.getElementById('r3ask');if(a)a.outerHTML=`<div class="r3load" id="r3load">${R3L('Carico il modello 3D…','Loading the 3D model…')}</div>`;R3.force=1;r3Mount()}
-async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Stop();return}if(!r3Auto()&&!R3.force)return;const k=r3Pick();if(R3.view&&R3.view.box===box&&R3.view.k===k)return;r3Stop();
+async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Stop();return}if(!r3Auto()&&!R3.force)return;const k=r3Pick(),hs=r3HairPick(),vk=k+'|'+hs;if(R3.view&&R3.view.box===box&&R3.view.vk===vk)return;const keep=R3.view&&R3.view.box===box?{yaw:R3.view.yaw,zoom:R3.view.zoom}:null;r3Stop();
  const ld=document.getElementById('r3load');
  try{if(!R3.three)R3.three=await import('./arena3pt/three.module.min.js');const THREE=R3.three;
-  const M=await r3Geom(k);if(!document.body.contains(box))return;ld&&ld.remove();
+  if(keep&&!document.getElementById('r3load'))box.insertAdjacentHTML('afterbegin',`<div class="r3load" id="r3load">${R3L('Cambio i capelli…','Changing the hair…')}</div>`);
+  const M=hs?await r3Bald(k):await r3Geom(k),HM=hs?await r3Hair(hs,k):null;if(!document.body.contains(box)||r3HairPick()!==hs||r3Pick()!==k)return;const ld2=document.getElementById('r3load');ld2&&ld2.remove();
   const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;box.prepend(r.domElement);
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff6e8,0x2a3a30,1.35));const kl=new THREE.DirectionalLight(0xffffff,2.4);kl.position.set(1.6,3,2.6);sc.add(kl);const rl=new THREE.DirectionalLight(0xbfd8ff,1.1);rl.position.set(-2.2,2,-2);sc.add(rl);
   const fl=new THREE.Mesh(new THREE.CircleGeometry(.75,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28}));fl.rotation.x=-Math.PI/2;sc.add(fl);
-  const H=ROLES[myRole()].h/100,s=H/M.h,mesh=new THREE.Mesh(M.g,M.mat);mesh.scale.setScalar(s);const pivot=new THREE.Group();pivot.add(mesh);sc.add(pivot);
-  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,r,sc,cam,pivot,raf:0,yaw:.5,zoom:1,drag:null,last:performance.now(),idle:0};
+  const H=ROLES[myRole()].h/100,s=H/M.h;if(hs){const sc0=HM.scalp;M.skin.copy(sc0?new THREE.Color().setRGB(sc0[0]/255,sc0[1]/255,sc0[2]/255,THREE.SRGBColorSpace):new THREE.Color().setRGB(M.HD.sk[0]/255,M.HD.sk[1]/255,M.HD.sk[2]/255,THREE.SRGBColorSpace))}
+  const mesh=new THREE.Mesh(M.g,M.mat);mesh.scale.setScalar(s);const pivot=new THREE.Group();pivot.add(mesh);if(HM){const hm=new THREE.Mesh(HM.g,HM.mat);hm.scale.setScalar(s);pivot.add(hm)}sc.add(pivot);
+  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);r.domElement.style.width='100%';r.domElement.style.height='100%';cam.aspect=w/h;cam.updateProjectionMatrix()};size();
   if(window.ResizeObserver){v.ro=new ResizeObserver(size);v.ro.observe(box)}
   const el=r.domElement;el.style.touchAction='none';const pts=new Map();let pd=0;
