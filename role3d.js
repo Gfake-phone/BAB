@@ -152,7 +152,7 @@ function r3SlPick(){const t=C.sl3d||{};return{d:R3SL.some(x=>x[0]===t.d)?t.d:'',
 function r3SetSl(d,a){const t=r3SlPick();if(d!==null)t.d=d;if(a!==null)t.a=a;C.sl3d=t;save();document.querySelectorAll('.r3sl button').forEach((b,i)=>b.classList.toggle('on',R3SL[i][0]===t.d));
  document.querySelectorAll('.r3sla button').forEach((b,i)=>b.classList.toggle('on',R3TA[i][0]===t.a));const ar=document.querySelector('.r3sla');ar&&(ar.style.display=t.d?'':'none');r3TatApply()}
 /* skin tones: reference colours from the light model and the user's olive/ebony models; skin pixels are multiplied by target/base (keeps all shading) */
-const R3TONE=[['','Originale','Original',null],['light','Chiara','Light',[238,162,138]],['olive','Olivastra','Olive',[145,91,57]],['ebony','Ebano','Ebony',[41,28,23]]];
+const R3TONE=[['','Originale','Original',null],['light','Chiara','Light',[238,162,138]],['olive','Olivastra','Olive',[145,91,57]]];
 const R3BASE={guard_a:[148,83,52],guard_b:[238,162,138],forward_a:[102,56,35],power_a:[114,68,43],center_a:[84,49,32]};
 function r3TonePick(){const v=C.tone3d||'';return R3TONE.some(x=>x[0]===v)?v:''}
 function r3Lin(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}
