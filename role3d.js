@@ -17,6 +17,7 @@ function r3Card(){const ms=r3Models();if(!ms)return'';const cur=r3Pick();
  <div class="r3v" id="r3v">${r3Auto()?`<div class="r3load" id="r3load">${R3L('Carico il modello 3D…','Loading the 3D model…')}</div>`:`<div class="r3ask" id="r3ask"><button class="btn pri" onclick="r3Go()">🧍 ${R3L('Mostra in 3D','Show in 3D')}</button><small>${R3L('Circa 15 MB la prima volta, poi resta sul telefono','About 15 MB the first time, then it stays on the phone')}</small></div>`}<div class="r3crt${r3Crt()?' on':''}" id="r3crt"></div><div class="r3tools"><button class="${r3Crt()?'on':''}" id="r3crtB" onclick="r3CrtT()" title="TV">📺</button></div><div class="r3z"><button onclick="r3Zoom(1)">＋</button><button onclick="r3Zoom(-1)">－</button></div></div>
  ${ms.length>1?`<div class="segc r3pick">${ms.map((k,i)=>`<button class="${k===cur?'on':''}" onclick="C.m3d='${k}';save();render()">${R3L('Modello','Model')} ${i+1}</button>`).join('')}</div>`:''}
  <div class="r3hl">${R3L('Capelli','Hair')}</div><div class="segc r3pick r3hair">${R3H.map(([h,it,en])=>`<button class="${h===r3HairPick()?'on':''}" onclick="r3SetHair('${h}')">${R3L(it,en)}</button>`).join('')}</div>
+ ${r3TatRows()}
  <p class="mute small">${R3L('Trascina per ruotarlo. Il modello è più pesante da scaricare la prima volta, poi resta salvato.','Drag to turn it. The model takes longer to download the first time, then it stays saved.')}</p></section>`}
 function r3Src(id,src,ok){return new Promise((res,rej)=>{if(ok())return res();let s=document.getElementById(id);
  if(!s){s=document.createElement('script');s.id=id;s.src=src;s.async=true;document.head.appendChild(s)}s.addEventListener('load',()=>res());s.addEventListener('error',()=>rej(new Error('load '+src)))})}
@@ -73,6 +74,44 @@ async function r3Hair(h,k){const ck='hair_'+h+'_'+k;if(R3.cache[ck])return R3.ca
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(ix.subarray(0,n),1));
  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0,side:THREE.DoubleSide});
  return R3.cache[ck]={g,mat,scalp:H.sc}}
+/* tattoo sleeves: user-supplied black & white sleeve drawings, unwrapped offline into model/tattoo/t*.jpg and wrapped
+   around each arm in the shader along a shoulder–elbow–wrist line (model/tattoo/arms.js). White = skin, black = ink. */
+const R3T=[['','Nessuno','None'],['t1','Galassia','Galaxy'],['t2','Leone','Lion'],['t3','Geometrico','Geometric']],R3TA=[['dx','Braccio destro','Right arm'],['sx','Braccio sinistro','Left arm'],['b','Entrambe','Both']];
+function r3TatPick(){const t=C.tat3d||{};return{d:R3T.some(x=>x[0]===t.d)?t.d:'',a:R3TA.some(x=>x[0]===t.a)?t.a:'b'}}
+function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Tatuaggi','Tattoos')}</div><div class="segc r3pick r3tat">${R3T.map(([d,it,en])=>`<button class="${d===t.d?'on':''}" onclick="r3SetTat('${d}',null)">${R3L(it,en)}</button>`).join('')}</div>
+ <div class="segc r3pick r3arm" style="${t.d?'':'display:none'}">${R3TA.map(([a,it,en])=>`<button class="${a===t.a?'on':''}" onclick="r3SetTat(null,'${a}')">${R3L(it,en)}</button>`).join('')}</div>`}
+function r3SetTat(d,a){const t=r3TatPick();if(d!==null)t.d=d;if(a!==null)t.a=a;C.tat3d=t;save();
+ document.querySelectorAll('.r3tat button').forEach((b,i)=>b.classList.toggle('on',R3T[i][0]===t.d));document.querySelectorAll('.r3arm button').forEach((b,i)=>b.classList.toggle('on',R3TA[i][0]===t.a));
+ const ar=document.querySelector('.r3arm');ar&&(ar.style.display=t.d?'':'none');r3TatApply()}
+async function r3TatU(k){R3.tatU=R3.tatU||{};if(R3.tatU[k])return R3.tatU[k];const THREE=R3.three;
+ await r3Src('r3t_arms','model/tattoo/arms.js',()=>window.TATARMS);const A=window.TATARMS[k],HD=(await r3Heads())[k],V=a=>new THREE.Vector3(a[0],a[1],a[2]),g=v=>Math.pow(v/255,1/1);
+ const sk=HD.sk;return R3.tatU[k]={tS:{value:[V(A.R.S),V(A.L.S)]},tE:{value:[V(A.R.E),V(A.L.E)]},tW:{value:[V(A.R.W),V(A.L.W)]},tR:{value:[A.R.r,A.L.r]},
+  tTex:{value:null},tOn:{value:new THREE.Vector2(0,0)},tMode:{value:0},tSkin:{value:new THREE.Vector2(g(sk[1])/g(sk[0]),g(sk[2])/g(sk[0]))}}}
+const R3TGL=`
+uniform vec3 tS[2];uniform vec3 tE[2];uniform vec3 tW[2];uniform float tR[2];uniform sampler2D tTex;uniform vec2 tOn;uniform float tMode;uniform vec2 tSkin;varying vec3 vMP;
+float tatInk(vec3 p,vec3 S,vec3 E,vec3 W,float R,float sg){
+ vec3 a1=E-S;float l1=length(a1);vec3 d1=a1/l1;float t1=dot(p-S,d1);vec3 c1=S+d1*clamp(t1,0.,l1);float D1=length(p-c1);
+ vec3 a2=W-E;float l2=length(a2);vec3 d2=a2/l2;float t2=dot(p-E,d2);vec3 c2=E+d2*clamp(t2,0.,l2);float D2=length(p-c2);
+ if(t1<-.03||t2>l2-.012)return 0.;
+ float s;vec3 c;vec3 d;float D;if(D1<D2){s=clamp(t1,0.,l1)/(l1+l2);c=c1;d=d1;D=D1;}else{s=(l1+clamp(t2,0.,l2))/(l1+l2);c=c2;d=d2;D=D2;}
+ if(D>R)return 0.;
+ vec3 lat=vec3(sg,0.,0.);vec3 rf=normalize(lat-dot(lat,d)*d);vec3 fr=cross(d,rf);if(fr.z<0.)fr=-fr;vec3 w=p-c;float ph=atan(dot(w,fr),dot(w,rf));
+ float u;float al=1.;if(tMode>.5){u=fract(.25-sg*ph/6.2831853);}else{u=.5-sg*ph/3.6;al=1.-smoothstep(.43,.5,abs(u-.5));}
+ float ink=1.-texture2D(tTex,vec2(u,1.-clamp(s,0.,1.))).r;ink=smoothstep(.12,.9,ink);
+ return ink*al*(1.-smoothstep(.8,1.,D/R))*smoothstep(-.03,0.,t1)*(1.-smoothstep(l2-.03,l2-.012,t2));}
+`;
+function r3TatInject(sh,U){Object.assign(sh.uniforms,U);
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMP=transformed;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+R3TGL).replace('#include <map_fragment>',`#include <map_fragment>
+ if(tOn.x+tOn.y>0.){vec3 sc=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float skm=1.-smoothstep(.07,.17,length(vec2(sc.g/sc.r,sc.b/sc.r)-tSkin));
+  float ik=0.;if(tOn.x>0.)ik=max(ik,tatInk(vMP,tS[0],tE[0],tW[0],tR[0],1.));if(tOn.y>0.)ik=max(ik,tatInk(vMP,tS[1],tE[1],tW[1],tR[1],-1.));
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.05,.055,.07)+vec3(.004,.005,.008),ik*skm*.95);}`)}
+const R3TM=new WeakSet();function r3TatMat(mat,U,key){if(R3TM.has(mat))return mat;R3TM.add(mat);const prev=mat.onBeforeCompile;mat.onBeforeCompile=(sh,r)=>{prev&&prev.call(mat,sh,r);r3TatInject(sh,U)};mat.customProgramCacheKey=()=>key;mat.needsUpdate=true;return mat}
+async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPick(),THREE=R3.three,U=v.tu;
+ if(!t.d){U.tOn.value.set(0,0);return}
+ R3.ttex=R3.ttex||{};let tx=R3.ttex[t.d];if(!tx){tx=await new THREE.TextureLoader().loadAsync('model/tattoo/'+t.d+'.jpg');tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;tx.magFilter=THREE.LinearFilter;tx.wrapS=THREE.RepeatWrapping;R3.ttex[t.d]=tx}
+ if(r3TatPick().d!==t.d||R3.view!==v)return;U.tTex.value=tx;U.tMode.value=t.d==='t1'?1:0;
+ /* R = +x arm = the character's left */U.tOn.value.set(t.a==='sx'||t.a==='b'?1:0,t.a==='dx'||t.a==='b'?1:0)}
 function r3Stop(){const v=R3.view;if(!v)return;cancelAnimationFrame(v.raf);v.ro&&v.ro.disconnect();v.r.dispose();v.r.domElement.remove();R3.view=null}
 function r3Zoom(d){const v=R3.view;if(v)v.zoom=Math.max(.55,Math.min(2.6,v.zoom*(d>0?1.18:1/1.18)))}
 function r3Crt(){try{return localStorage.getItem('hb_r3crt')==='1'}catch(e){return false}}
@@ -88,8 +127,9 @@ async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Sto
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff6e8,0x2a3a30,1.35));const kl=new THREE.DirectionalLight(0xffffff,2.4);kl.position.set(1.6,3,2.6);sc.add(kl);const rl=new THREE.DirectionalLight(0xbfd8ff,1.1);rl.position.set(-2.2,2,-2);sc.add(rl);
   const fl=new THREE.Mesh(new THREE.CircleGeometry(.75,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28}));fl.rotation.x=-Math.PI/2;sc.add(fl);
   const H=ROLES[myRole()].h/100,s=H/M.h;if(hs){const sc0=HM.scalp;M.skin.copy(sc0?new THREE.Color().setRGB(sc0[0]/255,sc0[1]/255,sc0[2]/255,THREE.SRGBColorSpace):new THREE.Color().setRGB(M.HD.sk[0]/255,M.HD.sk[1]/255,M.HD.sk[2]/255,THREE.SRGBColorSpace))}
+  const TU=await r3TatU(k);if(!document.body.contains(box))return;r3TatMat(M.mat,TU,hs?'bald+tat':'tat');
   const mesh=new THREE.Mesh(M.g,M.mat);mesh.scale.setScalar(s);const pivot=new THREE.Group();pivot.add(mesh);if(HM){const hm=new THREE.Mesh(HM.g,HM.mat);hm.scale.setScalar(s);pivot.add(hm)}sc.add(pivot);
-  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};
+  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};r3TatApply();
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);r.domElement.style.width='100%';r.domElement.style.height='100%';cam.aspect=w/h;cam.updateProjectionMatrix()};size();
   if(window.ResizeObserver){v.ro=new ResizeObserver(size);v.ro.observe(box)}
   const el=r.domElement;el.style.touchAction='none';const pts=new Map();let pd=0;
