@@ -2,7 +2,7 @@
    PG and SG choose between two detailed models (user-supplied Meshy models, packed by model/roles/*.js:
    quantized positions, octahedral normals, gzip'd index deltas, JPEG textures). Shown at the position's height,
    turning slowly; drag to rotate, pinch or use the buttons to zoom. Other positions get their models later. */
-const R3M={PG:['guard_a','guard_b'],SG:['guard_a','guard_b'],SF:['forward_a']};
+const R3M={PG:['guard_a','guard_b'],SG:['guard_a','guard_b'],SF:['forward_a'],PF:['power_a']};
 const R3L=(it,en)=>P.lang==='it'?it:en;
 const R3={three:null,cache:{},view:null,loading:{}};
 function r3Models(){return R3M[myRole()]||null}
