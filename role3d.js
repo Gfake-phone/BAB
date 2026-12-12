@@ -77,8 +77,12 @@ async function r3Hair(h,k){const ck='hair_'+h+'_'+k;if(R3.cache[ck])return R3.ca
 /* tattoo sleeves: user-supplied black & white sleeve drawings, unwrapped offline into model/tattoo/t*.jpg and wrapped
    around each arm in the shader along a shoulder–elbow–wrist line (model/tattoo/arms.js). White = skin, black = ink. */
 const R3T=[['','Nessuno','None'],['t1','Galassia','Galaxy'],['t2','Leone','Lion'],['t3','Geometrico','Geometric']],R3TA=[['dx','Braccio destro','Right arm'],['sx','Braccio sinistro','Left arm'],['b','Entrambe','Both']];
+const R3S=[['','Nessuna','None'],['k','Nera','Black'],['w','Bianca','White']];
+function r3ShirtPick(){const v=C.shirt3d||'';return R3S.some(x=>x[0]===v)?v:''}
+function r3SetShirt(v){C.shirt3d=v;save();document.querySelectorAll('.r3shirt button').forEach((b,i)=>b.classList.toggle('on',R3S[i][0]===v));r3TatApply()}
 function r3TatPick(){const t=C.tat3d||{};return{d:R3T.some(x=>x[0]===t.d)?t.d:'',a:R3TA.some(x=>x[0]===t.a)?t.a:'b'}}
-function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Tatuaggi','Tattoos')}</div><div class="segc r3pick r3tat">${R3T.map(([d,it,en])=>`<button class="${d===t.d?'on':''}" onclick="r3SetTat('${d}',null)">${R3L(it,en)}</button>`).join('')}</div>
+function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Maglia termica','Compression shirt')}</div><div class="segc r3pick r3shirt">${R3S.map(([v,it,en])=>`<button class="${v===r3ShirtPick()?'on':''}" onclick="r3SetShirt('${v}')">${R3L(it,en)}</button>`).join('')}</div>
+ <div class="r3hl">${R3L('Tatuaggi','Tattoos')}</div><div class="segc r3pick r3tat">${R3T.map(([d,it,en])=>`<button class="${d===t.d?'on':''}" onclick="r3SetTat('${d}',null)">${R3L(it,en)}</button>`).join('')}</div>
  <div class="segc r3pick r3arm" style="${t.d?'':'display:none'}">${R3TA.map(([a,it,en])=>`<button class="${a===t.a?'on':''}" onclick="r3SetTat(null,'${a}')">${R3L(it,en)}</button>`).join('')}</div>`}
 function r3SetTat(d,a){const t=r3TatPick();if(d!==null)t.d=d;if(a!==null)t.a=a;C.tat3d=t;save();
  document.querySelectorAll('.r3tat button').forEach((b,i)=>b.classList.toggle('on',R3T[i][0]===t.d));document.querySelectorAll('.r3arm button').forEach((b,i)=>b.classList.toggle('on',R3TA[i][0]===t.a));
@@ -86,9 +90,12 @@ function r3SetTat(d,a){const t=r3TatPick();if(d!==null)t.d=d;if(a!==null)t.a=a;C
 async function r3TatU(k){R3.tatU=R3.tatU||{};if(R3.tatU[k])return R3.tatU[k];const THREE=R3.three;
  await r3Src('r3t_arms','model/tattoo/arms.js',()=>window.TATARMS);const A=window.TATARMS[k],HD=(await r3Heads())[k],V=a=>new THREE.Vector3(a[0],a[1],a[2]),g=v=>Math.pow(v/255,1/1);
  const sk=HD.sk;return R3.tatU[k]={tS:{value:[V(A.R.S),V(A.L.S)]},tE:{value:[V(A.R.E),V(A.L.E)]},tW:{value:[V(A.R.W),V(A.L.W)]},tR:{value:[A.R.r,A.L.r]},
-  tTex:{value:null},tOn:{value:new THREE.Vector2(0,0)},tMode:{value:0},tSkin:{value:new THREE.Vector2(g(sk[1])/g(sk[0]),g(sk[2])/g(sk[0]))}}}
+  tTex:{value:null},tOn:{value:new THREE.Vector2(0,0)},shOn:{value:0},shN:{value:new THREE.Vector2(A.N.ny,A.N.nz)},shCol:{value:new THREE.Color(0,0,0)},shTrim:{value:new THREE.Color(0,0,0)},tMode:{value:0},tSkin:{value:new THREE.Vector2(g(sk[1])/g(sk[0]),g(sk[2])/g(sk[0]))}}}
 const R3TGL=`
 uniform vec3 tS[2];uniform vec3 tE[2];uniform vec3 tW[2];uniform float tR[2];uniform sampler2D tTex;uniform vec2 tOn;uniform float tMode;uniform vec2 tSkin;varying vec3 vMP;
+float shM=0.;uniform float shOn;uniform vec2 shN;uniform vec3 shCol;uniform vec3 shTrim;
+float shArm(vec3 p,vec3 S,vec3 E,float R){vec3 a=E-S;float l=length(a);vec3 d=a/l;float t=dot(p-S,d);float D=length(p-S-d*clamp(t,0.,l));
+ if(D>R*1.15)return -1.;float e=.52*l;return t<e?(t>e-.011?2.:1.):0.;}
 float tatInk(vec3 p,vec3 S,vec3 E,vec3 W,float R,float sg){
  vec3 a1=E-S;float l1=length(a1);vec3 d1=a1/l1;float t1=dot(p-S,d1);vec3 c1=S+d1*clamp(t1,0.,l1);float D1=length(p-c1);
  vec3 a2=W-E;float l2=length(a2);vec3 d2=a2/l2;float t2=dot(p-E,d2);vec3 c2=E+d2*clamp(t2,0.,l2);float D2=length(p-c2);
@@ -105,9 +112,16 @@ function r3TatInject(sh,U){Object.assign(sh.uniforms,U);
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+R3TGL).replace('#include <map_fragment>',`#include <map_fragment>
  if(tOn.x+tOn.y>0.){vec3 sc=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float skm=1.-smoothstep(.07,.17,length(vec2(sc.g/sc.r,sc.b/sc.r)-tSkin));
   float ik=0.;if(tOn.x>0.)ik=max(ik,tatInk(vMP,tS[0],tE[0],tW[0],tR[0],1.));if(tOn.y>0.)ik=max(ik,tatInk(vMP,tS[1],tE[1],tW[1],tR[1],-1.));
-  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.05,.055,.07)+vec3(.004,.005,.008),ik*skm*.95);}`)}
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.05,.055,.07)+vec3(.004,.005,.008),ik*skm*.95);}
+ if(shOn>.5){vec3 sc2=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float mx=max(sc2.r,max(sc2.g,sc2.b)),mn=min(sc2.r,min(sc2.g,sc2.b));float sk2=smoothstep(.09,.17,(mx-mn)/max(mx,.02))*step(sc2.b,sc2.r);
+  vec3 p=vMP;float a1=shArm(p,tS[0],tE[0],tR[0]),a2=shArm(p,tS[1],tE[1],tR[1]);float ny=shN.x+(p.z<shN.y?.012:-.014);float on=0.,tr=0.;
+  if(a1>=0.||a2>=0.){float a=max(a1,a2);on=a>.5?1.:0.;tr=a>1.5?1.:0.;}
+  else if(p.y<ny&&p.y>tS[0].y-.6&&abs(p.x)<abs(tS[0].x)+.03){on=1.;tr=p.y>ny-.01?1.:0.;}
+  float m=on*sk2;shM=m;diffuseColor.rgb=mix(diffuseColor.rgb,mix(shCol,shTrim,tr),m);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.72,shM);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,shM*.7));')}
 const R3TM=new WeakSet();function r3TatMat(mat,U,key){if(R3TM.has(mat))return mat;R3TM.add(mat);const prev=mat.onBeforeCompile;mat.onBeforeCompile=(sh,r)=>{prev&&prev.call(mat,sh,r);r3TatInject(sh,U)};mat.customProgramCacheKey=()=>key;mat.needsUpdate=true;return mat}
 async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPick(),THREE=R3.three,U=v.tu;
+ /* compression undershirt (short sleeves) painted on the visible skin from the neck to mid upper arm, under the tank top */
+ const shv=r3ShirtPick();U.shOn.value=shv?1:0;if(shv==='k'){U.shCol.value.setRGB(.014,.014,.016);U.shTrim.value.setRGB(.2,.2,.21)}else if(shv==='w'){U.shCol.value.setRGB(.78,.78,.8);U.shTrim.value.setRGB(.32,.32,.34)}
  if(!t.d){U.tOn.value.set(0,0);return}
  R3.ttex=R3.ttex||{};let tx=R3.ttex[t.d];if(!tx){tx=await new THREE.TextureLoader().loadAsync('model/tattoo/'+t.d+'.jpg');tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;tx.magFilter=THREE.LinearFilter;tx.wrapS=THREE.RepeatWrapping;R3.ttex[t.d]=tx}
  if(r3TatPick().d!==t.d||R3.view!==v)return;U.tTex.value=tx;U.tMode.value=t.d==='t1'?1:0;
