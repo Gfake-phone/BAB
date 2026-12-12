@@ -91,11 +91,22 @@ function r3SetTl(v){C.tleg3d=v;save();document.querySelectorAll('.r3tl button').
 const R3HB=[['','Nessuna','None'],['y','Fascia','Headband']];
 function r3HbPick(){return C.hb3d==='y'?'y':''}
 function r3SetHb(v){C.hb3d=v;save();document.querySelectorAll('.r3hb button').forEach((b,i)=>b.classList.toggle('on',R3HB[i][0]===v));r3HbApply(R3.view)}
-async function r3HbApply(v){if(!v)return;const want=r3HbPick()==='y';if(!want){if(v.band){v.pivot.remove(v.band);v.band=null}return}if(v.band)return;
- const THREE=R3.three;await r3Src('r3t_hb','model/tattoo/headband.js',()=>window.HEADBAND);const B=window.HEADBAND[v.k];if(!B||R3.view!==v||v.band||r3HbPick()!=='y')return;
+/* the band presses the hair: while it is on, hair under the band is pushed in beneath it, easing out above and below */
+function r3Squeeze(g,B,R,hg,ey,on,E){if(!g)return;const pa=g.attributes.position,a=pa.array;
+ if(!on){const q=g.userData.sq;if(q){for(let i=0;i<q.idx.length;i++){const j=q.idx[i];a[j*3]=q.p[i*3];a[j*3+1]=q.p[i*3+1];a[j*3+2]=q.p[i*3+2]}g.userData.sq=null;pa.needsUpdate=true;g.attributes.normal&&g.userData.sqn&&(g.attributes.normal.array.set(g.userData.sqn),g.attributes.normal.needsUpdate=true,g.userData.sqn=null)}return}
+ if(g.userData.sq)return;const [cx,cz]=B.c,half=hg/2,fall=.028,idx=[],p=[];
+ for(let j=0,n=a.length/3;j<n;j++){const x=a[j*3],y=a[j*3+1],z=a[j*3+2];if(y<ey-.005)continue;const dx=x-cx,dz=z-cz,r=Math.hypot(dx,dz);if(r>.25||r<1e-5)continue;
+  const dd=y-(B.y0+B.t*(cz-z)),d=Math.abs(dd),fl=dd<0?fall*2.6:fall;if(d>half+fl)continue;const th=Math.atan2(dx,dz),Rt=R(th)-.0015;if(r<=Rt)continue;
+  let s=(d-half)/fl;s=s<=0?0:s>=1?1:s*s*(3-2*s);let nr=Rt+(r-Rt)*s;
+  if(E&&dd<0){const sx=dx/r,sz=dz/r,qy=(y-E[1])/E[4],k2=Math.max(0,1-qy*qy),sk=Math.sqrt(k2)/Math.hypot(sx/E[3],sz/E[5])+.006;let w=(d-half)/.03;w=w<=0?0:w>=1?1:w*w*(3-2*w);nr=Math.min(r,Rt+(Math.max(sk,.0)-Rt)*w)}if(nr>=r-1e-6)continue;idx.push(j);p.push(x,y,z);a[j*3]=cx+dx/r*nr;a[j*3+2]=cz+dz/r*nr}
+ g.userData.sq={idx,p};pa.needsUpdate=true}
+async function r3HbApply(v){if(!v)return;const want=r3HbPick()==='y';
+ if(!want){if(v.band){v.pivot.remove(v.band);v.band=null}r3Squeeze(v.mesh.geometry,0,0,0,0,false);v.hmesh&&r3Squeeze(v.hmesh.geometry,0,0,0,0,false);return}if(v.band)return;
+ const THREE=R3.three;await r3Src('r3t_hb','model/tattoo/headband.js',()=>window.HEADBAND);await r3Heads();const B=window.HEADBAND[v.k],HD=window.HAIRHEAD[v.k];if(!B||R3.view!==v||v.band||r3HbPick()!=='y')return;
  R3.hbtex=R3.hbtex||await new THREE.TextureLoader().loadAsync('model/tattoo/headband.jpg');R3.hbtex.colorSpace=THREE.SRGBColorSpace;R3.hbtex.anisotropy=4;if(R3.view!==v||v.band||r3HbPick()!=='y')return;
- const Rr=v.vk.endsWith('|')?B.o:B.b,NB=Rr.length,[cx,cz]=B.c,R=a=>{let f=(a+Math.PI)/(2*Math.PI)*NB-.5;f=((f%NB)+NB)%NB;const i=Math.floor(f),t=f-i;return Rr[i]*(1-t)+Rr[(i+1)%NB]*t};
+ const orig=v.vk.endsWith('|'),NB=B.b.length,Rr=B.b.map((b,i)=>orig?b+.45*(B.o[i]-b):b),[cx,cz]=B.c,R=a=>{let f=(a+Math.PI)/(2*Math.PI)*NB-.5;f=((f%NB)+NB)%NB;const i=Math.floor(f),t=f-i;return Rr[i]*(1-t)+Rr[(i+1)%NB]*t};
  let per=0;for(let i=0;i<NB;i++)per+=B.b[i]*2*Math.PI/NB;const hg=per*.085,th=.004,S=160;
+ r3Squeeze(v.mesh.geometry,B,R,hg,HD.ey,true);if(v.hmesh){const hg2=v.hmesh.geometry;const was=!!hg2.userData.sq;r3Squeeze(hg2,B,R,hg,-9,true,HD.e);if(!was&&hg2.userData.sq&&hg2.userData.sq.idx.length){hg2.userData.sqn=hg2.attributes.normal.array.slice();hg2.computeVertexNormals()}}
  const prof=[];const rad=.0035;prof.push([0,hg/2,0]);for(let j=0;j<=4;j++){const a=Math.PI/2*j/4;prof.push([th-rad+Math.sin(a)*rad,hg/2-rad+Math.cos(a)*rad,null])}
  for(let j=1;j<=8;j++)prof.push([th,hg/2-rad-(hg-2*rad)*j/8,null]);for(let j=1;j<=4;j++){const a=Math.PI/2*j/4;prof.push([th-rad+Math.cos(a)*rad,-hg/2+rad-Math.sin(a)*rad,null])}prof.push([0,-hg/2,1]);
  const np=prof.length,pos=[],uv=[],ix=[];
@@ -183,8 +194,8 @@ async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Sto
   const fl=new THREE.Mesh(new THREE.CircleGeometry(.75,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28}));fl.rotation.x=-Math.PI/2;sc.add(fl);
   const H=ROLES[myRole()].h/100,s=H/M.h;if(hs){const sc0=HM.scalp;M.skin.copy(sc0?new THREE.Color().setRGB(sc0[0]/255,sc0[1]/255,sc0[2]/255,THREE.SRGBColorSpace):new THREE.Color().setRGB(M.HD.sk[0]/255,M.HD.sk[1]/255,M.HD.sk[2]/255,THREE.SRGBColorSpace))}
   const TU=await r3TatU(k);if(!document.body.contains(box))return;r3TatMat(M.mat,TU,hs?'bald+tat':'tat');
-  const mesh=new THREE.Mesh(M.g,M.mat);mesh.scale.setScalar(s);const pivot=new THREE.Group();pivot.add(mesh);if(HM){const hm=new THREE.Mesh(HM.g,HM.mat);hm.scale.setScalar(s);pivot.add(hm)}sc.add(pivot);
-  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};r3TatApply();r3HbApply(v);
+  const mesh=new THREE.Mesh(M.g,M.mat);mesh.scale.setScalar(s);const pivot=new THREE.Group();pivot.add(mesh);let hmesh=null;if(HM){hmesh=new THREE.Mesh(HM.g,HM.mat);hmesh.scale.setScalar(s);pivot.add(hmesh)}sc.add(pivot);
+  const cam=new THREE.PerspectiveCamera(28,1,.05,30);const v=R3.view={box,k,vk,tu:TU,mesh,hmesh,r,sc,cam,pivot,raf:0,yaw:keep?keep.yaw:.5,zoom:keep?keep.zoom:1,drag:null,last:performance.now(),idle:0};r3TatApply();r3HbApply(v);
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);r.domElement.style.width='100%';r.domElement.style.height='100%';cam.aspect=w/h;cam.updateProjectionMatrix()};size();
   if(window.ResizeObserver){v.ro=new ResizeObserver(size);v.ro.observe(box)}
   const el=r.domElement;el.style.touchAction='none';const pts=new Map();let pd=0;
