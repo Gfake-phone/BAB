@@ -2,7 +2,7 @@
    PG and SG choose between two detailed models (user-supplied Meshy models, packed by model/roles/*.js:
    quantized positions, octahedral normals, gzip'd index deltas, JPEG textures). Shown at the position's height,
    turning slowly; drag to rotate, pinch or use the buttons to zoom. Other positions get their models later. */
-const R3M={PG:['guard_a','guard_b'],SG:['guard_a','guard_b']};
+const R3M={PG:['guard_a','guard_b'],SG:['guard_a','guard_b'],SF:['forward_a']};
 const R3L=(it,en)=>P.lang==='it'?it:en;
 const R3={three:null,cache:{},view:null,loading:{}};
 function r3Models(){return R3M[myRole()]||null}
@@ -10,7 +10,7 @@ function r3Pick(){const ms=r3Models();if(!ms)return null;return ms.includes(C.m3
 function r3Card(){const ms=r3Models();if(!ms)return'';const cur=r3Pick();
  return`<section class="card r3c"><div class="row2"><h3>${R3L('Il tuo giocatore in 3D','Your player in 3D')}</h3><span class="pill">${roleTag(myRole())} · ${(ROLES[myRole()].h/100).toFixed(2).replace('.',P.lang==='it'?',':'.')} m</span></div>
  <div class="r3v" id="r3v">${r3Auto()?`<div class="r3load" id="r3load">${R3L('Carico il modello 3D…','Loading the 3D model…')}</div>`:`<div class="r3ask" id="r3ask"><button class="btn pri" onclick="r3Go()">🧍 ${R3L('Mostra in 3D','Show in 3D')}</button><small>${R3L('Circa 15 MB la prima volta, poi resta sul telefono','About 15 MB the first time, then it stays on the phone')}</small></div>`}<div class="r3crt${r3Crt()?' on':''}" id="r3crt"></div><div class="r3tools"><button class="${r3Crt()?'on':''}" id="r3crtB" onclick="r3CrtT()" title="TV">📺</button></div><div class="r3z"><button onclick="r3Zoom(1)">＋</button><button onclick="r3Zoom(-1)">－</button></div></div>
- <div class="segc r3pick">${ms.map((k,i)=>`<button class="${k===cur?'on':''}" onclick="C.m3d='${k}';save();render()">${R3L('Modello','Model')} ${i+1}</button>`).join('')}</div>
+ ${ms.length>1?`<div class="segc r3pick">${ms.map((k,i)=>`<button class="${k===cur?'on':''}" onclick="C.m3d='${k}';save();render()">${R3L('Modello','Model')} ${i+1}</button>`).join('')}</div>`:''}
  <p class="mute small">${R3L('Trascina per ruotarlo. Il modello è più pesante da scaricare la prima volta, poi resta salvato.','Drag to turn it. The model takes longer to download the first time, then it stays saved.')}</p></section>`}
 function r3Script(k){return new Promise((res,rej)=>{if(window.ROLE3D&&window.ROLE3D[k])return res();const id='r3s_'+k;let s=document.getElementById(id);
  if(!s){s=document.createElement('script');s.id=id;s.src='model/roles/'+k+'.js';s.async=true;document.head.appendChild(s)}s.addEventListener('load',()=>res());s.addEventListener('error',()=>rej(new Error('load '+k)))})}
