@@ -9,7 +9,7 @@ function r3Models(){return R3M[myRole()]||null}
 function r3Pick(){const ms=r3Models();if(!ms)return null;return ms.includes(C.m3d)?C.m3d:ms[0]}
 function r3Card(){const ms=r3Models();if(!ms)return'';const cur=r3Pick();
  return`<section class="card r3c"><div class="row2"><h3>${R3L('Il tuo giocatore in 3D','Your player in 3D')}</h3><span class="pill">${roleTag(myRole())} · ${(ROLES[myRole()].h/100).toFixed(2).replace('.',P.lang==='it'?',':'.')} m</span></div>
- <div class="r3v" id="r3v">${r3Auto()?`<div class="r3load" id="r3load">${R3L('Carico il modello 3D…','Loading the 3D model…')}</div>`:`<div class="r3ask" id="r3ask"><button class="btn pri" onclick="r3Go()">🧍 ${R3L('Mostra in 3D','Show in 3D')}</button><small>${R3L('Circa 15 MB la prima volta, poi resta sul telefono','About 15 MB the first time, then it stays on the phone')}</small></div>`}<div class="r3z"><button onclick="r3Zoom(1)">＋</button><button onclick="r3Zoom(-1)">－</button></div></div>
+ <div class="r3v" id="r3v">${r3Auto()?`<div class="r3load" id="r3load">${R3L('Carico il modello 3D…','Loading the 3D model…')}</div>`:`<div class="r3ask" id="r3ask"><button class="btn pri" onclick="r3Go()">🧍 ${R3L('Mostra in 3D','Show in 3D')}</button><small>${R3L('Circa 15 MB la prima volta, poi resta sul telefono','About 15 MB the first time, then it stays on the phone')}</small></div>`}<div class="r3crt${r3Crt()?' on':''}" id="r3crt"></div><div class="r3tools"><button class="${r3Crt()?'on':''}" id="r3crtB" onclick="r3CrtT()" title="TV">📺</button></div><div class="r3z"><button onclick="r3Zoom(1)">＋</button><button onclick="r3Zoom(-1)">－</button></div></div>
  <div class="segc r3pick">${ms.map((k,i)=>`<button class="${k===cur?'on':''}" onclick="C.m3d='${k}';save();render()">${R3L('Modello','Model')} ${i+1}</button>`).join('')}</div>
  <p class="mute small">${R3L('Trascina per ruotarlo. Il modello è più pesante da scaricare la prima volta, poi resta salvato.','Drag to turn it. The model takes longer to download the first time, then it stays saved.')}</p></section>`}
 function r3Script(k){return new Promise((res,rej)=>{if(window.ROLE3D&&window.ROLE3D[k])return res();const id='r3s_'+k;let s=document.getElementById(id);
@@ -32,6 +32,8 @@ async function r3Geom(k){if(R3.cache[k])return R3.cache[k];const THREE=R3.three;
  return R3.cache[k]={g,mat,h:H.h}}
 function r3Stop(){const v=R3.view;if(!v)return;cancelAnimationFrame(v.raf);v.ro&&v.ro.disconnect();v.r.dispose();v.r.domElement.remove();R3.view=null}
 function r3Zoom(d){const v=R3.view;if(v)v.zoom=Math.max(.55,Math.min(2.6,v.zoom*(d>0?1.18:1/1.18)))}
+function r3Crt(){try{return localStorage.getItem('hb_r3crt')==='1'}catch(e){return false}}
+function r3CrtT(){const on=!r3Crt();try{localStorage.setItem('hb_r3crt',on?'1':'0')}catch(e){}const o=document.getElementById('r3crt'),b=document.getElementById('r3crtB');o&&o.classList.toggle('on',on);b&&b.classList.toggle('on',on)}
 function r3Auto(){try{return localStorage.getItem('hb_r3auto')==='1'}catch(e){return false}}
 function r3Go(){try{localStorage.setItem('hb_r3auto','1')}catch(e){}const a=document.getElementById('r3ask');if(a)a.outerHTML=`<div class="r3load" id="r3load">${R3L('Carico il modello 3D…','Loading the 3D model…')}</div>`;R3.force=1;r3Mount()}
 async function r3Mount(){const box=document.getElementById('r3v');if(!box){r3Stop();return}if(!r3Auto()&&!R3.force)return;const k=r3Pick();if(R3.view&&R3.view.box===box&&R3.view.k===k)return;r3Stop();

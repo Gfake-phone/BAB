@@ -350,9 +350,12 @@ button,a,.btn,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:tr
 .r3v{position:relative;height:430px;margin:8px -4px 10px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--acc,#e5a93b) 22%,#16231d) 0,#0d1612 75%)}
 .r3v canvas{display:block}.r3load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8f0ea;font-weight:700;font-size:14px}
 .r3load:before{content:'';width:18px;height:18px;margin-right:10px;border-radius:50%;border:3px solid #ffffff33;border-top-color:#e5a93b;animation:r3sp 1s linear infinite}@keyframes r3sp{to{transform:rotate(1turn)}}
-.r3ask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}.r3ask small{color:#cfe0d4;font-size:12.5px}
+.r3ask{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}.r3ask small{color:#cfe0d4;font-size:12.5px}
 .r3z{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:2}.r3z button{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#fff;font-size:18px;cursor:pointer}
 .r3pick{margin-bottom:8px}
+.r3crt{pointer-events:none;position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .25s;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 1px,transparent 1px,transparent 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%)}
+.r3crt.on{opacity:1}
+.r3tools{position:absolute;left:10px;bottom:10px;z-index:3}.r3tools button{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#fff;font-size:17px;cursor:pointer}.r3tools button.on{background:#e5a93b;border-color:#e5a93b}
 .albo{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:10px 12px}
 .albo.hof{border-color:var(--gold)}.albo .rk{font:800 18px var(--disp);color:var(--mute);text-align:center}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:20px}
