@@ -187,8 +187,15 @@ async function r3DecApply(v,U){const THREE=R3.three,any=R3DG.some(g=>g[2].some(x
  U.jw.value.set(H.c[0],H.c[1],ey-.01,r3DecOn('jw')?r:0);U.jwR.value.set(ch+.004,ey-.045,0,0);
  U.wrR.value.copy(R4(R3DR.wrist));U.wrOn.value.set(0,r3DecOn('wr')?1:0);
  ['gR','gL'].forEach((g,j)=>AN[g].forEach((p,i)=>U.lgP.value[j*8+i].set(p[0],p[1],p[2])));U.lgOn.value.set(r3DecOn('ll')?1:0,r3DecOn('lr')?1:0)}
+const R3BD=[['','Originale','Original'],['sh','Rasata','Shaved'],['stb','Leggera','Stubble'],['gt','Pizzetto','Goatee'],['md','Corta','Medium'],['fl','Folta','Full']];
+function r3BdPick(){const v=C.beard3d||'';return R3BD.some(x=>x[0]===v)?v:''}
+function r3SetBd(v){C.beard3d=v;save();document.querySelectorAll('.r3bd button').forEach((b,i)=>b.classList.toggle('on',R3BD[i][0]===v));r3TatApply()}
+async function r3BdApply(v,U){const i=R3BD.findIndex(x=>x[0]===r3BdPick());if(i<=0){U.bdSt.value=0;return}
+ await r3Src('r3t_anch','model/tattoo/anchors.js',()=>window.TATANCH);const AN=window.TATANCH[v.k];if(!AN||R3.view!==v)return;const H=AN.head,HD=(await r3Heads())[v.k],sk=r3Tint(HD.sk,v.k);
+ U.bdH.value.set(H.c[0],H.c[1],H.ey,H.ch);U.bdR.value=H.r;U.bdSk.value.setRGB(sk[0]/255,sk[1]/255,sk[2]/255,R3.three.SRGBColorSpace);U.bdSt.value=i}
 function r3TatPick(){const t=C.tat3d||{};return{d:R3T.some(x=>x[0]===t.d)?t.d:'',a:R3TA.some(x=>x[0]===t.a)?t.a:'b'}}
-function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Tonalità della pelle','Skin tone')}</div><div class="segc r3pick r3tone">${R3TONE.map(([v,it,en])=>`<button class="${v===r3TonePick()?'on':''}" onclick="r3SetTone('${v}')">${R3L(it,en)}</button>`).join('')}</div>
+function r3TatRows(){const t=r3TatPick();return `<div class="r3hl">${R3L('Barba','Beard')}</div><div class="r3dec r3bd">${R3BD.map(([v,it,en])=>`<button class="${v===r3BdPick()?'on':''}" onclick="r3SetBd('${v}')">${R3L(it,en)}</button>`).join('')}</div>
+ <div class="r3hl">${R3L('Tonalità della pelle','Skin tone')}</div><div class="segc r3pick r3tone">${R3TONE.map(([v,it,en])=>`<button class="${v===r3TonePick()?'on':''}" onclick="r3SetTone('${v}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="r3hl">${R3L('Shooting sleeve','Shooting sleeve')}</div><div class="segc r3pick r3sl">${R3SL.map(([v,it,en])=>`<button class="${v===r3SlPick().d?'on':''}" onclick="r3SetSl('${v}',null)">${R3L(it,en)}</button>`).join('')}</div>
  <div class="segc r3pick r3sla" style="${r3SlPick().d?'':'display:none'}">${R3TA.map(([a,it,en])=>`<button class="${a===r3SlPick().a?'on':''}" onclick="r3SetSl(null,'${a}')">${R3L(it,en)}</button>`).join('')}</div>
  <div class="r3hl">${R3L('Scarpe','Shoes')}</div><div class="segc r3pick r3shoe">${R3SH.map(([v,it,en])=>`<button class="${v===r3ShoePick()?'on':''}" onclick="r3SetShoe('${v}')">${R3L(it,en)}</button>`).join('')}</div>
@@ -205,12 +212,27 @@ function r3SetTat(d,a){const t=r3TatPick();if(d!==null)t.d=d;if(a!==null)t.a=a;C
 async function r3TatU(k){R3.tatU=R3.tatU||{};if(R3.tatU[k])return R3.tatU[k];const THREE=R3.three;
  await r3Src('r3t_arms','model/tattoo/arms.js',()=>window.TATARMS);const A=window.TATARMS[k],HD=(await r3Heads())[k],V=(a,b,c)=>Array.isArray(a)?new THREE.Vector3(a[0],a[1],a[2]):new THREE.Vector3(a||0,b||0,c||0),g=v=>Math.pow(v/255,1/1);
  const sk=HD.sk;return R3.tatU[k]={tS:{value:[V(A.R.S),V(A.L.S)]},tE:{value:[V(A.R.E),V(A.L.E)]},tW:{value:[V(A.R.W),V(A.L.W)]},tR:{value:[A.R.r,A.L.r]},
-  tTex:{value:null},slOn:{value:new THREE.Vector2(0,0)},dTex:{value:null},lgTex:{value:null},dhC:{value:[V(0,0,0),V(0,0,0)]},dhU:{value:[V(0,0,0),V(0,0,0)]},dhV:{value:[V(0,0,0),V(0,0,0)]},dhN:{value:[V(0,0,0),V(0,0,0)]},dhS:{value:[new THREE.Vector2(),new THREE.Vector2()]},dhR:{value:[new THREE.Vector4(),new THREE.Vector4()]},dhOn:{value:new THREE.Vector2()},
+  tTex:{value:null},slOn:{value:new THREE.Vector2(0,0)},bdSt:{value:0},bdH:{value:new THREE.Vector4()},bdR:{value:.08},bdSk:{value:new THREE.Color()},dTex:{value:null},lgTex:{value:null},dhC:{value:[V(0,0,0),V(0,0,0)]},dhU:{value:[V(0,0,0),V(0,0,0)]},dhV:{value:[V(0,0,0),V(0,0,0)]},dhN:{value:[V(0,0,0),V(0,0,0)]},dhS:{value:[new THREE.Vector2(),new THREE.Vector2()]},dhR:{value:[new THREE.Vector4(),new THREE.Vector4()]},dhOn:{value:new THREE.Vector2()},
   dcA:{value:Array.from({length:10},()=>new THREE.Vector4())},dcR:{value:Array.from({length:10},()=>new THREE.Vector4())},dcC:{value:Array.from({length:10},()=>new THREE.Vector4())},dcN:{value:0},jw:{value:new THREE.Vector4()},jwR:{value:new THREE.Vector4()},
   wrOn:{value:new THREE.Vector2()},wrR:{value:new THREE.Vector4()},lgP:{value:Array.from({length:16},()=>new THREE.Vector3())},lgOn:{value:new THREE.Vector2()},skR:{value:new THREE.Vector3(1,1,1)},skOn:{value:0},slTex:{value:null},tOn:{value:new THREE.Vector2(0,0)},shOn:{value:0},tiOn:{value:0},tiLeg:{value:new THREE.Vector2(1,1)},bgOff:{value:new THREE.Vector2(0,0)},bgY:{value:new THREE.Vector2(A.G.blo||0,A.G.bhi||0)},bgA:{value:new THREE.Vector4(...(A.G.axR||[0,0,0,0]))},bgB:{value:new THREE.Vector4(...(A.G.axL||[0,0,0,0]))},bgR:{value:new THREE.Vector4(...(A.G.arR||[0,0]),...(A.G.arL||[0,0]))},bgSk:{value:new THREE.Color().setRGB(...(A.G.bsk||sk).map(v=>v/255),THREE.SRGBColorSpace)},tiCol:{value:new THREE.Color(0,0,0)},tiTrim:{value:new THREE.Color(0,0,0)},tiG:{value:new THREE.Vector3(A.G.hem,A.G.cr+.1,A.G.xm)},shN:{value:new THREE.Vector2(A.N.ny,A.N.nz)},shCol:{value:new THREE.Color(0,0,0)},shTrim:{value:new THREE.Color(0,0,0)},tMode:{value:0},tSkin:{value:new THREE.Vector2(g(sk[1])/g(sk[0]),g(sk[2])/g(sk[0]))},tSkV:{value:Math.max(sk[0],sk[1],sk[2])/255}}}
+const R3BDV=`uniform float bdSt;uniform vec4 bdH;uniform float bdR;uniform vec3 bdSk;\n/* beard region in head-cylinder coords (angle around the head axis, height): 1 stubble, 2 goatee+moustache, 3 medium, 4 full */\nfloat bdMask(vec3 p,float st){vec2 d=p.xz-bdH.xy;float r=length(d);if(r>bdR*1.7||r<1e-4)return 0.;float th=atan(d.x,d.y),a=abs(th);float ey=bdH.z,ch=bdH.w,F=ey-ch;\n if(a>1.55||p.y>ey-.004||p.y<ch-.08)return 0.;float ym=ch+.36*F,yn=ch+.53*F;\n float yj=ch+.004+(ey-.045-ch)*pow(min(a/1.65,1.),1.6);float lips=(a<.37&&p.y>ym-.0095&&p.y<ym+.0055)?1.:0.;float m=0.;\n if(st<1.5||st>2.5){float ext=st>3.5?.04:(st>2.5?.02:.013);float top=ym+.004+(ey-.012-ym-.004)*smoothstep(.3,1.3,a)+(st>3.5?.006:0.);\n  float lo=yj-ext*(1.-.6*smoothstep(1.,1.5,a));m=smoothstep(lo-.003,lo+.003,p.y)*(1.-smoothstep(top-.003,top+.002,p.y));\n  float mu=(1.-smoothstep(.40,.45,a))*smoothstep(ym-.002,ym+.002,p.y)*(1.-smoothstep(yn-.006,yn-.002,p.y));m=max(m,mu);\n  m*=1.-smoothstep(1.2,1.5,a)*(st>3.5?.15:.65);}\n else{float wv=.2+.18*smoothstep(yj-.012,ym-.008,p.y);float c1=(1.-smoothstep(wv-.03,wv+.02,a))*smoothstep(yj-.016,yj-.01,p.y)*(1.-smoothstep(ym-.008,ym-.005,p.y));\n  float mu=(1.-smoothstep(.40,.45,a))*smoothstep(ym+.002,ym+.005,p.y)*(1.-smoothstep(yn-.006,yn-.003,p.y));\n  float cn=smoothstep(.28,.32,a)*(1.-smoothstep(.42,.46,a))*smoothstep(ym-.012,ym-.009,p.y)*(1.-smoothstep(ym+.004,ym+.007,p.y));m=max(c1,max(mu,cn));}\n return m*(1.-lips);}\nfloat bdHash(vec3 q){return fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);}\n`;
 const R3TGL=`
 uniform vec3 tS[2];uniform vec3 tE[2];uniform vec3 tW[2];uniform float tR[2];uniform sampler2D tTex;uniform vec2 tOn;uniform float tMode;uniform vec2 tSkin;uniform float tSkV;varying vec3 vMP;
-float shM=0.;uniform sampler2D dTex;uniform sampler2D lgTex;uniform vec3 dhC[2];uniform vec3 dhU[2];uniform vec3 dhV[2];uniform vec3 dhN[2];uniform vec2 dhS[2];uniform vec4 dhR[2];uniform vec2 dhOn;
+float shM=0.;uniform float bdSt;uniform vec4 bdH;uniform float bdR;uniform vec3 bdSk;
+/* beard region in head-cylinder coords (angle around the head axis, height): 1 stubble, 2 goatee+moustache, 3 medium, 4 full */
+float bdMask(vec3 p,float st){vec2 d=p.xz-bdH.xy;float r=length(d);if(r>bdR*1.7||r<1e-4)return 0.;float th=atan(d.x,d.y),a=abs(th);float ey=bdH.z,ch=bdH.w,F=ey-ch;
+ if(a>1.55||p.y>ey-.004||p.y<ch-.08)return 0.;float ym=ch+.36*F,yn=ch+.53*F;
+ float yj=ch+.004+(ey-.045-ch)*pow(min(a/1.65,1.),1.6);float lips=(a<.37&&p.y>ym-.0095&&p.y<ym+.0055)?1.:0.;float m=0.;
+ if(st<1.5||st>2.5){float ext=st>3.5?.04:(st>2.5?.02:.013);float top=ym+.004+(ey-.012-ym-.004)*smoothstep(.3,1.3,a)+(st>3.5?.006:0.);
+  float lo=yj-ext*(1.-.6*smoothstep(1.,1.5,a));m=smoothstep(lo-.003,lo+.003,p.y)*(1.-smoothstep(top-.003,top+.002,p.y));
+  float mu=(1.-smoothstep(.40,.45,a))*smoothstep(ym-.002,ym+.002,p.y)*(1.-smoothstep(yn-.006,yn-.002,p.y));m=max(m,mu);
+  m*=1.-smoothstep(1.2,1.5,a)*(st>3.5?.15:.65);}
+ else{float wv=.2+.18*smoothstep(yj-.012,ym-.008,p.y);float c1=(1.-smoothstep(wv-.03,wv+.02,a))*smoothstep(yj-.016,yj-.01,p.y)*(1.-smoothstep(ym-.008,ym-.005,p.y));
+  float mu=(1.-smoothstep(.40,.45,a))*smoothstep(ym+.002,ym+.005,p.y)*(1.-smoothstep(yn-.006,yn-.003,p.y));
+  float cn=smoothstep(.28,.32,a)*(1.-smoothstep(.42,.46,a))*smoothstep(ym-.012,ym-.009,p.y)*(1.-smoothstep(ym+.004,ym+.007,p.y));m=max(c1,max(mu,cn));}
+ return m*(1.-lips);}
+float bdHash(vec3 q){return fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);}
+uniform sampler2D dTex;uniform sampler2D lgTex;uniform vec3 dhC[2];uniform vec3 dhU[2];uniform vec3 dhV[2];uniform vec3 dhN[2];uniform vec2 dhS[2];uniform vec4 dhR[2];uniform vec2 dhOn;
 uniform vec4 dcA[10];uniform vec4 dcR[10];uniform vec4 dcC[10];uniform float dcN;uniform vec4 jw;uniform vec4 jwR;uniform vec2 wrOn;uniform vec4 wrR;uniform vec3 lgP[16];uniform vec2 lgOn;
 float dInk(vec4 r,float a,float b){vec2 uv=vec2(mix(r.x,r.z,a*.5+.5),1.-mix(r.w,r.y,b*.5+.5));return 1.-texture2D(dTex,uv).r;}
 float decals(vec3 p){float ik=0.;
@@ -249,8 +271,8 @@ float tatInk(vec3 p,vec3 S,vec3 E,vec3 W,float R,float sg){
  return ink*al*(1.-smoothstep(.8,1.,D/R))*smoothstep(-.03,0.,t1)*(1.-smoothstep(l2-.03,l2-.012,t2));}
 `;
 function r3TatInject(sh,U){Object.assign(sh.uniforms,U);
- sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMP;varying vec3 vBgN;varying float vBgW;uniform vec2 bgOff;uniform vec2 bgY;uniform vec4 bgA;uniform vec4 bgB;uniform vec4 bgR;').replace('#include <begin_vertex>',`#include <begin_vertex>
-vMP=transformed;vBgW=0.;vBgN=vec3(0.,0.,1.);{vec3 p=transformed;float sd=p.x>0.?bgOff.x:bgOff.y;vec4 ax=p.x>0.?bgA:bgB;vec2 ar=p.x>0.?bgR.xy:bgR.zw;float dy=p.y-bgY.x;
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+R3BDV+'varying vec3 vMP;varying vec3 vBgN;varying float vBgW;uniform vec2 bgOff;uniform vec2 bgY;uniform vec4 bgA;uniform vec4 bgB;uniform vec4 bgR;').replace('#include <begin_vertex>',`#include <begin_vertex>
+{float st=bdSt-1.;if(st>2.5){transformed+=normalize(objectNormal)*bdMask(transformed,st)*(st>3.5?.0065:.0028);}}vMP=transformed;vBgW=0.;vBgN=vec3(0.,0.,1.);{vec3 p=transformed;float sd=p.x>0.?bgOff.x:bgOff.y;vec4 ax=p.x>0.?bgA:bgB;vec2 ar=p.x>0.?bgR.xy:bgR.zw;float dy=p.y-bgY.x;
  vec3 rd=vec3(p.x-ax.x-ax.z*dy,0.,p.z-ax.y-ax.w*dy);float dl=length(rd);float rr=max(ar.x+ar.y*dy,ar.x);
  if(sd>.5&&dl<rr*1.6+.01&&dl>1e-4){vBgW=smoothstep(-.08,-.045,dy)*(1.-smoothstep(.02,.034,dy));vBgN=normalize(normalMatrix*(rd/dl));}}`);
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+R3TGL).replace('#include <map_fragment>',`#include <map_fragment>
@@ -274,6 +296,12 @@ vMP=transformed;vBgW=0.;vBgN=vec3(0.,0.,1.);{vec3 p=transformed;float sd=p.x>0.?
   float fab=1.-smoothstep(.09,.17,(mx4-mn4)/max(mx4,.02))*step(c4.b,c4.r)*smoothstep(.3*tSkV,.5*tSkV,mx4);fab=max(fab,smoothstep(-.14,-.015,dy));diffuseColor.rgb=mix(diffuseColor.rgb,bgSk*.84,fab);shM=max(shM,fab);bgM=max(bgM,fab);}}
  if(tiOn>.5){vec3 sc3=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float mx3=max(sc3.r,max(sc3.g,sc3.b)),mn3=min(sc3.r,min(sc3.g,sc3.b));float sk3=smoothstep(.09,.17,(mx3-mn3)/max(mx3,.02))*step(sc3.b,sc3.r)*smoothstep(.3*tSkV,.5*tSkV,mx3);
   vec3 p=vMP;if(p.y>tiG.x&&p.y<tiG.y&&abs(p.x)<tiG.z&&(p.x>0.?tiLeg.x:tiLeg.y)>.5){float m3=sk3;shM=max(shM,m3);diffuseColor.rgb=mix(diffuseColor.rgb,p.y<tiG.x+.013?tiTrim:tiCol,m3);}}
+ if(bdSt>.5){vec3 p=vMP;vec2 d=p.xz-bdH.xy;float rr=length(d),ey=bdH.z,ch=bdH.w,F=ey-ch;float a=abs(atan(d.x,d.y));float ym=ch+.36*F,yn=ch+.53*F;
+  if(rr<bdR*1.7&&a<1.6&&p.y<yn+.004&&p.y>ch-.09&&!(a<.37&&p.y>ym-.0095&&p.y<ym+.0055)){vec3 c8=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float br=max(c8.r,max(c8.g,c8.b));
+   float hr=1.-smoothstep(.38*tSkV,.6*tSkV,br);diffuseColor.rgb=mix(diffuseColor.rgb,bdSk*(.82+.18*bdHash(floor(p*400.))),hr);}
+  float st=bdSt-1.;if(st>.5){float m=bdMask(p,st);if(m>0.){float n=bdHash(floor(vec3(p.x*900.,p.y*320.,p.z*900.)));float al;
+   if(st<1.5)al=.62*step(.42,bdHash(floor(p*1100.)));else if(st<2.5)al=.9+.1*n;else if(st<3.5)al=.82+.18*n;else al=.94+.06*n;
+   vec3 bc=vec3(.011,.009,.008)*(.7+.6*n);diffuseColor.rgb=mix(diffuseColor.rgb,bc,m*al);shM=max(shM,m*.8);}}}
  if(skOn>.5){vec3 c6=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1./2.2));float m6=(1.-smoothstep(.13,.24,length(vec2(c6.g/c6.r,c6.b/c6.r)-tSkin)))*smoothstep(.1*tSkV,.25*tSkV,c6.r)*smoothstep(-.01,.02,c6.r-c6.b);diffuseColor.rgb*=mix(vec3(1.),skR,m6);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.72,shM);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,max(shM*.7,bgM)));normal=normalize(mix(normal,normalize(vBgN),vBgW*bgM));')}
 const R3TM=new WeakSet();function r3TatMat(mat,U,key){if(R3TM.has(mat))return mat;R3TM.add(mat);const prev=mat.onBeforeCompile;mat.onBeforeCompile=(sh,r)=>{prev&&prev.call(mat,sh,r);r3TatInject(sh,U)};mat.customProgramCacheKey=()=>key;mat.needsUpdate=true;return mat}
 async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPick(),THREE=R3.three,U=v.tu;
@@ -282,7 +310,7 @@ async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPic
  /* 3/4 compression tights painted on the visible leg skin from the shorts down to mid-calf */
  /* R / +x = the character's left */const tl=r3TlPick(),bg=r3BgPick();U.tiLeg.value.set(tl==='sx'||tl==='b'?1:0,tl==='dx'||tl==='b'?1:0);U.bgOff.value.set(bg==='sx'||bg==='b'?1:0,bg==='dx'||bg==='b'?1:0);
  const tr=r3ToneRatio(v.k);U.skOn.value=tr?1:0;if(tr)U.skR.value.set(tr[0],tr[1],tr[2]);
- r3DecApply(v,U);
+ r3DecApply(v,U);r3BdApply(v,U);
  const sl=r3SlPick();if(!sl.d)U.slOn.value.set(0,0);else{R3.sltex=R3.sltex||{};let st=R3.sltex[sl.d];if(!st){st=await new THREE.TextureLoader().loadAsync('model/tattoo/'+sl.d+'.jpg');st.colorSpace=THREE.SRGBColorSpace;st.wrapS=THREE.RepeatWrapping;st.generateMipmaps=false;st.minFilter=THREE.LinearFilter;R3.sltex[sl.d]=st}
   if(R3.view!==v)return;U.slTex.value=st;U.slOn.value.set(sl.a==='sx'||sl.a==='b'?1:0,sl.a==='dx'||sl.a==='b'?1:0)}
  const tiv=r3TightPick();U.tiOn.value=tiv?1:0;if(tiv==='k'){U.tiCol.value.setRGB(.014,.014,.016);U.tiTrim.value.setRGB(.2,.2,.21)}else if(tiv==='w'){U.tiCol.value.setRGB(.78,.78,.8);U.tiTrim.value.setRGB(.32,.32,.34)}
