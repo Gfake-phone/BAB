@@ -109,3 +109,46 @@ h2{font-size:28px;line-height:1}
 .r3z button,.r3tools button{border:2px solid var(--inkk)!important;background:rgba(13,10,28,.8)!important;box-shadow:2px 2px 0 var(--inkk)}
 .r3hl{color:var(--cy);opacity:1;font-family:var(--disp);letter-spacing:.12em}
 .obar s{background:color-mix(in srgb,var(--oc) 70%,#fff)!important}
+
+/* ===== graffiti layer ===== */
+:root{--tag:"Marker Felt","Noteworthy","Chalkboard SE",-apple-system,sans-serif}
+/* brick wall under the halftone */
+body:before{background:
+  radial-gradient(circle,rgba(255,255,255,.07) 1px,transparent 1.7px) 0 0/7px 7px,
+  radial-gradient(60% 40% at 0% 0%,rgba(255,46,136,.30),transparent 70%),
+  radial-gradient(55% 40% at 100% 100%,rgba(33,230,255,.22),transparent 70%),
+  radial-gradient(70% 50% at 100% 10%,rgba(139,92,255,.20),transparent 70%),
+  url(street/wall.svg) 0 0/112px 56px,
+  linear-gradient(180deg,#120d26,#0b0818)}
+/* big throw-ups and tags sprayed on the wall */
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:1;
+ background:url(street/tags.svg) no-repeat right -120px top 90px/420px 300px,
+  url(street/tags.svg) no-repeat left -170px bottom 40px/460px 330px}
+
+/* spray-paint underline with drips under page titles */
+.top h2:after{content:"";display:block;width:130px;height:14px;margin-top:5px;background:var(--acc2);
+ -webkit-mask:url(street/spray.svg) 0 0/100% 100% no-repeat;mask:url(street/spray.svg) 0 0/100% 100% no-repeat}
+
+/* handwritten marker labels */
+.kick,.r3hl{font-family:var(--tag)!important;font-weight:700;text-transform:none!important;letter-spacing:.02em!important;font-size:14px!important;
+ display:inline-block;transform:rotate(-2deg);color:var(--yl)!important}
+.foot{font-family:var(--tag)}
+
+/* panels: masking tape + paint splatter */
+.card{background:url(street/splat.svg) no-repeat right -14px bottom -14px/90px 90px,linear-gradient(160deg,var(--sf2) 0%,var(--sf) 55%)!important}
+.card:before{content:"";position:absolute;top:-10px;left:22px;width:62px;height:20px;z-index:1;pointer-events:none;
+ background:repeating-linear-gradient(90deg,rgba(255,244,214,.82) 0 3px,rgba(245,232,196,.82) 3px 6px);
+ clip-path:polygon(0 12%,6% 0,12% 14%,20% 2%,30% 10%,42% 0,55% 12%,68% 2%,80% 12%,92% 0,100% 10%,100% 88%,94% 100%,84% 90%,72% 100%,60% 88%,48% 100%,36% 90%,24% 100%,12% 88%,0 98%);
+ transform:rotate(-5deg);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.card:nth-child(even):before{left:auto;right:22px;transform:rotate(4deg)}
+
+/* main buttons drip paint */
+.btn.pri,.hm-cta{position:relative}
+.btn.pri:not(.campGo):not(.cdDraft):after,.hm-cta:after{content:"";position:absolute;left:10%;right:10%;top:calc(100% - 1px);height:13px;pointer-events:none;
+ background:var(--acc);-webkit-mask:url(street/drip.svg) 0 0/100% 100% no-repeat;mask:url(street/drip.svg) 0 0/100% 100% no-repeat}
+
+/* home title: crown tag + spray outline */
+.hm-title h1{position:relative;-webkit-text-stroke:1.5px #07050f;paint-order:stroke fill}
+.hm-title h1:before{content:"";position:absolute;left:50%;top:-30px;width:54px;height:36px;margin-left:-118px;transform:rotate(-14deg);
+ background:url(street/crown.svg) 0 0/100% 100% no-repeat;filter:drop-shadow(2px 2px 0 #07050f)}
+.hm-title p{font-family:var(--tag);font-size:14.5px!important}

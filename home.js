@@ -103,6 +103,19 @@ function streetSVG(){
  <g stroke="#1a0c33" stroke-width=".8" opacity=".9">${[70,80,90,100,110,120,140,150,160,170,180,190,210,220,230,240,250,260].map(x=>{const y=x<130?128-32*(1-Math.pow((x-95)/35,2)):x<270?128-32*(1-Math.pow((x-235)/35,2)):118;return`<path d="M${x} ${y.toFixed(1)}V130"/>`}).join('')}</g>
  <rect x="-5" y="128" width="370" height="4" fill="#1a0c33"/>
  <g>${bld(172,'#120a26',.22,0,30,70)}</g>
+ <g class="gwall">
+  <rect x="-4" y="122" width="168" height="58" fill="#4a1f3c"/>
+  <g stroke="#2a0f24" stroke-width="1.1" opacity=".9">${[129,136,143,150,157,164,171].map((y,i)=>`<path d="M-4 ${y}H164"/>`+Array.from({length:12},(_,k)=>`<path d="M${k*14+(i%2?7:0)} ${y-7}V${y}"/>`).join('')).join('')}</g>
+  <path d="M-4 122H164V180H-4Z" fill="url(#ht2)" opacity=".35"/>
+  <g transform="rotate(-6 80 152)">
+   <text x="80" y="164" text-anchor="middle" font-family="'Marker Felt','Chalkboard SE',Impact,sans-serif" font-weight="900" font-size="34" letter-spacing="-1" fill="#07050f" transform="translate(3 3)">STREET</text>
+   <text x="80" y="164" text-anchor="middle" font-family="'Marker Felt','Chalkboard SE',Impact,sans-serif" font-weight="900" font-size="34" letter-spacing="-1" fill="#21e6ff" stroke="#07050f" stroke-width="3.4" paint-order="stroke">STREET</text>
+   <text x="80" y="164" text-anchor="middle" font-family="'Marker Felt','Chalkboard SE',Impact,sans-serif" font-weight="900" font-size="34" letter-spacing="-1" fill="none" stroke="#ff2e88" stroke-width="1" transform="translate(-1.5 -1.5)" opacity=".9">STREET</text>
+  </g>
+  <g fill="#21e6ff"><rect x="36" y="168" width="2.2" height="9" rx="1"/><circle cx="37.1" cy="178" r="1.6"/><rect x="92" y="166" width="2" height="12" rx="1"/><circle cx="93" cy="179" r="1.5"/><rect x="128" y="160" width="2" height="7" rx="1"/><circle cx="129" cy="168" r="1.4"/></g>
+  <path d="M10 132l8-4 2 6 7-5" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+  <path d="M138 130l4 6 4-6 4 6" fill="none" stroke="#fff4e6" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+ </g>
  <rect y="150" width="360" height="100" fill="url(#ht)" opacity=".5"/>
  <path d="M0 176 H360 V250 H0Z" fill="url(#crt)"/>
  <rect x="0" y="146" width="360" height="34" fill="url(#fence)"/><path d="M0 146H360M0 180H360" stroke="#c9c4ff" stroke-width="1.2" opacity=".45"/>
