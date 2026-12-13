@@ -409,3 +409,10 @@ body:after{opacity:.26}
 .top:has(h2):before{opacity:.3}
 .hm:after{opacity:.45}
 .ohero{border-radius:var(--rad-l)!important;border:1.5px solid var(--line)!important}
+
+/* ===== college screens: layout fixes for the street type ===== */
+.top{min-height:52px}                                   /* content starts below the gear/home buttons */
+.csSec{min-width:0}
+.csSec h3{font-size:17px!important;letter-spacing:.06em!important;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.csSec a,.csSec .csN{white-space:nowrap;flex:none;letter-spacing:.04em!important;font-size:13px!important}
+.ag b{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11.5px!important;line-height:1.12!important}

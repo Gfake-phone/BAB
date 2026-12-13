@@ -28,7 +28,7 @@ const colAbr=n=>ABR[n]||(n.split(/\s+/).length>1?n.split(/\s+/).map(w=>w[0]).joi
 function crest(n,sz=44){const c=colColor(n),a=colAbr(n),fs=a.length>=4?12:a.length===3?15:17,id='cr'+hsh(n);
  return`<svg class="crest" viewBox="0 0 48 54" width="${sz}" height="${sz*54/48}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${shadeHex(c,-.35)}"/></linearGradient></defs>
  <path d="M24 2 L45 9 V27 C45 41 35 49 24 52 C13 49 3 41 3 27 V9 Z" fill="url(#${id})" stroke="#f1e3c8" stroke-width="2.4"/><path d="M24 7 L40 12.5 V27 C40 38 32 44.5 24 47 C16 44.5 8 38 8 27 V12.5 Z" fill="none" stroke="#ffffff44" stroke-width="1"/>
- <text x="24" y="31" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="${fs}" fill="#fff" stroke="#0006" stroke-width=".6" letter-spacing=".3">${esc(a)}</text></svg>`}
+ <text x="24" y="31" text-anchor="middle" font-family="'Futura-CondensedExtraBold','Avenir Next Condensed','DIN Condensed',Impact,'Arial Narrow',sans-serif" font-weight="800" font-size="${fs}" fill="#fff" stroke="#0006" stroke-width=".6"${a.length>=3?` textLength="${a.length>=4?32:28}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(a)}</text></svg>`}
 function shadeHex(h,k){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=x=>Math.round(Math.max(0,Math.min(255,k<0?x*(1+k):x+(255-x)*k)));return'#'+((1<<24)|(f(r)<<16)|(f(g)<<8)|f(b)).toString(16).slice(1)}
 
 /* ---------- season data (added to new college seasons, rebuilt lazily for older saves) ---------- */
