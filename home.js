@@ -84,7 +84,7 @@ function streetSVG(){
  let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
  const bld=(y0,col,win,count,hmin,hmax)=>{let x=-6,o='';while(x<366){const w=18+R()*30|0,h=hmin+R()*(hmax-hmin)|0,y=y0-h;o+=`<rect x="${x}" y="${y}" width="${w}" height="${h+4}" fill="${col}"/>`;
   if(R()<.28)o+=`<g fill="${col}"><rect x="${x+w*.3}" y="${y-13}" width="11" height="9" rx="2"/><path d="M${x+w*.3} ${y-13}l5.5-6l5.5 6z"/><rect x="${x+w*.3+2}" y="${y-4}" width="1.4" height="4"/><rect x="${x+w*.3+7.6}" y="${y-4}" width="1.4" height="4"/></g>`;
-  if(win)for(let wy=y+5;wy<y0-4;wy+=7)for(let wx=x+3;wx<x+w-4;wx+=6)if(R()<win)o+=`<rect x="${wx}" y="${wy}" width="2.6" height="3.4" fill="${R()<.7?'#ffd23f':'#21e6ff'}" opacity="${.45+R()*.5}"/>`;
+  if(win)for(let wy=y+5;wy<y0-4;wy+=7)for(let wx=x+3;wx<x+w-4;wx+=6)if(R()<win)o+=`<rect class="w" style="--d:${(.55+R()*.9).toFixed(2)}s" x="${wx}" y="${wy}" width="2.6" height="3.4" fill="${R()<.7?'#ffd23f':'#21e6ff'}" opacity="${.45+R()*.5}"/>`;
   x+=w+1}return o};
  return`<svg class="court street" viewBox="0 0 360 250" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
  <defs>
@@ -96,23 +96,24 @@ function streetSVG(){
   <radialGradient id="lamp" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
  </defs>
  <rect width="360" height="250" fill="url(#sky)"/>
- <circle cx="262" cy="52" r="30" fill="#ffd23f"/><circle cx="262" cy="52" r="30" fill="url(#ht2)"/>
- <circle cx="259" cy="52" r="30" fill="none" stroke="#21e6ff" stroke-width="2" opacity=".7"/>
- <g opacity=".95">${bld(150,'#2b1550',.0,0,40,95)}</g>
- <g stroke="#1a0c33" stroke-width="2.2" fill="none"><path d="M-10 128 Q60 96 130 128 Q200 96 270 128 Q330 104 370 118"/><path d="M60 98V150M200 98V150"/></g>
+ <g class="moon"><circle cx="262" cy="52" r="30" fill="#ffd23f"/><circle cx="262" cy="52" r="30" fill="url(#ht2)"/>
+ <circle cx="259" cy="52" r="30" fill="none" stroke="#21e6ff" stroke-width="2" opacity=".7"/></g>
+ <g class="sk1"><g opacity=".95">${bld(150,'#2b1550',.0,0,40,95)}</g></g>
+ <g class="brg"><g stroke="#1a0c33" stroke-width="2.2" fill="none"><path d="M-10 128 Q60 96 130 128 Q200 96 270 128 Q330 104 370 118"/><path d="M60 98V150M200 98V150"/></g>
  <g stroke="#1a0c33" stroke-width=".8" opacity=".9">${[70,80,90,100,110,120,140,150,160,170,180,190,210,220,230,240,250,260].map(x=>{const y=x<130?128-32*(1-Math.pow((x-95)/35,2)):x<270?128-32*(1-Math.pow((x-235)/35,2)):118;return`<path d="M${x} ${y.toFixed(1)}V130"/>`}).join('')}</g>
- <rect x="-5" y="128" width="370" height="4" fill="#1a0c33"/>
- <g>${bld(172,'#120a26',.22,0,30,70)}</g>
+ <rect x="-5" y="128" width="370" height="4" fill="#1a0c33"/></g>
+ <g class="sk2"><g>${bld(172,'#120a26',.22,0,30,70)}</g></g>
+ <clipPath id="gclip"><rect id="gcr" x="-4" y="100" width="200" height="90"/></clipPath>
  <g class="gwall">
   <rect x="-4" y="122" width="168" height="58" fill="#4a1f3c"/>
   <g stroke="#2a0f24" stroke-width="1.1" opacity=".9">${[129,136,143,150,157,164,171].map((y,i)=>`<path d="M-4 ${y}H164"/>`+Array.from({length:12},(_,k)=>`<path d="M${k*14+(i%2?7:0)} ${y-7}V${y}"/>`).join('')).join('')}</g>
   <path d="M-4 122H164V180H-4Z" fill="url(#ht2)" opacity=".35"/>
-  <g transform="rotate(-6 80 152)">
+  <g clip-path="url(#gclip)"><g transform="rotate(-6 80 152)">
    <text x="80" y="164" text-anchor="middle" font-family="'Marker Felt','Chalkboard SE',Impact,sans-serif" font-weight="900" font-size="34" letter-spacing="-1" fill="#07050f" transform="translate(3 3)">STREET</text>
    <text x="80" y="164" text-anchor="middle" font-family="'Marker Felt','Chalkboard SE',Impact,sans-serif" font-weight="900" font-size="34" letter-spacing="-1" fill="#21e6ff" stroke="#07050f" stroke-width="3.4" paint-order="stroke">STREET</text>
    <text x="80" y="164" text-anchor="middle" font-family="'Marker Felt','Chalkboard SE',Impact,sans-serif" font-weight="900" font-size="34" letter-spacing="-1" fill="none" stroke="#ff2e88" stroke-width="1" transform="translate(-1.5 -1.5)" opacity=".9">STREET</text>
   </g>
-  <g fill="#21e6ff"><rect x="36" y="168" width="2.2" height="9" rx="1"/><circle cx="37.1" cy="178" r="1.6"/><rect x="92" y="166" width="2" height="12" rx="1"/><circle cx="93" cy="179" r="1.5"/><rect x="128" y="160" width="2" height="7" rx="1"/><circle cx="129" cy="168" r="1.4"/></g>
+  </g><g class="gdrip" fill="#21e6ff"><rect x="36" y="168" width="2.2" height="9" rx="1"/><circle cx="37.1" cy="178" r="1.6"/><rect x="92" y="166" width="2" height="12" rx="1"/><circle cx="93" cy="179" r="1.5"/><rect x="128" y="160" width="2" height="7" rx="1"/><circle cx="129" cy="168" r="1.4"/></g>
   <path d="M10 132l8-4 2 6 7-5" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
   <path d="M138 130l4 6 4-6 4 6" fill="none" stroke="#fff4e6" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
  </g>
@@ -126,9 +127,31 @@ function streetSVG(){
   <path d="M138 222 A42 14 0 0 0 222 222" stroke="#ff2e88" stroke-width="2.4"/>
   <path d="M60 186 Q180 252 300 186" stroke="#ffd23f" stroke-width="2.2" opacity=".9"/>
  </g>
- <g transform="translate(36 0)"><rect x="-1.6" y="64" width="3.2" height="120" fill="#0b0716"/><path d="M0 66 Q0 56 12 56 H22" stroke="#0b0716" stroke-width="3.2" fill="none"/><rect x="18" y="55" width="10" height="4" rx="2" fill="#ffe9a8"/><path d="M23 59 L-30 186 L80 186Z" fill="url(#lamp)"/></g>
- <g transform="translate(180 0)"><rect x="-2" y="132" width="4" height="56" fill="#0b0716"/><rect x="-22" y="104" width="44" height="30" rx="2" fill="#f4f0ff" stroke="#0b0716" stroke-width="2.4"/><rect x="-8" y="116" width="16" height="12" fill="none" stroke="#ff2e88" stroke-width="2"/><ellipse cx="0" cy="134" rx="10" ry="2.6" fill="none" stroke="#ff8a3d" stroke-width="2.2"/><path d="M-9 135 L-6 147 M-3 136 L-2 148 M3 136 L2 148 M9 135 L6 147 M-7 141 H7" stroke="#e8e4ff" stroke-width=".9"/></g>
- <g class="bb"><path d="M120 150 Q140 112 168 120" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2 4" opacity=".7"/><circle cx="114" cy="156" r="9" fill="#ff8a3d" stroke="#0b0716" stroke-width="2"/><path d="M105 156h18M114 147v18M107.5 149.5q6.5 6.5 0 13M120.5 149.5q-6.5 6.5 0 13" stroke="#0b0716" stroke-width="1.3" fill="none"/><circle cx="112" cy="156" r="9" fill="none" stroke="#21e6ff" stroke-width="1.2" opacity=".8"/></g>
+ <g transform="translate(36 0)"><rect x="-1.6" y="64" width="3.2" height="120" fill="#0b0716"/><path d="M0 66 Q0 56 12 56 H22" stroke="#0b0716" stroke-width="3.2" fill="none"/><rect x="18" y="55" width="10" height="4" rx="2" fill="#ffe9a8"/><path class="lampc" d="M23 59 L-30 186 L80 186Z" fill="url(#lamp)"/></g>
+ <g transform="translate(180 0)"><rect x="-2" y="132" width="4" height="56" fill="#0b0716"/><rect x="-22" y="104" width="44" height="30" rx="2" fill="#f4f0ff" stroke="#0b0716" stroke-width="2.4"/><rect x="-8" y="116" width="16" height="12" fill="none" stroke="#ff2e88" stroke-width="2"/><ellipse cx="0" cy="134" rx="10" ry="2.6" fill="none" stroke="#ff8a3d" stroke-width="2.2"/><path class="net" d="M-9 135 L-6 147 M-3 136 L-2 148 M3 136 L2 148 M9 135 L6 147 M-7 141 H7" stroke="#e8e4ff" stroke-width=".9"/></g>
+ <path class="trail" d="M120 150 Q140 112 168 120" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2 4" opacity=".7"/><g class="bb"><circle cx="114" cy="156" r="9" fill="#ff8a3d" stroke="#0b0716" stroke-width="2"/><path d="M105 156h18M114 147v18M107.5 149.5q6.5 6.5 0 13M120.5 149.5q-6.5 6.5 0 13" stroke="#0b0716" stroke-width="1.3" fill="none"/><circle cx="112" cy="156" r="9" fill="none" stroke="#21e6ff" stroke-width="1.2" opacity=".8"/></g>
+ <g class="pow" transform="translate(222 96)"><g class="powi"><path d="M0-30L8-12L28-20L16-2L34 8L12 10L14 32L0 16L-14 32L-12 10L-34 8L-16-2L-28-20L-8-12Z" fill="#ffd23f" stroke="#07050f" stroke-width="2.4" stroke-linejoin="round"/><text y="6" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="13" fill="#ff2e88" stroke="#07050f" stroke-width="2.6" paint-order="stroke" transform="rotate(-10)">SWISH!</text></g></g>
  <g fill="#0b0716"><path d="M0 250V230Q20 214 40 230V250Z"/><path d="M320 250V226Q342 210 360 222V250Z"/></g>
  <text x="300" y="214" font-family="Impact,'Arial Black',sans-serif" font-size="15" fill="#ffd23f" stroke="#0b0716" stroke-width="3" paint-order="stroke" transform="rotate(-8 300 214)" text-anchor="middle">NYC</text>
  </svg>`}
+
+/* ---- home intro: comic panel slams in, the city lights up, the wall gets painted, swish ---- */
+function hmIntro(){
+ const hm=document.querySelector('.hm'),sv=hm&&hm.querySelector('.court.street');if(!hm||!sv)return;
+ if(document.body.classList.contains('noanim')||window.__hmIntro)return;window.__hmIntro=1;
+ hm.classList.add('intro');const T0=performance.now(),E=t=>1-Math.pow(1-t,3);
+ const gcr=sv.querySelector('#gcr'),ball=sv.querySelector('.bb'),pow=sv.querySelector('.pow'),net=sv.querySelector('.net');
+ if(gcr)gcr.setAttribute('width','0');
+ // ball path (scene coords): in from bottom-left, arc into the rim, drop through the net, two bounces to its spot
+ const H=[114,156],q=(a,b,c,t)=>(1-t)*(1-t)*a+2*(1-t)*t*b+t*t*c;
+ const seg=[[0,.48,t=>[q(-24,128,180,t),q(236,52,131,t)]],[.48,.60,t=>[180,131+46*t*t]],[.60,.80,t=>[180+(150-180)*t,177-34*Math.sin(Math.PI*t)]],[.80,1,t=>[150+(H[0]-150)*t,177+(H[1]-177)*t-18*Math.sin(Math.PI*t)]]];
+ let swished=0;
+ function f(now){const el=(now-T0)/1000;if(!document.body.contains(sv))return;
+  if(gcr){const k=Math.min(1,Math.max(0,(el-.7)/.6));gcr.setAttribute('width',(200*E(k)).toFixed(1))}
+  const bt=(el-.85)/1.05;
+  if(ball){if(bt<0)ball.style.opacity='0';else if(bt<1){ball.style.opacity='1';const sg=seg.find(x=>bt>=x[0]&&bt<=x[1]),[x,y]=sg[2]((bt-sg[0])/(sg[1]-sg[0]));ball.setAttribute('transform',`translate(${(x-H[0]).toFixed(1)} ${(y-H[1]).toFixed(1)}) rotate(${(bt*540).toFixed(0)} ${H[0]} ${H[1]})`)}
+   else{ball.removeAttribute('transform');ball.style.opacity=''}}
+  if(!swished&&bt>=.5){swished=1;pow&&pow.classList.add('go');net&&net.classList.add('go');try{if(SND.ctx&&SND.ctx.state==='running')snd('swish')}catch(e){}}
+  if(el<2.2)requestAnimationFrame(f);else hm.classList.remove('intro'),hm.classList.add('introDone')}
+ requestAnimationFrame(f)}
+(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);if(ui.screen==='home'&&!ui.sets)setTimeout(hmIntro,0);return o}})();
