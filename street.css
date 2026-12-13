@@ -362,3 +362,50 @@ body[data-theme=college] .btn.pri,body[data-theme=colhub] .btn.pri,body[data-the
 .top h2:after{background:var(--c7)}
 .segc button.on{background:#ffcf5c;color:#24160a}
 .ohero{background:radial-gradient(circle,rgba(255,255,255,.1) 1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(120deg,#ff6b6b 0%,#f472b6 40%,#7b6cf6 75%,#4cc9f0 100%)!important}
+
+/* =====================================================================
+   UNIFORMITY (Gestalt) — same look for the same role, one focal point,
+   one spacing rhythm, content as figure and the wall as ground.
+   ===================================================================== */
+:root{--rad-l:18px;--rad-m:14px;--rad-s:10px;--sp1:8px;--sp2:12px;--sp3:20px;--line:rgba(10,7,22,.9);--tint:#7b6cf6}
+body[data-theme=college],body[data-theme=colhub]{--tint:#9d8cff}
+body[data-theme=star]{--tint:#4cc9f0}body[data-theme=superstar]{--tint:#f472b6}body[data-theme=hof]{--tint:#ffd166}
+body[data-theme=nbhub],body[data-theme=draft],body[data-theme=starter]{--tint:#ff9f43}
+
+/* similarity: every panel is the same object — one radius, one line, one lift, one wash (the stage colour) */
+.card,.card:nth-child(even),.card:nth-of-type(n){--tint:inherit}
+.card,.pc,.reel,.hm-resume{border-radius:var(--rad-l)!important;border:1.5px solid var(--line)!important;border-top:3px solid var(--tint)!important;
+ box-shadow:0 12px 28px -16px rgba(6,3,20,.95),inset 0 1px 0 rgba(255,255,255,.06)!important}
+.card,.card:nth-child(even){background:url(street/cardtag.svg) no-repeat right -12px top 4px/130px auto,
+ linear-gradient(160deg,color-mix(in srgb,var(--tint) 18%,#221b44) 0%,#1c1638 55%,#18132f 100%)!important}
+/* list items inside panels: one shape, one surface */
+.opt,.offer,.ocard,.role5{border-radius:var(--rad-m)!important;border:1.5px solid var(--line)!important}
+.opt,.opt.role5{background:linear-gradient(100deg,rgba(255,255,255,.035),rgba(255,255,255,0)),#1d1738!important}
+.opt.on,.opt.role5.on{background:linear-gradient(100deg,color-mix(in srgb,var(--tint) 22%,#241c4a),#1d1738)!important;box-shadow:0 0 0 2px var(--tint) inset!important}
+.ocard.on{box-shadow:0 0 0 2px var(--oc) inset!important}
+/* colour carries meaning only: roles keep their colour, but only on the badge */
+.role5 .r5k{border-radius:var(--rad-s)!important}
+
+/* one focal point: a single solid primary per screen; every other button shares one quiet style */
+.btn{border-radius:var(--rad-m)!important;border:1.5px solid var(--line)!important;min-height:48px}
+.btn:not(.pri):not(.osign){background:#241d44!important;color:#f3ecff!important}
+.btn.ghost{background:#241d44!important}
+.btn.sm{min-height:36px;border-radius:var(--rad-s)!important}
+/* home menu: same shape and fill for the secondary actions; colour moves to a small marker (similar function → similar look) */
+.hm-act>.btn:not(.pri){background:#241d44!important;color:#f3ecff!important;position:relative;padding-left:22px}
+.hm-act>.btn:not(.pri):before{content:"";position:absolute;left:14px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--mk,#9d8cff)}
+.hm-act>.btn:nth-child(2){--mk:#ff6b6b}.hm-act>.btn:nth-child(3){--mk:#4cc9f0}.hm-act>.btn:nth-child(4){--mk:#9d8cff}.hm-act>.btn:nth-child(5){--mk:#06d6a0}
+.hm-act>.btn.pri{background:#ffcf5c!important;color:#24160a!important}
+
+/* proximity: one rhythm — tight inside a group, wider between groups */
+.stack{gap:var(--sp2)!important;margin-bottom:var(--sp3)!important}
+.card{padding:16px!important;margin-bottom:var(--sp2)}
+.card h3,.kick{margin-bottom:var(--sp1)!important}
+.hm-act{gap:var(--sp1)!important}
+.top{margin:4px 0 var(--sp2)!important}
+
+/* figure / ground: the wall steps back so content reads first */
+body:after{opacity:.26}
+.top:has(h2):before{opacity:.3}
+.hm:after{opacity:.45}
+.ohero{border-radius:var(--rad-l)!important;border:1.5px solid var(--line)!important}
