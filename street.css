@@ -291,3 +291,30 @@ h1,h2{text-shadow:-1.5px 0 rgba(94,242,225,.75),1.5px 1px rgba(255,95,162,.8);le
 .actions{background:linear-gradient(to top,#0e0b1f 50%,rgba(14,10,31,0))}
 .top:has(h2):before{opacity:.45}
 .hm:after{opacity:.6}
+
+/* ===== refinement: matte buttons (no neon glow), calmer accents ===== */
+.btn{background:#2a2348!important;color:#f3ecff;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px;
+ box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 6px 14px -10px rgba(0,0,0,.9)!important;font-weight:800;letter-spacing:.05em}
+.btn.ghost{background:transparent!important;border-color:rgba(255,255,255,.12)!important}
+.btn.pri{background:#f1e4c8!important;color:#1a1430!important;border:1px solid rgba(0,0,0,.25)!important;
+ box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 18px -12px rgba(0,0,0,.95)!important}
+body[data-theme=star] .btn.pri{background:#cdeee9!important}body[data-theme=superstar] .btn.pri{background:#f4d3e2!important}
+body[data-theme=hof] .btn.pri{background:#f3e2b4!important}body[data-theme=college] .btn.pri,body[data-theme=colhub] .btn.pri{background:#e9e2f5!important}
+.btn.pri:not(.campGo):not(.cdDraft):after{background:#f1e4c8;opacity:.9;height:10px}
+body[data-theme=star] .btn.pri:not(.campGo):not(.cdDraft):after{background:#cdeee9}body[data-theme=superstar] .btn.pri:not(.campGo):not(.cdDraft):after{background:#f4d3e2}
+body[data-theme=hof] .btn.pri:not(.campGo):not(.cdDraft):after{background:#f3e2b4}body[data-theme=college] .btn.pri:not(.campGo):not(.cdDraft):after,body[data-theme=colhub] .btn.pri:not(.campGo):not(.cdDraft):after{background:#e9e2f5}
+.osign{background:var(--oc)!important;color:var(--oi)!important;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 18px -12px rgba(0,0,0,.95)!important}
+.osign:after{background:var(--oc)!important}
+.btn:active:not(:disabled){transform:translateY(1px);filter:brightness(.95)}
+.btn:disabled{opacity:.4}
+.segc button.on{background:#f1e4c8;color:#1a1430;box-shadow:none}
+.hm-back,.hm-gear{box-shadow:none!important;border:1px solid rgba(255,255,255,.1)!important;background:rgba(20,15,40,.65)!important}
+/* calmer glows elsewhere */
+.ohero{box-shadow:0 12px 28px -16px rgba(0,0,0,.9)!important}
+.hm-art{box-shadow:0 16px 34px -18px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.05) inset!important}
+.ocard.on{box-shadow:0 0 0 2px #f1e4c8 inset,0 12px 26px -16px rgba(0,0,0,.95)!important}
+.opt.on{box-shadow:0 0 0 2px #f1e4c8 inset,0 10px 22px -14px rgba(0,0,0,.9)!important}
+/* spacing & type polish */
+.card{padding-top:16px}
+.top h2{letter-spacing:0}
+.mute{line-height:1.45}
