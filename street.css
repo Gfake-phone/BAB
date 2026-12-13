@@ -240,3 +240,54 @@ body:after{opacity:.55;background:
 .hm{position:relative}
 .hm:after{content:"";display:block;height:190px;margin-top:6px;pointer-events:none;opacity:.9;
  background:url(street/piece_23.svg) no-repeat left 4px top 10px/170px auto,url(street/piece_nyc.svg) no-repeat right 0 top 40px/200px auto,url(street/slap.svg) no-repeat left 46% bottom 8px/70px auto}
+
+/* =====================================================================
+   AESTHETIC PASS — softer night palette (pastel neon), film grain,
+   glassy panels with a fine ink line, fewer stickers, calmer type.
+   Graffiti stays as accent, not clutter.
+   ===================================================================== */
+:root{--mg:#ff5fa2;--cy:#5ef2e1;--yl:#ffe08a;--or:#ffb38a;--vi:#b48cff;--inkk:#0a0716;
+ --hard:0 10px 28px -12px rgba(8,4,24,.9),0 0 0 1px rgba(255,255,255,.04) inset;--r:16px}
+body,body[data-theme]{--bg:#0e0b1f;--sf:rgba(32,26,62,.78);--sf2:rgba(48,38,88,.82);--ln:rgba(180,140,255,.18);--ink:#f7f1ff;--mute:#b9b0d9;
+ --acc:var(--yl);--acc2:var(--mg);--on:#1a1030;--good:#7cf5c4;--bad:#ff7a93}
+body[data-theme=star]{--acc:var(--cy);--on:#06121a}body[data-theme=superstar]{--acc:var(--mg);--on:#fff}body[data-theme=hof]{--acc:var(--yl)}
+body[data-theme=colhub]{--acc:var(--cy);--on:#06121a}
+/* sky: dusk gradient, soft blooms, fine grain; the brick wall only whispers */
+body:before{background:
+  radial-gradient(55% 35% at 85% 0%,rgba(255,95,162,.26),transparent 70%),
+  radial-gradient(60% 40% at 0% 30%,rgba(180,140,255,.22),transparent 70%),
+  radial-gradient(70% 45% at 100% 100%,rgba(94,242,225,.16),transparent 70%),
+  radial-gradient(circle,rgba(255,255,255,.045) 1px,transparent 1.6px) 0 0/8px 8px,
+  url(street/wall.svg) 0 0/112px 56px,
+  linear-gradient(180deg,#171236 0%,#0e0b1f 55%,#0a0817 100%)}
+body:after{opacity:.38}
+html:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:.07;mix-blend-mode:overlay;background:url(street/grain.svg) 0 0/180px 180px;transform:translateZ(0)}
+/* type */
+h1,h2{text-shadow:-1.5px 0 rgba(94,242,225,.75),1.5px 1px rgba(255,95,162,.8);letter-spacing:.015em}
+.top h2:after{opacity:.85}
+.kick,.r3hl{color:var(--vi)!important}
+/* panels: glass with a fine ink line and a soft lift; stickers removed */
+.card,.pc,.reel,.hm-resume,.opt,.offer,.ocard{border:1.5px solid rgba(10,7,22,.9)!important;border-radius:var(--r)!important;
+ box-shadow:0 12px 30px -14px rgba(6,3,20,.95),inset 0 1px 0 rgba(255,255,255,.07)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.card,.card:nth-child(even){background:url(street/cardtag.svg) no-repeat right -12px top 4px/140px auto,linear-gradient(155deg,rgba(54,42,98,.85) 0%,rgba(30,24,58,.9) 60%,rgba(26,20,50,.92) 100%)!important}
+.card:nth-child(even){background:url(street/cardtag.svg) no-repeat left -22px bottom 2px/140px auto,linear-gradient(155deg,rgba(54,42,98,.85) 0%,rgba(30,24,58,.9) 60%,rgba(26,20,50,.92) 100%)!important}
+.card:before,.card:nth-child(3n+2):after{display:none}
+.opt.on{box-shadow:0 0 0 2px var(--acc) inset,0 10px 26px -12px var(--acc)!important;background:linear-gradient(155deg,rgba(70,54,124,.9),rgba(38,30,72,.92))}
+.ocard{background:linear-gradient(100deg,color-mix(in srgb,var(--oc) 26%,rgba(30,24,58,.92)) 0%,rgba(30,24,58,.92) 55%)!important}
+.ocard.on{box-shadow:0 0 0 2px var(--yl) inset,0 14px 30px -14px var(--oc)!important}
+.ohero{background:radial-gradient(circle,rgba(255,255,255,.1) 1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(135deg,#ff5fa2 0%,#b48cff 60%,#7b8cff 100%)!important;
+ border:1.5px solid rgba(10,7,22,.9)!important;box-shadow:0 14px 34px -14px rgba(255,95,162,.6)!important}
+/* buttons: pill-ish, gradient primary with a soft glow; drips kept as the signature */
+.btn{border:1.5px solid rgba(10,7,22,.95)!important;border-radius:14px;box-shadow:0 8px 20px -12px rgba(0,0,0,.9);background:rgba(48,38,88,.85)}
+.btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 88%,#fff),var(--acc))!important;box-shadow:0 10px 26px -10px var(--acc),inset 0 1px 0 rgba(255,255,255,.5)!important}
+.osign{box-shadow:0 10px 26px -10px var(--oc),inset 0 1px 0 rgba(255,255,255,.4)!important}
+.btn:active:not(:disabled){transform:translateY(2px) scale(.99);box-shadow:none}
+.segc,.inp{border:1.5px solid rgba(10,7,22,.9);border-radius:12px;background:rgba(14,10,32,.7)}
+.segc button.on{background:linear-gradient(135deg,var(--mg),var(--vi));box-shadow:none}
+/* hero */
+.hm-art{border:1.5px solid rgba(10,7,22,.95)!important;border-radius:22px!important;box-shadow:0 18px 40px -16px rgba(255,95,162,.55),0 0 0 1px rgba(255,255,255,.05) inset!important}
+.hm-title h1{text-shadow:-2px 0 rgba(94,242,225,.85),2px 2px rgba(255,95,162,.9),0 10px 30px rgba(180,140,255,.45)!important}
+.top:has(h2):before{opacity:.75}
+.actions{background:linear-gradient(to top,#0e0b1f 50%,rgba(14,10,31,0))}
+.top:has(h2):before{opacity:.45}
+.hm:after{opacity:.6}
