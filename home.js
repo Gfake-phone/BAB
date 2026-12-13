@@ -129,7 +129,7 @@ function streetSVG(){
  </g>
  <g transform="translate(36 0)"><rect x="-1.6" y="64" width="3.2" height="120" fill="#0b0716"/><path d="M0 66 Q0 56 12 56 H22" stroke="#0b0716" stroke-width="3.2" fill="none"/><rect x="18" y="55" width="10" height="4" rx="2" fill="#ffe9a8"/><path class="lampc" d="M23 59 L-30 186 L80 186Z" fill="url(#lamp)"/></g>
  <g transform="translate(180 0)"><rect x="-2" y="132" width="4" height="56" fill="#0b0716"/><rect x="-22" y="104" width="44" height="30" rx="2" fill="#f4f0ff" stroke="#0b0716" stroke-width="2.4"/><rect x="-8" y="116" width="16" height="12" fill="none" stroke="#ff2e88" stroke-width="2"/><ellipse cx="0" cy="134" rx="10" ry="2.6" fill="none" stroke="#ff8a3d" stroke-width="2.2"/><path class="net" d="M-9 135 L-6 147 M-3 136 L-2 148 M3 136 L2 148 M9 135 L6 147 M-7 141 H7" stroke="#e8e4ff" stroke-width=".9"/></g>
- <path class="trail" d="M120 150 Q140 112 168 120" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2 4" opacity=".7"/><g class="bb"><circle cx="114" cy="156" r="9" fill="#ff8a3d" stroke="#0b0716" stroke-width="2"/><path d="M105 156h18M114 147v18M107.5 149.5q6.5 6.5 0 13M120.5 149.5q-6.5 6.5 0 13" stroke="#0b0716" stroke-width="1.3" fill="none"/><circle cx="112" cy="156" r="9" fill="none" stroke="#21e6ff" stroke-width="1.2" opacity=".8"/></g>
+ <g class="bb"><circle cx="114" cy="156" r="5.2" fill="#ff8a3d" stroke="#07050f" stroke-width="1.5"/><path d="M108.8 156h10.4M114 150.8v10.4" stroke="#07050f" stroke-width="1" fill="none"/></g><g class="fig"></g>
  <g class="pow" transform="translate(222 96)"><g class="powi"><path d="M0-30L8-12L28-20L16-2L34 8L12 10L14 32L0 16L-14 32L-12 10L-34 8L-16-2L-28-20L-8-12Z" fill="#ffd23f" stroke="#07050f" stroke-width="2.4" stroke-linejoin="round"/><text y="6" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="13" fill="#ff2e88" stroke="#07050f" stroke-width="2.6" paint-order="stroke" transform="rotate(-10)">SWISH!</text></g></g>
  <g fill="#0b0716"><path d="M0 250V230Q20 214 40 230V250Z"/><path d="M320 250V226Q342 210 360 222V250Z"/></g>
  <text x="300" y="214" font-family="Impact,'Arial Black',sans-serif" font-size="15" fill="#ffd23f" stroke="#0b0716" stroke-width="3" paint-order="stroke" transform="rotate(-8 300 214)" text-anchor="middle">NYC</text>
@@ -149,9 +149,93 @@ function hmIntro(){
  function f(now){const el=(now-T0)/1000;if(!document.body.contains(sv))return;
   if(gcr){const k=Math.min(1,Math.max(0,(el-.7)/.6));gcr.setAttribute('width',(200*E(k)).toFixed(1))}
   const bt=(el-.85)/1.05;
-  if(ball){if(bt<0)ball.style.opacity='0';else if(bt<1){ball.style.opacity='1';const sg=seg.find(x=>bt>=x[0]&&bt<=x[1]),[x,y]=sg[2]((bt-sg[0])/(sg[1]-sg[0]));ball.setAttribute('transform',`translate(${(x-H[0]).toFixed(1)} ${(y-H[1]).toFixed(1)}) rotate(${(bt*540).toFixed(0)} ${H[0]} ${H[1]})`)}
+  if(bt>=.6&&!sv.__loop){if(ball)ball.style.display='none';hoopLoop(sv,true)}
+  if(ball&&!sv.__loop){if(bt<0)ball.style.opacity='0';else if(bt<1){ball.style.opacity='1';const sg=seg.find(x=>bt>=x[0]&&bt<=x[1]),[x,y]=sg[2]((bt-sg[0])/(sg[1]-sg[0]));ball.setAttribute('transform',`translate(${(x-H[0]).toFixed(1)} ${(y-H[1]).toFixed(1)}) rotate(${(bt*540).toFixed(0)} ${H[0]} ${H[1]})`)}
    else{ball.removeAttribute('transform');ball.style.opacity=''}}
   if(!swished&&bt>=.5){swished=1;pow&&pow.classList.add('go');net&&net.classList.add('go');try{if(SND.ctx&&SND.ctx.state==='running')snd('swish')}catch(e){}}
   if(el<2.2)requestAnimationFrame(f);else hm.classList.remove('intro'),hm.classList.add('introDone')}
  requestAnimationFrame(f)}
-(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);if(ui.screen==='home'&&!ui.sets)setTimeout(hmIntro,0);return o}})();
+(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);if(ui.screen==='home'&&!ui.sets)setTimeout(()=>{hmIntro();const sv=document.querySelector('.hm-art .court.street');if(sv&&!sv.__loop&&!document.querySelector('.hm.intro')){const b=sv.querySelector('.bb');if(b)b.style.display='none';hoopLoop(sv,false)}},0);return o}})();
+
+/* ---- 2D street baller on the home scene: dribbles to a spot, shoots, chases the ball, repeats ---- */
+function hoopLoop(sv,fromIntro){
+ if(sv.__loop)return;sv.__loop=1;const NS='http://www.w3.org/2000/svg',g=sv.querySelector('.fig');if(!g)return;
+ const mk=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);g.appendChild(e);return e};
+ const shF=mk('ellipse',{fill:'#000',opacity:'.4'}),shB=mk('ellipse',{fill:'#000',opacity:'.35'});
+ const L=(c,w)=>mk('path',{fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'});
+ const bLi=L('#07050f',5),bL=L('#c41f68',3),bAi=L('#07050f',4.4),bA=L('#6a3f27',2.8),
+  tI=L('#07050f',9),tJ=L('#ffd23f',6.4),num=mk('text',{'font-family':'Impact,Arial Black,sans-serif','text-anchor':'middle',fill:'#ff2e88'}),
+  fLi=L('#07050f',5),fL=L('#ff2e88',3),fSh=L('#8a5636',3),bSh=L('#6a3f27',3),shoeB=mk('ellipse',{fill:'#e8e4ff',stroke:'#07050f','stroke-width':1.2}),shoeF=mk('ellipse',{fill:'#fff',stroke:'#07050f','stroke-width':1.2}),
+  head=mk('circle',{fill:'#8a5636',stroke:'#07050f','stroke-width':1.6}),band=L('#21e6ff',1.8),fAi=L('#07050f',4.4),fA=L('#8a5636',2.8);
+ num.textContent='23';
+ const ball=mk('g',{}),bc=document.createElementNS(NS,'circle'),bs=document.createElementNS(NS,'path');
+ bc.setAttribute('fill','#ff8a3d');bc.setAttribute('stroke','#07050f');bs.setAttribute('stroke','#07050f');bs.setAttribute('fill','none');ball.appendChild(bc);ball.appendChild(bs);
+ const net=sv.querySelector('.net'),pow=sv.querySelector('.pow'),RIM=[180,128],GB=199;
+ const SP=[[96,207],[262,204],[134,197],[238,212],[178,215],[110,194],[250,196]];let si=0;
+ const sc=y=>.98+(y-195)/25*.2,lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),E=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+ const F={x:fromIntro?-24:SP[0][0],y:fromIntro?206:SP[0][1],dir:1,ph:0};
+ const B={x:180,y:150,gy:GB,vx:0,vy:70,held:!fromIntro,rot:0};
+ let st=fromIntro?'chase':'gather',t=0,shot=null,last=performance.now(),shots=0;
+ const pose={legs:[.08,.05,-.08,-.03],arms:[.15,.35,-.1,.1],lean:.05,up:0};
+ function joints(P,s){const d=F.dir,seg=(o,a,l)=>[o[0]+Math.sin(a)*l*s*d,o[1]+Math.cos(a)*l*s];
+  const [t1,s1,t2,s2]=P.legs,ext=Math.max(9*Math.cos(t1)+9*Math.cos(s1),9*Math.cos(t2)+9*Math.cos(s2));
+  const hip=[F.x,F.y-ext*s-P.up*s],k1=seg(hip,t1,9),f1=seg(k1,s1,9),k2=seg(hip,t2,9),f2=seg(k2,s2,9);
+  const sh=[hip[0]+Math.sin(P.lean)*12*s*d,hip[1]-Math.cos(P.lean)*12*s],neck=[hip[0]+Math.sin(P.lean)*14*s*d,hip[1]-Math.cos(P.lean)*14*s],hd=[hip[0]+Math.sin(P.lean)*19*s*d,hip[1]-Math.cos(P.lean)*19*s];
+  const [u1,a1,u2,a2]=P.arms,e1=seg(sh,u1,7),h1=seg(e1,a1,7),e2=seg(sh,u2,7),h2=seg(e2,a2,7);return{hip,k1,f1,k2,f2,sh,neck,hd,e1,h1,e2,h2}}
+ const pd=(...p)=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
+ function draw(){const s=sc(F.y),J=joints(pose,s);
+  shF.setAttribute('cx',F.x);shF.setAttribute('cy',F.y+1);shF.setAttribute('rx',8*s*(1-pose.up/30));shF.setAttribute('ry',2.2*s);
+  // back leg/arm = second pair; front = first pair
+  bLi.setAttribute('d',pd(J.hip,J.k2));bL.setAttribute('d',pd(J.hip,J.k2));bSh.setAttribute('d',pd(J.k2,J.f2));
+  bAi.setAttribute('d',pd(J.sh,J.e2,J.h2));bA.setAttribute('d',pd(J.sh,J.e2,J.h2));
+  tI.setAttribute('d',pd(J.hip,J.neck));tJ.setAttribute('d',pd(J.hip,J.neck));
+  const mid=[(J.hip[0]+J.neck[0])/2,(J.hip[1]+J.neck[1])/2+1.6*s];num.setAttribute('x',mid[0]);num.setAttribute('y',mid[1]);num.setAttribute('font-size',5*s);
+  fLi.setAttribute('d',pd(J.hip,J.k1,J.f1));fL.setAttribute('d',pd(J.hip,J.k1));fSh.setAttribute('d',pd(J.k1,J.f1));
+  [[shoeB,J.f2],[shoeF,J.f1]].forEach(([e,f])=>{e.setAttribute('cx',f[0]+1.6*s*F.dir);e.setAttribute('cy',f[1]);e.setAttribute('rx',3.2*s);e.setAttribute('ry',1.7*s)});
+  head.setAttribute('cx',J.hd[0]);head.setAttribute('cy',J.hd[1]);head.setAttribute('r',4.4*s);
+  band.setAttribute('d',pd([J.hd[0]-4.2*s,J.hd[1]-1.6*s],[J.hd[0]+4.2*s,J.hd[1]-1.6*s]));
+  fAi.setAttribute('d',pd(J.sh,J.e1,J.h1));fA.setAttribute('d',pd(J.sh,J.e1,J.h1));
+  ['stroke-width'].forEach(()=>{[[bLi,5],[bL,3],[bAi,4.4],[bA,2.8],[tI,9],[tJ,6.4],[fLi,5],[fL,3],[fSh,3],[bSh,3],[fAi,4.4],[fA,2.8]].forEach(([e,w])=>e.setAttribute('stroke-width',(w*s).toFixed(2)))});
+  return J}
+ function drawBall(){const s=sc(B.gy),r=4.4*s;bc.setAttribute('cx',B.x);bc.setAttribute('cy',B.y);bc.setAttribute('r',r);bc.setAttribute('stroke-width',1.3*s);
+  const a=B.rot,c=Math.cos(a)*r,sn=Math.sin(a)*r;bs.setAttribute('d',`M${B.x-c} ${B.y-sn}L${B.x+c} ${B.y+sn}M${B.x+sn} ${B.y-c}L${B.x-sn} ${B.y+c}`);bs.setAttribute('stroke-width',.9*s);
+  const h=B.held?0:cl(1-(B.gy-B.y)/80,.15,1);shB.setAttribute('cx',B.x);shB.setAttribute('cy',B.gy+1.5);shB.setAttribute('rx',r*1.1*h);shB.setAttribute('ry',r*.35*h)}
+ const P=(o)=>Object.assign(pose,o);
+ function stand(){P({legs:[.1,.04,-.1,-.04],arms:[.2,.45,-.12,.15],lean:.06,up:0})}
+ function run(dt,v,dribble){F.ph+=dt*v*.16;const p=F.ph,sp=Math.sin(p);
+  P({legs:[.6*sp,.6*sp-.8*Math.max(0,Math.sin(p+1.7)),-.6*sp,-.6*sp-.8*Math.max(0,Math.sin(p+1.7+Math.PI))],
+   arms:dribble?[.45,.75,.5*sp,.5*sp+.5]:[-.6*sp,-.6*sp+.9,.6*sp,.6*sp+.9],lean:.22,up:Math.abs(Math.cos(p))*1.4})}
+ function crouch(c){P({legs:[.95*c,-.55*c,.75*c,-.7*c],arms:[.25+.6*c,.45+.7*c,.1+.5*c,.3+.6*c],lean:.06+.4*c,up:0})}
+ function step(dt){t+=dt;const s=sc(F.y);
+  if(st==='toSpot'){const T=SP[si],dx=T[0]-F.x,dy=T[1]-F.y,d=Math.hypot(dx,dy),v=52;if(Math.abs(dx)>1)F.dir=Math.sign(dx);
+   if(d<1.5){F.x=T[0];F.y=T[1];st='gather';t=0}else{const m=Math.min(d,v*dt);F.x+=dx/d*m;F.y+=dy/d*m}
+   run(dt,v,1);const J=joints(pose,s),ph=(t*2.6)%1,bh=Math.abs(Math.cos(ph*Math.PI));B.gy=F.y;B.x=J.h1[0]+2*s*F.dir;B.y=lerp(F.y-4.4*s,J.h1[1]+4*s,bh);B.rot+=dt*6;B.held=1}
+  else if(st==='gather'){F.dir=Math.sign(RIM[0]-F.x)||1;const c=Math.min(1,t/.32);crouch(E(c));const J=joints(pose,s);B.gy=F.y;B.x=lerp(B.x,J.h1[0]+3*s*F.dir,.35);B.y=lerp(B.y,J.h1[1]-3*s,.35);B.held=1;if(t>=.32){st='jump';t=0}}
+  else if(st==='jump'){const k=Math.min(1,t/.3),e=E(k);P({legs:[lerp(.95,.05,e),lerp(-.55,0,e),lerp(.75,-.1,e),lerp(-.7,-.25,e)],arms:[lerp(.85,2.75,e),lerp(1.15,2.95,e),lerp(.6,2.55,e),lerp(.9,2.8,e)],lean:lerp(.46,-.05,e),up:9*Math.sin(k*Math.PI/2)});
+   const J=joints(pose,s);B.x=J.h1[0];B.y=J.h1[1]-4*s;B.gy=F.y;
+   if(k>=1){st='flight';t=0;const p0=[B.x,B.y],apex=Math.min(p0[1],RIM[1])-46-Math.abs(p0[0]-RIM[0])*.12;shot={p0,c:[(p0[0]+RIM[0])/2,apex*2-(p0[1]+RIM[1])/2],T:.85,gy0:F.y};B.held=0;shots++}}
+  else if(st==='flight'||st==='net'||st==='fall'){
+   // the player lands and follows through, then watches
+   const lt=st==='flight'?t:9;if(lt<.35){const k=lt/.35;P({legs:[lerp(.05,.2,k),lerp(0,-.1,k),lerp(-.1,.15,k),lerp(-.25,-.15,k)],arms:[2.75,lerp(2.95,2.2,Math.min(1,k*2)),2.55,2.6],lean:-.05,up:9*Math.cos(k*Math.PI/2)})}else if(st==='flight'){P({arms:[lerp(2.75,.2,Math.min(1,(lt-.35)/.4)),lerp(2.2,.45,Math.min(1,(lt-.35)/.4)),lerp(2.55,-.1,Math.min(1,(lt-.35)/.4)),lerp(2.6,.15,Math.min(1,(lt-.35)/.4))],legs:[.1,.04,-.1,-.04],up:0,lean:.06})}
+   if(st==='flight'){const k=Math.min(1,t/shot.T),q=(a,b,c)=>(1-k)*(1-k)*a+2*(1-k)*k*b+k*k*c;B.x=q(shot.p0[0],shot.c[0],RIM[0]);B.y=q(shot.p0[1],shot.c[1],RIM[1]);B.gy=lerp(shot.gy0,GB,k);B.rot+=dt*9;
+    if(k>=1){st='net';t=0;if(net){net.classList.remove('go');void net.getBBox();net.classList.add('go')}
+     if(pow&&shots%3===0){pow.classList.remove('go');void pow.getBBox();pow.classList.add('go')}
+     try{if(SND.ctx&&SND.ctx.state==='running')snd('swish',.6)}catch(e){}}}
+   else if(st==='net'){B.x=RIM[0];B.y=RIM[1]+t/.18*22;B.gy=GB;if(t>=.18){st='fall';t=0;B.vy=80;B.vx=(Math.random()<.5?-1:1)*(28+Math.random()*40)}}
+   else{ballPhys(dt);if(B.y>=B.gy-.5&&t>.05){st='chase';t=0}}}
+  else if(st==='chase'){ballPhys(dt);const tx=B.x,ty=B.gy+2,dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy),v=95;if(Math.abs(dx)>1)F.dir=Math.sign(dx);
+   if(d<3&&B.rest){st='pick';t=0;stand()}else if(d<3){stand()}else{const m=Math.min(d,v*dt);F.x+=dx/d*m;F.y+=dy/d*m;run(dt,v,0)}}
+  else if(st==='pick'){const k=Math.min(1,t/.5),c=Math.sin(k*Math.PI);crouch(c*.9);const J=joints(pose,sc(F.y));
+   if(k>.45){B.held=1;B.x=lerp(B.x,J.h1[0]+2*s*F.dir,.4);B.y=lerp(B.y,J.h1[1]+2*s,.4)}if(k>=1){si=(si+1)%SP.length;st='toSpot';t=0}}
+ }
+ function ballPhys(dt){if(B.rest)return;B.vy+=520*dt;B.y+=B.vy*dt;B.x+=B.vx*dt;B.rot+=B.vx*dt*.25;
+  if(B.x<14||B.x>346){B.vx*=-.6;B.x=cl(B.x,14,346)}
+  if(B.y>=B.gy){B.y=B.gy-0;if(B.vy>60){B.vy*=-.55;B.vx*=.85}else{B.vy=0;B.vx*=Math.pow(.2,dt);if(Math.abs(B.vx)<4){B.vx=0;B.rest=1}}}
+  B.y=Math.min(B.y,B.gy)}
+ function frame(now){if(!document.body.contains(sv))return;const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(st!=='chase'&&st!=='fall')B.rest=0;step(dt);draw();drawBall();
+  // ball in front of the player except while it sits in the hoop
+  requestAnimationFrame(frame)}
+ if(document.body.classList.contains('noanim')){stand();const J=draw();B.held=1;B.gy=F.y;B.x=J.h1[0]+3;B.y=J.h1[1]+2;drawBall();return}
+ if(!fromIntro){stand()}
+ requestAnimationFrame(frame)}

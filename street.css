@@ -74,7 +74,7 @@ h2{font-size:28px;line-height:1}
 /* home hero */
 .hm-art{border:2.5px solid var(--inkk)!important;border-radius:16px!important;box-shadow:5px 5px 0 var(--mg),5px 5px 0 2.5px var(--inkk)!important}
 .hm-art:after{background:linear-gradient(180deg,rgba(13,10,28,0) 60%,rgba(13,10,28,.85) 92%,#0d0a1c)!important}
-.hm-art .bb{animation:stBall 2.6s ease-in-out infinite;transform-origin:114px 156px}
+.hm-art .bb{animation:none}
 @keyframes stBall{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-8px)}}
 .hm-gear{border:2px solid var(--inkk)!important;background:rgba(13,10,28,.7)!important;box-shadow:2px 2px 0 var(--inkk)}
 .hm-title h1{font:900 54px/.95 var(--disp)!important;color:#fff4e6!important;
@@ -166,7 +166,6 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 
 .hm.intro .hm-art .bb{animation:none}
 .hm.intro .hm-art .trail{opacity:0}
-.hm.introDone .hm-art .trail{animation:fadeIn .4s both}
 .hm.intro .hm-art{animation:slam .55s cubic-bezier(.2,1.5,.45,1) both}
 .hm.intro .hm-art:before{content:"";position:absolute;inset:0;z-index:3;background:#fff;pointer-events:none;animation:flash .45s .12s ease-out both}
 @keyframes slam{0%{transform:scale(1.22) rotate(-4deg);opacity:0}60%{opacity:1}100%{transform:none}}
