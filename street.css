@@ -204,3 +204,15 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 .hm.intro .btn.pri:after{transform-origin:top;animation:dripD .6s 1.7s ease-in both}
 .hm.intro .foot{animation:fadeIn .5s 1.8s both}
 body.noanim .hm.intro *{animation:none!important}
+
+/* ===== performance ===== */
+/* the animated player/ball live in their own transparent layer above the patterned scene */
+.hm-art .streetfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform}
+.hm-art .court.street{transform:translateZ(0)}
+/* fixed wall/graffiti layers: rasterised once, composited on scroll */
+body:before,body:after{transform:translateZ(0);will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+/* minigames: solid backdrop (no live blur) and the page behind stops painting */
+#mg{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0b0818!important}
+body.mgon #app,body.mgon .actions,body.mgon .homefab{visibility:hidden}
+body.mgon:before,body.mgon:after{display:none}
+.homefab,.hm-gear{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

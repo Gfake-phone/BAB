@@ -314,7 +314,7 @@ function drawBg(c,now){const T=FX.tex,hy=now-FX.hype<2.6?Math.round(Math.abs(Mat
  for(const s of[-1,1]){texGrid(c,T.crowd,[s*11,.95,-3.7],[0,0,24.7],[s*5.8,7.55,0],4,2,2,1,0,hy);fillP([[s*10.95,0,-3.7],[s*10.95,0,21],[s*10.95,.95,21],[s*10.95,.95,-3.7]],'#0b0e16')}
  fillP([[-14,0,-3.72],[14,0,-3.72],[14,.95,-3.72],[-14,.95,-3.72]],'#0b0e16');
  texGrid(c,T.floor,[-11,0,-4],[22,0,0],[0,0,24],8,12)}
-function bgLayer(now){const W=G3.W,H=G3.H,d=G3.d||1,cm=G3.cam,hyp=now-FX.hype<2.6,k=[cm.p.map(x=>x.toFixed(3)),cm.f.map(x=>x.toFixed(4)),W,H,hyp?now:0].join();
+function bgLayer(now){const W=G3.W,H=G3.H,d=G3.d||1,cm=G3.cam,hyp=now-FX.hype<2.6,k=[cm.p.map(x=>x.toFixed(3)),cm.f.map(x=>x.toFixed(4)),W,H,hyp&&!FX.lo?now:0].join();
  if(!FX.bg||FX.bg.width!==G3.cv.width||FX.bg.height!==G3.cv.height){FX.bg=document.createElement('canvas');FX.bg.width=G3.cv.width;FX.bg.height=G3.cv.height;FX.bgKey=''}
  if(FX.bgKey!==k){const bc=FX.bg.getContext('2d'),main=G3.ctx;bc.setTransform(d,0,0,d,0,0);G3.ctx=bc;try{drawBg(bc,now)}finally{G3.ctx=main}FX.bgKey=k}
  const c=G3.ctx;c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(FX.bg,0,0);c.restore()}
@@ -357,7 +357,7 @@ function drawCone2(k){const s=scr([k.x,0,k.z]);if(!s)return;const r=.2*G3.F/s[2]
 function drawParts2(){const c=G3.ctx;if(!FX.parts.length)return;c.save();
  FX.parts.forEach(q=>{if(q.k!=='conf')return;const s=scr(q.p);if(!s)return;const z=q.s*G3.F/s[2],f=1-q.t/q.L;c.globalAlpha=Math.min(1,f*3);c.fillStyle=q.c;c.save();c.translate(s[0],s[1]);c.rotate(q.r);c.scale(1,Math.abs(Math.cos(q.r*1.7))+.15);c.fillRect(-z/2,-z*.3,z,z*.6);c.restore()});
  c.globalCompositeOperation='lighter';FX.parts.forEach(q=>{if(q.k==='conf')return;const s=scr(q.p);if(!s)return;const f=1-q.t/q.L,z=q.s*(.6+f)*G3.F/s[2]*1.6;
-  const g=c.createRadialGradient(s[0],s[1],0,s[0],s[1],z);g.addColorStop(0,q.c);g.addColorStop(1,'rgba(255,200,120,0)');c.globalAlpha=f;c.fillStyle=g;c.fillRect(s[0]-z,s[1]-z,z*2,z*2)});c.restore()}
+  c.globalAlpha=f;c.drawImage(glowSpr(q.c),s[0]-z,s[1]-z,z*2,z*2)});c.restore()}
 
 /* ---------- the frame ---------- */
 function g3render2(){const sc=G3.sc,c=G3.ctx,W=G3.W,H=G3.H;if(!sc||!c)return;buildTex2();
@@ -371,8 +371,8 @@ function g3render2(){const sc=G3.sc,c=G3.ctx,W=G3.W,H=G3.H;if(!sc||!c)return;bui
  if(sc.fin!=null){c.setLineDash([10,7]);strokeL([[-7.5,.01,sc.fin],[7.5,.01,sc.fin]],'#ffffff',3);c.setLineDash([])}
  const vis=sc.pl.filter(p=>!p.hide);
  /* mirror images on the glossy floor */
- vis.forEach(p=>drawPl2(p,now,true));if(b.show&&b.p[1]<2.2)drawBall2(b.p,b.money,true);
- floorGloss();
+ if(!FX.lo2){vis.forEach(p=>drawPl2(p,now,true));if(b.show&&b.p[1]<2.2)drawBall2(b.p,b.money,true)}
+ if(!FX.lo)floorGloss();
  sc.rings.forEach(r=>{const k=.6+.4*Math.sin(now*7);c.save();c.shadowColor=r.col||'#7af0a8';c.shadowBlur=10;strokeL(arc3(r.x,r.z,r.r||.55,0,Math.PI*2,28,.02),r.col||'#7af0a8',3+k);c.restore()});
  /* shadows */
  vis.forEach(p=>{const k=Math.max(.25,1-p.y/1.8),a=(p.a==null?1:p.a);blob(p.x,p.z,.5,.42*k*a);if(p.y<.15){const st=pstate(p,now),u=p.h/230,P=PZn(st.v,st.view);
@@ -395,7 +395,7 @@ function g3render2(){const sc=G3.sc,c=G3.ctx,W=G3.W,H=G3.H;if(!sc||!c)return;bui
  if(!FX.ov||FX.ov.width!==W||FX.ov.height!==H){FX.ov=document.createElement('canvas');FX.ov.width=W;FX.ov.height=H;const o=FX.ov.getContext('2d');
   const top=o.createLinearGradient(0,0,0,H*.5);top.addColorStop(0,'rgba(0,0,0,.35)');top.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=top;o.fillRect(0,0,W,H*.5);
   const vg=o.createRadialGradient(W/2,H*.48,H*.3,W/2,H*.5,W*.78);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');o.fillStyle=vg;o.fillRect(0,0,W,H)}
- c.save();c.globalCompositeOperation='lighter';const sp=scr([0,0,5.5]);if(sp){const g=c.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],W*.7);g.addColorStop(0,'rgba(255,236,200,.07)');g.addColorStop(1,'rgba(255,236,200,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}c.restore();
+ if(!FX.lo){c.save();c.globalCompositeOperation='lighter';const sp=scr([0,0,5.5]);if(sp){const g=c.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],W*.7);g.addColorStop(0,'rgba(255,236,200,.07)');g.addColorStop(1,'rgba(255,236,200,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}c.restore()}
  c.drawImage(FX.ov,0,0)}
 
 /* ---------- hooks into the minigames ---------- */
@@ -405,3 +405,7 @@ g3init=function(){const cv=document.getElementById('cv3');if(!cv)return;const w=
  Object.assign(G3,{cv,ctx:c,W:w,H:h,F:w*.74,d});FX.parts=[];FX.prevBall=null;FX.netT=-9;FX.rimT=-9;FX.shake={t:-9,a:0};FX.t0=0;FX.bgKey='';if(!G3.raf)g3loop()};
 g3render=function(){try{g3render2()}catch(e){console.error(e)}};
 shotFlight=function(me,hit,per,done){return shotPhys(me,hit,per,done)};
+
+/* ---------- performance: glow sprites + automatic quality governor ---------- */
+function glowSpr(col){let k=FX.spr.get(col);if(k)return k;k=document.createElement('canvas');k.width=k.height=64;const o=k.getContext('2d'),g=o.createRadialGradient(32,32,0,32,32,32);
+ g.addColorStop(0,col);g.addColorStop(1,'rgba(255,200,120,0)');o.fillStyle=g;o.fillRect(0,0,64,64);FX.spr.set(col,k);return k}

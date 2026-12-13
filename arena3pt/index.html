@@ -505,9 +505,9 @@ SLOTS.arena.build = () => {
    SCENA
    ============================================================ */
 const stage = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
@@ -519,7 +519,7 @@ const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
 scene.add(new THREE.HemisphereLight(0xe4ecff, 0x6a5238, 1.0));
 const dl = new THREE.DirectionalLight(0xfff1dc, 2.4);
 dl.position.set(-5, 20, 9); dl.target.position.set(0, 0, 4); scene.add(dl.target); dl.castShadow = true;
-dl.shadow.mapSize.set(2048,2048);
+dl.shadow.mapSize.set(1024,1024);
 Object.assign(dl.shadow.camera, {left:-15, right:15, top:15, bottom:-15, near:1, far:50});
 dl.shadow.camera.updateProjectionMatrix?.(); dl.shadow.bias = -0.0004; dl.shadow.normalBias = 0.02;
 scene.add(dl);
@@ -1340,8 +1340,16 @@ function frame(now){
   const sway = S.phase === 'menu' ? Math.sin(now/2600)*0.7 : 0;
   camera.position.set(camPos.x + sway + FX.sx, camPos.y + FX.sy, camPos.z); camera.lookAt(camLook); camera.updateMatrixWorld(); updateRing();
   renderer.render(scene, camera);
+  /* quality governor: if frames keep running long, drop resolution, then shadows (remembered for next time) */
+  if (dt > 0 && dt < 0.2){ QG.f.push(dt); if (QG.f.length >= 60){ QG.f.sort((a,b)=>a-b); const med = QG.f[30]; QG.f = [];
+    if (med > 0.0215 && QG.lv < 2){ QG.lv++; try{ localStorage.setItem('hb_arena_q', QG.lv); }catch(e){} QG.apply(); } } }
   requestAnimationFrame(frame);
 }
+const QG = {f:[], lv:(()=>{ try{ return +localStorage.getItem('hb_arena_q') || 0; }catch(e){ return 0; } })(),
+  apply(){ renderer.setPixelRatio(this.lv >= 1 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    if (this.lv >= 2 && renderer.shadowMap.enabled){ renderer.shadowMap.enabled = false; scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); }); }
+    const W = stage.clientWidth || innerWidth, H = stage.clientHeight || innerHeight; renderer.setSize(W, H, false); } };
+if (QG.lv) QG.apply();
 requestAnimationFrame(frame);
 </script>
 </body>

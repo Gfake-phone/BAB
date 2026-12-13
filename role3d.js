@@ -364,7 +364,7 @@ async function r3Mount(){const bgb=document.querySelector('#r3v[data-bg]'),box0=
  try{if(!R3.three)R3.three=await import('./arena3pt/three.module.min.js');const THREE=R3.three;
   if(keep&&!document.getElementById('r3load'))box.insertAdjacentHTML('afterbegin',`<div class="r3load" id="r3load">${R3L('Cambio i capelli…','Changing the hair…')}</div>`);
   const M=hs?await r3Bald(k):await r3Geom(k),HM=hs?await r3Hair(hs,k):null;if(!document.body.contains(box)||r3HairPick()!==hs||r3Pick()!==k||vk!==k+'|'+r3TonePick()+'|'+hs)return;const ld2=document.getElementById('r3load');ld2&&ld2.remove();
-  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;box.prepend(r.domElement);
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});r.setPixelRatio(Math.min(1.6,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;box.prepend(r.domElement);
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff6e8,0x2a3a30,1.35));const kl=new THREE.DirectionalLight(0xffffff,2.4);kl.position.set(1.6,3,2.6);sc.add(kl);const rl=new THREE.DirectionalLight(0xbfd8ff,1.1);rl.position.set(-2.2,2,-2);sc.add(rl);
   const fl=new THREE.Mesh(new THREE.CircleGeometry(.75,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28}));fl.rotation.x=-Math.PI/2;sc.add(fl);
   const H=ROLES[myRole()].h/100,s=H/M.h;if(hs){const sc0=HM.scalp;M.skin.copy(sc0?new THREE.Color().setRGB(sc0[0]/255,sc0[1]/255,sc0[2]/255,THREE.SRGBColorSpace):(()=>{const t=r3Tint(M.HD.sk,k);return new THREE.Color().setRGB(t[0]/255,t[1]/255,t[2]/255,THREE.SRGBColorSpace)})())}
@@ -388,7 +388,11 @@ async function r3Mount(){const bgb=document.querySelector('#r3v[data-bg]'),box0=
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2){pd=0;pm=null}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('wheel',e=>{e.preventDefault();r3Zoom(e.deltaY<0?1:-1)},{passive:false});
   const loop=now=>{const dt=Math.min(.05,(now-v.last)/1000);v.last=now;v.idle+=dt;if(v.idle>2.5&&!v.free&&!document.body.classList.contains('noanim'))v.yaw+=dt*.35;
-   pivot.rotation.y=v.yaw;const dist=4.2/v.zoom,t=v.tg,cp=Math.cos(v.pitch),sp=Math.sin(v.pitch);cam.position.set(t[0],t[1]+dist*sp,t[2]+dist*cp);cam.lookAt(t[0],t[1],t[2]);r.render(sc,cam);v.raf=requestAnimationFrame(loop)};
+   pivot.rotation.y=v.yaw;const dist=4.2/v.zoom,t=v.tg,cp=Math.cos(v.pitch),sp=Math.sin(v.pitch);cam.position.set(t[0],t[1]+dist*sp,t[2]+dist*cp);cam.lookAt(t[0],t[1],t[2]);
+   /* full rate while touched, half rate while auto-turning, ~10 fps when still (async loads still show up), nothing when scrolled away */
+   v.fc=(v.fc||0)+1;const auto=v.idle>2.5&&!v.free&&!document.body.classList.contains('noanim');
+   if(v.vis!==false&&(v.idle<=2.5||(auto?v.fc%2===0:v.fc%6===0)||v.dirty)){r.render(sc,cam);v.dirty=0}v.raf=requestAnimationFrame(loop)};
+  try{const io=new IntersectionObserver(es=>{v.vis=es[0].isIntersecting});io.observe(box);v.io=io}catch(e){}
   v.raf=requestAnimationFrame(loop)}
  catch(e){console.error(e);if(ld)ld.textContent=R3L('Non riesco a caricare il modello 3D su questo dispositivo.','Cannot load the 3D model on this device.')}}
 /* hooks: card on the appearance step, viewer mounted after each render */

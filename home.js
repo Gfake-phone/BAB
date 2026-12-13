@@ -128,16 +128,16 @@ function streetSVG(){
   <path d="M60 186 Q180 252 300 186" stroke="#ffd23f" stroke-width="2.2" opacity=".9"/>
  </g>
  <g transform="translate(36 0)"><rect x="-1.6" y="64" width="3.2" height="120" fill="#0b0716"/><path d="M0 66 Q0 56 12 56 H22" stroke="#0b0716" stroke-width="3.2" fill="none"/><rect x="18" y="55" width="10" height="4" rx="2" fill="#ffe9a8"/><path class="lampc" d="M23 59 L-30 186 L80 186Z" fill="url(#lamp)"/></g>
- <g transform="translate(180 0)"><rect x="-2" y="132" width="4" height="56" fill="#0b0716"/><rect x="-22" y="104" width="44" height="30" rx="2" fill="#f4f0ff" stroke="#0b0716" stroke-width="2.4"/><rect x="-8" y="116" width="16" height="12" fill="none" stroke="#ff2e88" stroke-width="2"/><ellipse cx="0" cy="134" rx="10" ry="2.6" fill="none" stroke="#ff8a3d" stroke-width="2.2"/><path class="net" d="M-9 135 L-6 147 M-3 136 L-2 148 M3 136 L2 148 M9 135 L6 147 M-7 141 H7" stroke="#e8e4ff" stroke-width=".9"/></g>
- <g class="bb"><circle cx="114" cy="156" r="5.2" fill="#ff8a3d" stroke="#07050f" stroke-width="1.5"/><path d="M108.8 156h10.4M114 150.8v10.4" stroke="#07050f" stroke-width="1" fill="none"/></g><g class="fig"></g>
- <g class="pow" transform="translate(222 96)"><g class="powi"><path d="M0-30L8-12L28-20L16-2L34 8L12 10L14 32L0 16L-14 32L-12 10L-34 8L-16-2L-28-20L-8-12Z" fill="#ffd23f" stroke="#07050f" stroke-width="2.4" stroke-linejoin="round"/><text y="6" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="13" fill="#ff2e88" stroke="#07050f" stroke-width="2.6" paint-order="stroke" transform="rotate(-10)">SWISH!</text></g></g>
+ <g transform="translate(180 0)"><rect x="-2" y="132" width="4" height="56" fill="#0b0716"/><rect x="-22" y="104" width="44" height="30" rx="2" fill="#f4f0ff" stroke="#0b0716" stroke-width="2.4"/><rect x="-8" y="116" width="16" height="12" fill="none" stroke="#ff2e88" stroke-width="2"/><ellipse cx="0" cy="134" rx="10" ry="2.6" fill="none" stroke="#ff8a3d" stroke-width="2.2"/></g>
+ 
+
  <g fill="#0b0716"><path d="M0 250V230Q20 214 40 230V250Z"/><path d="M320 250V226Q342 210 360 222V250Z"/></g>
  <text x="300" y="214" font-family="Impact,'Arial Black',sans-serif" font-size="15" fill="#ffd23f" stroke="#0b0716" stroke-width="3" paint-order="stroke" transform="rotate(-8 300 214)" text-anchor="middle">NYC</text>
- </svg>`}
+ </svg><svg class="court streetfx" viewBox="0 0 360 250" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(180 0)"><path class="net" d="M-9 135 L-6 147 M-3 136 L-2 148 M3 136 L2 148 M9 135 L6 147 M-7 141 H7" stroke="#e8e4ff" stroke-width=".9"/></g> <g class="pow" transform="translate(222 96)"><g class="powi"><path d="M0-30L8-12L28-20L16-2L34 8L12 10L14 32L0 16L-14 32L-12 10L-34 8L-16-2L-28-20L-8-12Z" fill="#ffd23f" stroke="#07050f" stroke-width="2.4" stroke-linejoin="round"/><text y="6" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="13" fill="#ff2e88" stroke="#07050f" stroke-width="2.6" paint-order="stroke" transform="rotate(-10)">SWISH!</text></g></g><g class="bb"><circle cx="114" cy="156" r="5.2" fill="#ff8a3d" stroke="#07050f" stroke-width="1.5"/><path d="M108.8 156h10.4M114 150.8v10.4" stroke="#07050f" stroke-width="1" fill="none"/></g><g class="fig"></g></svg>`}
 
 /* ---- home intro: comic panel slams in, the city lights up, the wall gets painted, swish ---- */
 function hmIntro(){
- const hm=document.querySelector('.hm'),sv=hm&&hm.querySelector('.court.street');if(!hm||!sv)return;
+ const hm=document.querySelector('.hm'),sv=hm&&hm.querySelector('.hm-art');if(!hm||!sv)return;
  if(document.body.classList.contains('noanim')||window.__hmIntro)return;window.__hmIntro=1;
  hm.classList.add('intro');const T0=performance.now(),E=t=>1-Math.pow(1-t,3);
  const gcr=sv.querySelector('#gcr'),ball=sv.querySelector('.bb'),pow=sv.querySelector('.pow'),net=sv.querySelector('.net');
@@ -155,7 +155,7 @@ function hmIntro(){
   if(!swished&&bt>=.5){swished=1;pow&&pow.classList.add('go');net&&net.classList.add('go');try{if(SND.ctx&&SND.ctx.state==='running')snd('swish')}catch(e){}}
   if(el<2.2)requestAnimationFrame(f);else hm.classList.remove('intro'),hm.classList.add('introDone')}
  requestAnimationFrame(f)}
-(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);if(ui.screen==='home'&&!ui.sets)setTimeout(()=>{hmIntro();const sv=document.querySelector('.hm-art .court.street');if(sv&&!sv.__loop&&!document.querySelector('.hm.intro')){const b=sv.querySelector('.bb');if(b)b.style.display='none';hoopLoop(sv,false)}},0);return o}})();
+(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);if(ui.screen==='home'&&!ui.sets)setTimeout(()=>{hmIntro();const sv=document.querySelector('.hm-art');if(sv&&!sv.__loop&&!document.querySelector('.hm.intro')){const b=sv.querySelector('.bb');if(b)b.style.display='none';hoopLoop(sv,false)}},0);return o}})();
 
 /* ---- 2D street baller on the home scene: dribbles to a spot, shoots, chases the ball, repeats ---- */
 function hoopLoop(sv,fromIntro){
