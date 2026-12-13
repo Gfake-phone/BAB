@@ -644,8 +644,23 @@ function scBuilt(){const sh=ui.specNew;ui.specNew=0;return`${hdr(t('builtT'))}${
  <section class="card"><h3>${t('fromWho')}</h3><div class="src">${C.slots.map((s,i)=>`<div><span>${trn(i)}${specM(i)}</span><small>${esc(s.n)} · ${esc(tname(s.t))}</small><b class="g ${gcls(s.v)}">${GR[s.v]}</b></div>`).join('')}</div></section>
  <p class="mute small pad1">${t(C.start==='col'?'builtNoteCol':'builtNoteNba')}</p>
  ${actions(`<button class="btn sm" id="rebuildBtn" onclick="askRebuild()">↺ ${t('rebuild')}</button>`+(C.start==='col'?`<button class="btn pri full" onclick="toRecruit(false)">${t('toRecruit')}</button>`:`<button class="btn pri full" onclick="toCombine()">${t('toCombine')}</button>`))}`}
-function scRecruit(){const y=C.transfer?C.cyear+1:1;return`${hdr(t(C.transfer?'portalT':'offersT'))}<p class="mute pad1">${t(C.transfer?'portalD':'offersD')}</p>
- <div class="stack">${C.offers.map(n=>{const c=COL[n],m=colMin(c.p,oCv(),y);return`<button class="offer" style="--oc:${c.c}" data-n="${esc(n)}" onclick="chooseCollege(this.dataset.n)"><span class="sw"></span><span class="oi"><b>${esc(n)}</b><small>${esc(c.cf)} · ${stars(c.p)}</small></span><span class="or"><b>${t(roleK(m))}</b><small>${t('mins',{n:m})}</small></span></button>`}).join('')}</div>`}
+/* college offers: crest cards with draft exposure / freshman minutes bars; tap to select, then sign */
+function colInit(n){const w=n.replace(/[^A-Za-z ]/g,'').split(' ').filter(x=>x&&!/^(of|the)$/i.test(x));return(w.length>1?w.map(x=>x[0]).join('').slice(0,3):w[0].slice(0,1)).toUpperCase()}
+function colInk(hex){const h=hex.replace('#',''),r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return(r*299+g*587+b*114)/1000>150?'#14231b':'#fff'}
+function colCrest(c){const ini=colInit(c.n),fs=ini.length>2?15:ini.length>1?19:24,ink=colInk(c.c);
+ return`<svg class="ocrest" viewBox="0 0 48 56" aria-hidden="true"><path d="M24 2 L45 9 V27 C45 41 35 50 24 54 C13 50 3 41 3 27 V9 Z" fill="${c.c}" stroke="rgba(255,255,255,.55)" stroke-width="2"/><path d="M24 6 L41 12 V27 C41 38 33 46 24 50" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/><text x="24" y="${ini.length>2?33:34}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${ink}" font-family="var(--font),system-ui" letter-spacing=".5">${esc(ini)}</text></svg>`}
+function pickOffer(n){ui.offSel=n;render()}
+function scRecruit(){const y=C.transfer?C.cyear+1:1,it=P.lang==='it',o=oCv();
+ const L=C.offers.map(n=>{const c=COL[n],m=colMin(c.p,o,y);return{n,c,m,fit:(c.p/5)*.55+(m/35)*.45}});
+ const best=L.reduce((a,b)=>b.fit>a.fit?b:a,L[0]).n;if(!C.offers.includes(ui.offSel))ui.offSel=null;const sel=ui.offSel&&COL[ui.offSel];
+ const cards=L.map(({n,c,m})=>{const on=ui.offSel===n,big=c.p>=5;return`<button class="ocard${on?' on':''}${(n===best||big)&&!on?' otg':''}" style="--oc:${c.c}" data-n="${esc(n)}" onclick="pickOffer(this.dataset.n)">
+  <span class="otop">${colCrest(c)}<span class="oi"><b>${esc(n)}</b><span class="ometa"><span class="oconf">${esc(c.cf)}</span><span class="ostars">${stars(c.p)}</span></span></span><span class="orole"><b>${t(roleK(m))}</b><small>${t('mins',{n:m})}</small></span></span>
+  <span class="obars"><span class="obar"><i>${it?'Vetrina Draft':'Draft exposure'}</i><u><s style="width:${c.p/5*100}%"></s></u></span><span class="obar"><i>${it?'Minuti da matricola':'Freshman minutes'}</i><u><s style="width:${Math.min(100,m/35*100)}%"></s></u></span></span>
+  ${n===best?`<span class="otag">★ ${it?'Scelta consigliata':'Best fit'}</span>`:big?`<span class="otag blue">${it?'Programma d’élite':'Blue blood'}</span>`:''}${on?'<span class="ochk">✓</span>':''}</button>`}).join('');
+ return`${hdr(t(C.transfer?'portalT':'offersT'))}
+ <section class="ohero"><span class="oenv">✉️</span><span><b>${L.length} ${C.transfer?(it?'università interessate':'schools interested'):(it?'lettere di offerta':'scholarship offers')}</b><small>${t(C.transfer?'portalD':'offersD')}</small></span></section>
+ <div class="ostack">${cards}</div>
+ ${actions(sel?`<button class="btn full osign" style="--oc:${sel.c};--oi:${colInk(sel.c)}" onclick="chooseCollege(ui.offSel)">✍️ ${it?'Firma con':'Sign with'} ${esc(sel.n)}</button>`:`<button class="btn full" disabled>${it?'Scegli un’università':'Pick a school'}</button>`)}`}
 function devBox(){return C.dp>0?`<section class="card devb"><div class="row2"><h3>${t('devT')}</h3><span class="pill">${t('dpHave',{n:C.dp})}</span></div><p class="mute small">${t('devD')}</p></section>`:''}
 function campBox(){const done=C.campSi===C.si;return`<section class="card camp${done?'':' live'}"><div class="row2"><h3>🏋️ ${t('campT')}</h3>${done?`<span class="pill ${C.campOk?'ok':'ko'}">${C.campOk?t('campWon'):t('campLost')}</span>`:`<span class="campTag">+1 ${P.lang==='it'?'punto':'point'}</span>`}</div>${done?'':`<p class="small campD">${t('campD')}</p><button class="btn pri full campGo" id="campBtn" onclick="runCamp()">▶ ${t('campBtn')}</button>`}</section>`}
 function scReady(){const isC=C.lvl==='col';let head;
