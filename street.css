@@ -216,3 +216,27 @@ body:before,body:after{transform:translateZ(0);will-change:transform;backface-vi
 body.mgon #app,body.mgon .actions,body.mgon .homefab{visibility:hidden}
 body.mgon:before,body.mgon:after{display:none}
 .homefab,.hm-gear{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* ===== graffiti pieces on the wall (fixed layer, painted once) ===== */
+body:after{opacity:.55;background:
+  url(street/piece_hoop.svg) no-repeat right -96px top 64px/340px auto,
+  url(street/piece_nyc.svg) no-repeat left -70px top 46%/240px auto,
+  url(street/piece_23.svg) no-repeat right -46px bottom 96px/200px auto,
+  url(street/tags.svg) no-repeat left -170px bottom 10px/460px 330px}
+/* slap stickers on some panels */
+.card:nth-child(3n+2):after{content:"";position:absolute;right:-8px;bottom:-14px;width:62px;height:40px;z-index:2;pointer-events:none;
+ background:url(street/slap.svg) 0 0/100% 100% no-repeat;transform:rotate(8deg);filter:drop-shadow(2px 2px 0 rgba(0,0,0,.5))}
+.card:nth-child(3n+2){overflow:visible}
+
+/* faint tag sprayed on each panel */
+.card{background:url(street/cardtag.svg) no-repeat right -10px top 6px/150px auto,url(street/splat.svg) no-repeat right -14px bottom -14px/90px 90px,linear-gradient(160deg,var(--sf2) 0%,var(--sf) 55%)!important}
+.card:nth-child(even){background:url(street/cardtag.svg) no-repeat left -20px bottom 4px/150px auto,url(street/splat.svg) no-repeat right -14px bottom -14px/90px 90px,linear-gradient(160deg,var(--sf2) 0%,var(--sf) 55%)!important}
+
+/* throw-up bubble sprayed behind each page title */
+.top{position:relative}
+.top:has(h2):before{content:"";position:absolute;left:-14px;top:-6px;width:min(300px,78%);height:84px;z-index:-1;pointer-events:none;
+ background:url(street/titleblob.svg) 0 0/100% 100% no-repeat;transform:rotate(-2deg)}
+/* home: pieces in the open space under the menu */
+.hm{position:relative}
+.hm:after{content:"";display:block;height:190px;margin-top:6px;pointer-events:none;opacity:.9;
+ background:url(street/piece_23.svg) no-repeat left 4px top 10px/170px auto,url(street/piece_nyc.svg) no-repeat right 0 top 40px/200px auto,url(street/slap.svg) no-repeat left 46% bottom 8px/70px auto}
