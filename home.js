@@ -61,7 +61,7 @@ const _shH=scHome;
 scHome=function(){
  if(ui.sets)return scSettings();
  const albo=store.get(ALBO)||[],live=C&&C.phase!=='retired';
- return`<main class="hm"><section class="hm-hero"><div class="hm-art">${courtSVG()}</div><button class="hm-gear" onclick="openSet()" aria-label="${t('setT')}">${GEAR}</button>
+ return`<main class="hm"><section class="hm-hero"><div class="hm-art">${streetSVG()}</div><button class="hm-gear" onclick="openSet()" aria-label="${t('setT')}">${GEAR}</button>
  <div class="hm-title"><h1>Hoop <span>Builder</span></h1><p>${t('tagline')}</p></div></section>
  ${live?`<section class="hm-resume"><div class="resh">${C.look?portrait(C.look,jc(),"sm"):""}<div><div class="kick">${t('inProgress')}</div><div class="rn">${esc(C.name)}</div><div class="mute small">${t('posSh')[C.pos]} · ${t('ageN',{n:C.age})}${C.cur?' · OVR '+oC():''}${C.lvl==='nba'&&C.nba?' · '+esc(T[C.nba.t].name):C.col?' · '+esc(C.col):''}</div></div></div><button class="btn pri full hm-cta" onclick="go(C.phase)">${t('resume')}</button></section>`:''}
  <div class="hm-act"><button class="btn ${live?'ghost':'pri'} full hm-cta" onclick="newCareer()">${t('newCareer')}</button><button class="btn full ghost" onclick="go('albo')">${t('records',{n:albo.length})}</button><button class="btn full ghost" onclick="go('goat')">🐐 ${P.lang==='it'?'Classifica GOAT':'GOAT ranking'}</button><button class="btn full ghost" onclick="fbOpen()">💬 Feedback</button>${typeof FB!=='undefined'&&FB.owner?`<button class="btn full ghost" onclick="go('fbin')">📬 ${P.lang==='it'?'Feedback ricevuti':'Received feedback'}</button>`:''}</div>
@@ -78,3 +78,44 @@ function scSettings(){
  <section class="card"><h3>Feedback</h3><button class="btn full" onclick="fbOpen()">💬 ${P.lang==='it'?'Lascia un feedback':'Leave feedback'}</button>${typeof FB!=='undefined'&&FB.owner?`<button class="btn full ghost" style="margin-top:8px" onclick="ui.sets=0;go('fbin')">📬 ${P.lang==='it'?'Feedback ricevuti':'Received feedback'}</button>`:''}</section>
  <p class="foot">${t('setNote')}</p></main>`}
 render();
+
+/* ---- street theme: original NYC night street-court scene (comic print look) ---- */
+function streetSVG(){
+ let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ const bld=(y0,col,win,count,hmin,hmax)=>{let x=-6,o='';while(x<366){const w=18+R()*30|0,h=hmin+R()*(hmax-hmin)|0,y=y0-h;o+=`<rect x="${x}" y="${y}" width="${w}" height="${h+4}" fill="${col}"/>`;
+  if(R()<.28)o+=`<g fill="${col}"><rect x="${x+w*.3}" y="${y-13}" width="11" height="9" rx="2"/><path d="M${x+w*.3} ${y-13}l5.5-6l5.5 6z"/><rect x="${x+w*.3+2}" y="${y-4}" width="1.4" height="4"/><rect x="${x+w*.3+7.6}" y="${y-4}" width="1.4" height="4"/></g>`;
+  if(win)for(let wy=y+5;wy<y0-4;wy+=7)for(let wx=x+3;wx<x+w-4;wx+=6)if(R()<win)o+=`<rect x="${wx}" y="${wy}" width="2.6" height="3.4" fill="${R()<.7?'#ffd23f':'#21e6ff'}" opacity="${.45+R()*.5}"/>`;
+  x+=w+1}return o};
+ return`<svg class="court street" viewBox="0 0 360 250" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120c2e"/><stop offset=".55" stop-color="#3a1458"/><stop offset=".8" stop-color="#ff2e88"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
+  <pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.15" fill="#fff" opacity=".16"/></pattern>
+  <pattern id="ht2" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.3" fill="#000" opacity=".35"/></pattern>
+  <pattern id="fence" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="#c9c4ff" stroke-width=".7" opacity=".38"/></pattern>
+  <linearGradient id="crt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d5c"/><stop offset="1" stop-color="#120c2a"/></linearGradient>
+  <radialGradient id="lamp" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="360" height="250" fill="url(#sky)"/>
+ <circle cx="262" cy="52" r="30" fill="#ffd23f"/><circle cx="262" cy="52" r="30" fill="url(#ht2)"/>
+ <circle cx="259" cy="52" r="30" fill="none" stroke="#21e6ff" stroke-width="2" opacity=".7"/>
+ <g opacity=".95">${bld(150,'#2b1550',.0,0,40,95)}</g>
+ <g stroke="#1a0c33" stroke-width="2.2" fill="none"><path d="M-10 128 Q60 96 130 128 Q200 96 270 128 Q330 104 370 118"/><path d="M60 98V150M200 98V150"/></g>
+ <g stroke="#1a0c33" stroke-width=".8" opacity=".9">${[70,80,90,100,110,120,140,150,160,170,180,190,210,220,230,240,250,260].map(x=>{const y=x<130?128-32*(1-Math.pow((x-95)/35,2)):x<270?128-32*(1-Math.pow((x-235)/35,2)):118;return`<path d="M${x} ${y.toFixed(1)}V130"/>`}).join('')}</g>
+ <rect x="-5" y="128" width="370" height="4" fill="#1a0c33"/>
+ <g>${bld(172,'#120a26',.22,0,30,70)}</g>
+ <rect y="150" width="360" height="100" fill="url(#ht)" opacity=".5"/>
+ <path d="M0 176 H360 V250 H0Z" fill="url(#crt)"/>
+ <rect x="0" y="146" width="360" height="34" fill="url(#fence)"/><path d="M0 146H360M0 180H360" stroke="#c9c4ff" stroke-width="1.2" opacity=".45"/>
+ ${[20,110,200,290].map(x=>`<rect x="${x}" y="144" width="2.4" height="38" fill="#c9c4ff" opacity=".55"/>`).join('')}
+ <g fill="none" stroke-linecap="round">
+  <path d="M-20 250 L60 186 H300 L380 250" stroke="#21e6ff" stroke-width="2.4"/>
+  <path d="M120 186 L104 222 H256 L240 186" stroke="#ff2e88" stroke-width="2.4"/>
+  <path d="M138 222 A42 14 0 0 0 222 222" stroke="#ff2e88" stroke-width="2.4"/>
+  <path d="M60 186 Q180 252 300 186" stroke="#ffd23f" stroke-width="2.2" opacity=".9"/>
+ </g>
+ <g transform="translate(36 0)"><rect x="-1.6" y="64" width="3.2" height="120" fill="#0b0716"/><path d="M0 66 Q0 56 12 56 H22" stroke="#0b0716" stroke-width="3.2" fill="none"/><rect x="18" y="55" width="10" height="4" rx="2" fill="#ffe9a8"/><path d="M23 59 L-30 186 L80 186Z" fill="url(#lamp)"/></g>
+ <g transform="translate(180 0)"><rect x="-2" y="132" width="4" height="56" fill="#0b0716"/><rect x="-22" y="104" width="44" height="30" rx="2" fill="#f4f0ff" stroke="#0b0716" stroke-width="2.4"/><rect x="-8" y="116" width="16" height="12" fill="none" stroke="#ff2e88" stroke-width="2"/><ellipse cx="0" cy="134" rx="10" ry="2.6" fill="none" stroke="#ff8a3d" stroke-width="2.2"/><path d="M-9 135 L-6 147 M-3 136 L-2 148 M3 136 L2 148 M9 135 L6 147 M-7 141 H7" stroke="#e8e4ff" stroke-width=".9"/></g>
+ <g class="bb"><path d="M120 150 Q140 112 168 120" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2 4" opacity=".7"/><circle cx="114" cy="156" r="9" fill="#ff8a3d" stroke="#0b0716" stroke-width="2"/><path d="M105 156h18M114 147v18M107.5 149.5q6.5 6.5 0 13M120.5 149.5q-6.5 6.5 0 13" stroke="#0b0716" stroke-width="1.3" fill="none"/><circle cx="112" cy="156" r="9" fill="none" stroke="#21e6ff" stroke-width="1.2" opacity=".8"/></g>
+ <g fill="#0b0716"><path d="M0 250V230Q20 214 40 230V250Z"/><path d="M320 250V226Q342 210 360 222V250Z"/></g>
+ <text x="300" y="214" font-family="Impact,'Arial Black',sans-serif" font-size="15" fill="#ffd23f" stroke="#0b0716" stroke-width="3" paint-order="stroke" transform="rotate(-8 300 214)" text-anchor="middle">NYC</text>
+ </svg>`}

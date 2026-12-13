@@ -1,0 +1,111 @@
+/* ============================================================
+   STREET THEME — New York night street ball, comic-print look
+   (halftone dots, ink outlines, hard offset shadows,
+   off-register cyan/magenta titles, spray-paint neon)
+   Loaded after the main <style>, so it overrides the old palette.
+   ============================================================ */
+:root{
+ --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+ --disp:"Futura-CondensedExtraBold","Futura Condensed ExtraBold","Avenir Next Condensed","DIN Condensed",Impact,"Arial Narrow",sans-serif;
+ --cond:var(--disp);
+ --r:12px;
+ --mg:#ff2e88;--cy:#21e6ff;--yl:#ffd23f;--or:#ff8a3d;--vi:#8b5cff;--inkk:#07050f;
+ --hard:4px 4px 0 var(--inkk);
+}
+/* one palette for every stage of the career; each stage keeps its own accent */
+body,body[data-theme]{
+ --bg:#0d0a1c;--bg2:#15112b;--sf:#1a1533;--sf2:#251e46;--ln:#3a3166;--ink:#fff4e6;--mute:#b2aad6;
+ --acc:var(--yl);--acc2:var(--mg);--on:#120d00;--good:#3dffa0;--bad:#ff4d6a;--gold:var(--yl);
+ --frame:linear-gradient(135deg,var(--mg),var(--yl),var(--cy));--glow:none;
+ background:var(--bg)!important;
+}
+body[data-theme=college]{--acc:var(--sc);--acc2:var(--yl);--on:#fff;--frame:linear-gradient(135deg,var(--sc),var(--yl))}
+body[data-theme=colhub]{--acc:var(--cy);--acc2:var(--yl);--on:#06121a}
+body[data-theme=nbhub],body[data-theme=draft]{--acc:var(--yl);--acc2:var(--mg)}
+body[data-theme=starter]{--acc:#c7d0ff;--acc2:var(--cy);--on:#0d0a1c}
+body[data-theme=star]{--acc:var(--cy);--acc2:var(--yl);--on:#06121a;--glow:0 0 22px rgba(33,230,255,.35)}
+body[data-theme=superstar]{--acc:var(--mg);--acc2:var(--yl);--on:#fff;--glow:0 0 26px rgba(255,46,136,.45)}
+body[data-theme=hof]{--acc:var(--yl);--acc2:var(--or);--glow:0 0 30px rgba(255,210,63,.45)}
+html{background:#0d0a1c}
+
+/* background: spray glows + halftone dots + faint speed lines, fixed so scrolling stays cheap */
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(circle,rgba(255,255,255,.075) 1px,transparent 1.7px) 0 0/7px 7px,
+  repeating-linear-gradient(115deg,transparent 0 46px,rgba(139,92,255,.05) 46px 48px),
+  radial-gradient(60% 40% at 0% 0%,rgba(255,46,136,.30),transparent 70%),
+  radial-gradient(55% 40% at 100% 100%,rgba(33,230,255,.22),transparent 70%),
+  radial-gradient(70% 50% at 100% 10%,rgba(139,92,255,.20),transparent 70%),
+  #0d0a1c}
+#app{position:relative}
+
+/* titles: heavy condensed caps, printed slightly off register */
+h1,h2{font-family:var(--disp);font-weight:900;text-transform:uppercase;letter-spacing:.01em;
+ text-shadow:-2px 0 rgba(33,230,255,.85),2px 1px rgba(255,46,136,.9)}
+h3{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+h2{font-size:28px;line-height:1}
+.kick{color:var(--cy);letter-spacing:.14em}
+.mute{color:var(--mute)}
+
+/* comic panels: ink outline + hard shadow */
+.card,.pc,.reel,.hm-resume,.opt,.offer{border:2px solid var(--inkk)!important;box-shadow:var(--hard);border-radius:var(--r);
+ background:linear-gradient(160deg,var(--sf2) 0%,var(--sf) 55%)}
+.card,.pc{position:relative}
+.opt.on{border-color:var(--inkk)!important;box-shadow:4px 4px 0 var(--acc),0 0 0 2px var(--acc) inset;background:var(--sf2)}
+
+/* buttons: sticker style */
+.btn{border:2px solid var(--inkk)!important;border-radius:10px;font-family:var(--disp);font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:16px;
+ background:var(--sf2);color:var(--ink);box-shadow:3px 3px 0 var(--inkk);transition:transform .08s,box-shadow .08s}
+.btn.pri,.hm-cta{background:var(--acc)!important;color:var(--on)!important;box-shadow:4px 4px 0 var(--mg),4px 4px 0 2px var(--inkk)}
+.btn.ghost{background:rgba(255,255,255,.04)}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--inkk)}
+.btn:disabled{opacity:.45;box-shadow:none}
+.back,.hm-back{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em}
+.hm-back{border:2px solid var(--inkk);box-shadow:2px 2px 0 var(--inkk)}
+.actions{background:linear-gradient(to top,#0d0a1c 55%,rgba(13,10,28,0))}
+
+/* inputs & segmented controls */
+.inp{border:2px solid var(--inkk);background:#0f0c22;border-radius:10px}
+.inp:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 3px rgba(33,230,255,.25)}
+.segc{border:2px solid var(--inkk);background:#0f0c22;border-radius:10px}
+.segc button{font-family:var(--disp);text-transform:uppercase;letter-spacing:.03em}
+.segc button.on{background:var(--mg);color:#fff;box-shadow:2px 2px 0 var(--inkk)}
+
+/* home hero */
+.hm-art{border:2.5px solid var(--inkk)!important;border-radius:16px!important;box-shadow:5px 5px 0 var(--mg),5px 5px 0 2.5px var(--inkk)!important}
+.hm-art:after{background:linear-gradient(180deg,rgba(13,10,28,0) 60%,rgba(13,10,28,.85) 92%,#0d0a1c)!important}
+.hm-art .bb{animation:stBall 2.6s ease-in-out infinite;transform-origin:114px 156px}
+@keyframes stBall{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-8px)}}
+.hm-gear{border:2px solid var(--inkk)!important;background:rgba(13,10,28,.7)!important;box-shadow:2px 2px 0 var(--inkk)}
+.hm-title h1{font:900 54px/.95 var(--disp)!important;color:#fff4e6!important;
+ text-shadow:-3px 0 var(--cy),3px 2px var(--mg),0 6px 18px rgba(0,0,0,.7)!important;transform:rotate(-2deg)}
+.hm-title h1 span{color:var(--yl)!important}
+.hm-title p{color:#d9d2ff!important}
+
+/* college offers */
+.ohero{background:radial-gradient(circle,rgba(255,255,255,.12) 1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(135deg,#ff2e88,#8b5cff)!important;
+ border:2px solid var(--inkk);box-shadow:var(--hard);color:#fff!important;border-radius:14px!important}
+.ocard{border:2px solid var(--inkk)!important;box-shadow:var(--hard);border-radius:14px!important;color:var(--ink)!important;
+ background:linear-gradient(100deg,color-mix(in srgb,var(--oc) 32%,var(--sf)) 0%,var(--sf) 50%)!important}
+.ocard.on{box-shadow:4px 4px 0 var(--oc),4px 4px 0 2px var(--inkk),0 0 0 3px var(--yl) inset!important}
+.ocard .oi b{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:19px;letter-spacing:.02em}
+.oconf{color:#fff!important;background:color-mix(in srgb,var(--oc) 55%,#000)!important}
+.otag{background:var(--yl)!important;color:#120d00!important;border-left:2px solid var(--inkk);border-bottom:2px solid var(--inkk)}
+.ocrest{filter:drop-shadow(2px 2px 0 var(--inkk))}
+.osign{box-shadow:4px 4px 0 var(--yl),4px 4px 0 2px var(--inkk)!important}
+
+/* misc */
+::selection{background:var(--mg);color:#fff}
+
+/* header: room for the gear/home buttons with wider caps */
+.top h2{font-size:25px;padding-right:108px;letter-spacing:0}
+.segc button{text-transform:none;font-family:var(--font);font-weight:700}
+
+/* 3D stage: night court glow */
+.r3v{border:2.5px solid var(--inkk);box-shadow:var(--hard);
+ background:radial-gradient(circle,rgba(255,255,255,.06) 1px,transparent 1.6px) 0 0/6px 6px,
+  radial-gradient(ellipse at 50% 30%,rgba(255,46,136,.35) 0,rgba(139,92,255,.18) 40%,transparent 72%),
+  linear-gradient(180deg,#1b1240 0%,#0b0818 100%)!important}
+.r3z button,.r3tools button{border:2px solid var(--inkk)!important;background:rgba(13,10,28,.8)!important;box-shadow:2px 2px 0 var(--inkk)}
+.r3hl{color:var(--cy);opacity:1;font-family:var(--disp);letter-spacing:.12em}
+.obar s{background:color-mix(in srgb,var(--oc) 70%,#fff)!important}
