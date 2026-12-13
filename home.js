@@ -232,7 +232,8 @@ function hoopLoop(sv,fromIntro){
   if(B.x<14||B.x>346){B.vx*=-.6;B.x=cl(B.x,14,346)}
   if(B.y>=B.gy){B.y=B.gy-0;if(B.vy>60){B.vy*=-.55;B.vx*=.85}else{B.vy=0;B.vx*=Math.pow(.2,dt);if(Math.abs(B.vx)<4){B.vx=0;B.rest=1}}}
   B.y=Math.min(B.y,B.gy)}
- function frame(now){if(!document.body.contains(sv))return;const dt=Math.min(.05,(now-last)/1000);last=now;
+ let onScr=true;try{const io=new IntersectionObserver(es=>{onScr=es[0].isIntersecting});io.observe(sv)}catch(e){}
+ function frame(now){if(!document.body.contains(sv))return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!onScr){requestAnimationFrame(frame);return}
   if(st!=='chase'&&st!=='fall')B.rest=0;step(dt);draw();drawBall();
   // ball in front of the player except while it sits in the hoop
   requestAnimationFrame(frame)}

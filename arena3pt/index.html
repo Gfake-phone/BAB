@@ -247,6 +247,8 @@ function makeVisual(slot, opts){
     if (ra){ ra.clone = clone; obj.updateMatrixWorld(true); ra.k = clone.getWorldScale(_fs).y || 1; ra.sole = lowFoot(ra); }   // altezza della suola nella posa di riposo
   } else obj = s.build(opts);
   obj.traverse(o => { if (o.isMesh){ o.castShadow = slot !== 'arena' && o.name !== 'net'; o.receiveShadow = true; } });
+  /* the customised player is very detailed: skip the shadow passes for it and use a soft blob on the floor instead */
+  if (slot === 'player' && CUSTOM_P) obj.traverse(o => { if (o.isMesh){ o.castShadow = false; o.receiveShadow = false; } });
   obj.userData.visual = true;
   return obj;
 }
@@ -1267,7 +1269,7 @@ async function customPlayer(){
   R3.three=THREE;const r=await window.r3BuildRig();if(!r)return;
   SLOTS.player.fit.size=r.h;CUSTOM_P=true;setGLB('player',r.scene,'custom',r.clips);window.__customOK=true;
 }
-let CUSTOM_P=false;
+var CUSTOM_P=false;
 function loadDefaultPlayer(){ const k='player'; loadPlayerScript().then(() => { const bin = atob(window.PLAYER_GLB_B64), u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); window.PLAYER_GLB_B64 = null;
     gltfLoader.parse(u.buffer, './', g => setGLB(k, g.scene, 'player.glb', g.animations), e => console.warn('GLB non caricato', k, e)); }).catch(e => console.warn('GLB non caricato', k, e)); }
 for (const k in ASSET_URLS) if (ASSET_URLS[k]){
@@ -1339,11 +1341,25 @@ function frame(now){
   camTarget(tmp); camPos.lerp(tmp, 1 - Math.exp(-9*dt));
   const sway = S.phase === 'menu' ? Math.sin(now/2600)*0.7 : 0;
   camera.position.set(camPos.x + sway + FX.sx, camPos.y + FX.sy, camPos.z); camera.lookAt(camLook); camera.updateMatrixWorld(); updateRing();
+  if (CUSTOM_P) blobs();
   renderer.render(scene, camera);
   /* quality governor: if frames keep running long, drop resolution, then shadows (remembered for next time) */
   if (dt > 0 && dt < 0.2){ QG.f.push(dt); if (QG.f.length >= 60){ QG.f.sort((a,b)=>a-b); const med = QG.f[30]; QG.f = [];
     if (med > 0.0215 && QG.lv < 2){ QG.lv++; try{ localStorage.setItem('hb_arena_q', QG.lv); }catch(e){} QG.apply(); } } }
   requestAnimationFrame(frame);
+}
+let BLOB = null; const _bp = new THREE.Vector3();
+function blobs(){
+  if (!BLOB){ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,'rgba(0,0,0,.55)'); g.addColorStop(.6,'rgba(0,0,0,.25)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0,0,64,64);
+    BLOB = {g:new THREE.PlaneGeometry(1,1), m:new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false})}; }
+  for (const h of SLOTS.player.holders){ let b = h.userData.blob;
+    if (!b){ b = new THREE.Mesh(BLOB.g, BLOB.m); b.rotation.x = -Math.PI/2; b.renderOrder = 1; scene.add(b); h.userData.blob = b; h.userData.by = null; }
+    h.getWorldPosition(_bp); if (h.userData.by === null || _bp.y < h.userData.by) h.userData.by = _bp.y;
+    let vis = !!h.parent; for (let o = h; o && vis; o = o.parent) if (o.visible === false) vis = false;
+    const up = Math.max(0, _bp.y - h.userData.by), k = 1/(1 + up*0.9);
+    b.visible = vis; b.position.set(_bp.x, 0.025, _bp.z); b.scale.set(1.15*k, 0.9*k, 1); b.material.opacity = 0.35 + 0.65*k; }
+  for (const b of scene.children.filter(o => o.isMesh && o.material === (BLOB && BLOB.m))) if (![...SLOTS.player.holders].some(h => h.userData.blob === b)){ scene.remove(b); }
 }
 const QG = {f:[], lv:(()=>{ try{ return +localStorage.getItem('hb_arena_q') || 0; }catch(e){ return 0; } })(),
   apply(){ renderer.setPixelRatio(this.lv >= 1 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
