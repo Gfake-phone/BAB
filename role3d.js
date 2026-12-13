@@ -138,14 +138,14 @@ function r3FootSqueeze(g,F,on){if(!g)return;const pa=g.attributes.position,a=pa.
  if(g.userData.fsq)return;const idx=[],p=[];
  for(const sd of ['R','L']){const f=F[sd],top=f.H+.05,ax=f.ax[0],az=f.ax[1];
   for(let j=0,n=a.length/3;j<n;j++){const y=a[j*3+1];if(y>top)continue;const x=a[j*3],z=a[j*3+2];if((x>0)!==(sd==='R'))continue;const dx=x-f.c2[0],dz=z-f.c2[1];if(Math.hypot(dx,dz)>f.L*.75)continue;
-   let t=(top-y)/.05;t=t<=0?0:t>=1?1:t*t*(3-2*t);const al=dx*ax+dz*az,pe=-dx*az+dz*ax,ka=1-.08*t,kp=1-.26*t,nal=al*ka,npe=pe*kp;
-   idx.push(j);p.push(x,y,z);a[j*3]=f.c2[0]+nal*ax-npe*az;a[j*3+2]=f.c2[1]+nal*az+npe*ax;a[j*3+1]=y*(1-.2*t)}}
+   let t=(top-y)/.05;t=t<=0?0:t>=1?1:t*t*(3-2*t);const al=dx*ax+dz*az,pe=-dx*az+dz*ax,ka=1-.27*t,kp=1-.42*t,nal=al*ka,npe=pe*kp;
+   idx.push(j);p.push(x,y,z);a[j*3]=f.c2[0]+nal*ax-npe*az;a[j*3+2]=f.c2[1]+nal*az+npe*ax;a[j*3+1]=y*(1-.3*t)}}
  g.userData.fsq={idx,p};pa.needsUpdate=true}
 async function r3ShoeApply(v){if(!v)return;const key=r3ShoePick();if(v.shoes&&v.shoes.key===key)return;if(v.shoes){v.pivot.remove(v.shoes);v.shoes=null}if(!key){r3FootSqueeze(v.mesh.geometry,0,false);return}
  const THREE=R3.three;await r3Src('r3sh_feet',R3B+'model/shoes/feet.js',()=>window.FEET3D);const S=await r3ShoeGeom(key),F=window.FEET3D[v.k];if(R3.view!==v||r3ShoePick()!==key||v.shoes||!F)return;
  r3FootSqueeze(v.mesh.geometry,F,true);const grp=new THREE.Group();grp.scale.copy(v.mesh.scale);grp.key=key;
  for(const sd of ['R','L']){const f=F[sd],u=new THREE.Vector3(-f.ax[0],0,-f.ax[1]).normalize(),up=new THREE.Vector3(0,1,0),w=new THREE.Vector3(-u.z,0,u.x),mir=sd==='L'?-1:1;
-  const sx=f.L*1.07/S.La,sy=f.H*1.05/S.Ha,sz=f.W*1.17/S.Wa,m=new THREE.Mesh(S.g,S.mat);m.matrixAutoUpdate=false;
+  const sx=f.L*.95/S.La,sy=f.H*.88/S.Ha,sz=f.W*.98/S.Wa,m=new THREE.Mesh(S.g,S.mat);m.matrixAutoUpdate=false;
   m.matrix.makeBasis(u.clone().multiplyScalar(sx),up.clone().multiplyScalar(sy),w.clone().multiplyScalar(sz*mir));m.matrix.setPosition(f.c2[0],-.002,f.c2[1]);grp.add(m)}
  v.shoes=grp;v.pivot.add(grp)}
 const R3SL=[['','Nessuna','None'],['sl_white','Bianca','White'],['sl_red','Rossa','Red']];
