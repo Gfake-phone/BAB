@@ -165,7 +165,7 @@ function hoopLoop(sv,fromIntro){
  const L=(c,w)=>mk('path',{fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'});
  const bLi=L('#07050f',5),bL=L('#c41f68',3),bAi=L('#07050f',4.4),bA=L('#6a3f27',2.8),
   tI=L('#07050f',9),tJ=L('#ffd23f',6.4),num=mk('text',{'font-family':'Impact,Arial Black,sans-serif','text-anchor':'middle',fill:'#ff2e88'}),
-  fLi=L('#07050f',5),fL=L('#ff2e88',3),fSh=L('#8a5636',3),bSh=L('#6a3f27',3),shoeB=mk('ellipse',{fill:'#e8e4ff',stroke:'#07050f','stroke-width':1.2}),shoeF=mk('ellipse',{fill:'#fff',stroke:'#07050f','stroke-width':1.2}),
+  fLi=L('#07050f',5),fL=L('#ff2e88',3),fSh=L('#8a5636',3),bSh=L('#6a3f27',3),shoeB=mk('ellipse',{fill:'#e8e4ff',stroke:'#07050f','stroke-width':.8}),shoeF=mk('ellipse',{fill:'#fff',stroke:'#07050f','stroke-width':.8}),
   head=mk('circle',{fill:'#8a5636',stroke:'#07050f','stroke-width':1.6}),band=L('#21e6ff',1.8),fAi=L('#07050f',4.4),fA=L('#8a5636',2.8);
  num.textContent='23';
  const ball=mk('g',{}),bc=document.createElementNS(NS,'circle'),bs=document.createElementNS(NS,'path');
@@ -191,7 +191,7 @@ function hoopLoop(sv,fromIntro){
   tI.setAttribute('d',pd(J.hip,J.neck));tJ.setAttribute('d',pd(J.hip,J.neck));
   const mid=[(J.hip[0]+J.neck[0])/2,(J.hip[1]+J.neck[1])/2+1.6*s];num.setAttribute('x',mid[0]);num.setAttribute('y',mid[1]);num.setAttribute('font-size',5*s);
   fLi.setAttribute('d',pd(J.hip,J.k1,J.f1));fL.setAttribute('d',pd(J.hip,J.k1));fSh.setAttribute('d',pd(J.k1,J.f1));
-  [[shoeB,J.f2],[shoeF,J.f1]].forEach(([e,f])=>{e.setAttribute('cx',f[0]+1.6*s*F.dir);e.setAttribute('cy',f[1]);e.setAttribute('rx',3.2*s);e.setAttribute('ry',1.7*s)});
+  [[shoeB,J.f2],[shoeF,J.f1]].forEach(([e,f])=>{e.setAttribute('cx',f[0]+.9*s*F.dir);e.setAttribute('cy',f[1]+.2*s);e.setAttribute('rx',2*s);e.setAttribute('ry',1.05*s);e.setAttribute('stroke-width',(.8*s).toFixed(2))});
   head.setAttribute('cx',J.hd[0]);head.setAttribute('cy',J.hd[1]);head.setAttribute('r',4.4*s);
   band.setAttribute('d',pd([J.hd[0]-4.2*s,J.hd[1]-1.6*s],[J.hd[0]+4.2*s,J.hd[1]-1.6*s]));
   fAi.setAttribute('d',pd(J.sh,J.e1,J.h1));fA.setAttribute('d',pd(J.sh,J.e1,J.h1));
