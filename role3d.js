@@ -41,22 +41,75 @@ async function r3Geom(k){if(R3.cache[k])return R3.cache[k];const THREE=R3.three;
  return R3.cache[k]={g,mat,h:H.h}}
 async function r3Heads(){await r3Src('r3s_heads',R3B+'model/hair/heads.js',()=>window.HAIRHEAD);return window.HAIRHEAD}
 function r3Unz(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
-async function r3Bald(k){const ck='bald_'+k;if(R3.cache[ck])return R3.cache[ck];const THREE=R3.three,M=await r3Geom(k),HD=(await r3Heads())[k];
+const R3SINK=0;
+function r3CovInit(){if(R3.covU)return;const THREE=R3.three,t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat);t.needsUpdate=true;R3.covU={value:t};R3.hcU={value:new THREE.Color(0,0,0)};R3.hEy={value:0}}
+function r3Scalp(g0,map,mix,HD){
+ const P=g0.attributes.position.array,UV=g0.attributes.uv.array,nv=P.length/3,[cx,cy,cz,rx,ry,rz]=HD.e,N=32,ys=Array.from({length:N},()=>[]);
+ const az=i=>{let a=Math.atan2((P[i*3]-cx)/rx,(P[i*3+2]-cz)/rz)/(2*Math.PI)*N;if(a<0)a+=N;return Math.floor(a)%N};
+ for(let i=0;i<nv;i++){if(mix[i]<.5)continue;const qx=(P[i*3]-cx)/rx,qz=(P[i*3+2]-cz)/rz;if(Math.hypot(qx,qz)>1.45)continue;ys[az(i)].push(P[i*3+1])}
+ let hl=ys.map(a=>{if(a.length<6)return NaN;a.sort((x,y)=>x-y);return a[Math.floor(a.length*.12)]});
+ // fill gaps, keep the front hairline from dipping onto the forehead, smooth around the head
+ for(let k=0;k<N;k++)if(isNaN(hl[k])){let l=k,r=k,dl=0,dr=0;do{l=(l+N-1)%N;dl++}while(isNaN(hl[l])&&dl<N);do{r=(r+1)%N;dr++}while(isNaN(hl[r])&&dr<N);hl[k]=isNaN(hl[l])?cy:(hl[l]*dr+hl[r]*dl)/(dl+dr)}
+ for(let k=0;k<N;k++){const ang=k/N*2*Math.PI,front=Math.max(0,Math.cos(ang)),back=Math.max(0,-Math.cos(ang));hl[k]=Math.max(hl[k],cy-ry*(.85-1.1*front))-.05*back*back-.014*(1-front-back)-.02*front*front}
+ for(let it=0;it<3;it++)hl=hl.map((v,k)=>(hl[(k+N-1)%N]+2*v+hl[(k+1)%N])/4);
+ // skin colour: forehead/temple texels a little below the front hairline, median of the skin-looking ones
+ let sk=HD.sk.slice();
+ try{const img=map.image,cw=Math.min(1024,img.width),ch=Math.round(img.height*cw/img.width),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+  const c2=cv.getContext('2d',{willReadFrequently:true});c2.drawImage(img,0,0,cw,ch);const px=c2.getImageData(0,0,cw,ch).data,S=[];
+  for(let i=0;i<nv;i++){if(mix[i]>0)continue;const qx=(P[i*3]-cx)/rx,qz=(P[i*3+2]-cz)/rz;if(qz<.55||Math.abs(qx)>.6||Math.hypot(qx,qz)>1.3)continue;const h=hl[az(i)],y=P[i*3+1];if(y>h-.006||y<h-.03||y<HD.ey+.03)continue;
+   const u=UV[i*2],v=UV[i*2+1];if(!(u>=0&&u<=1&&v>=0&&v<=1))continue;const o=(Math.min(ch-1,Math.floor(v*ch))*cw+Math.min(cw-1,Math.floor(u*cw)))*4;S.push([px[o],px[o+1],px[o+2]])}
+  if(S.length>8){const L=c=>.3*c[0]+.59*c[1]+.11*c[2];S.sort((a,b)=>L(a)-L(b));const T=S.slice(Math.floor(S.length*.35),Math.floor(S.length*.85)).filter(c=>c[0]>c[2]);
+   if(T.length>4)sk=[0,1,2].map(j=>Math.round(T.reduce((a,c)=>a+c[j],0)/T.length))}}catch(e){}
+ let skB=sk;
+ try{const img=map.image,cw=Math.min(1024,img.width),ch=Math.round(img.height*cw/img.width),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+  const c2=cv.getContext('2d',{willReadFrequently:true});c2.drawImage(img,0,0,cw,ch);const px=c2.getImageData(0,0,cw,ch).data,S=[];
+  for(let i=0;i<nv;i++){if(mix[i]>0)continue;const qx=(P[i*3]-cx)/rx,qz=(P[i*3+2]-cz)/rz;if(qz>-.45||Math.hypot(qx,qz)>1.35)continue;const h=hl[az(i)],y=P[i*3+1];if(y>h-.025||y<h-.07)continue;
+   const u=UV[i*2],v=UV[i*2+1];if(!(u>=0&&u<=1&&v>=0&&v<=1))continue;const o=(Math.min(ch-1,Math.floor(v*ch))*cw+Math.min(cw-1,Math.floor(u*cw)))*4;S.push([px[o],px[o+1],px[o+2]])}
+  if(S.length>8){const L=c=>.3*c[0]+.59*c[1]+.11*c[2];S.sort((a,b)=>L(a)-L(b));const T=S.slice(Math.floor(S.length*.35),Math.floor(S.length*.85)).filter(c=>c[0]>c[2]);
+   if(T.length>4)skB=[0,1,2].map(j=>Math.round(T.reduce((a,c)=>a+c[j],0)/T.length))}}catch(e){}
+ return{hl:Float32Array.from(hl),sk,skB}}
+async function r3Bald(k){const ck='bald_'+k;r3CovInit();if(R3.cache[ck])return R3.cache[ck];const THREE=R3.three,M=await r3Geom(k),HD=(await r3Heads())[k];
  const bits=new Uint8Array(await r3Unz(HD.m)),[cx,cy,cz,rx,ry,rz]=HD.e,g0=M.g,pos=g0.attributes.position.array.slice(),nor=g0.attributes.normal.array.slice(),nv=pos.length/3,mix=new Float32Array(nv);
  await r3Src('r3b_'+k,R3B+'model/hair/bald_'+k+'.js',()=>window.HAIRBALD&&window.HAIRBALD[k]);const BD=window.HAIRBALD[k],bq=new Uint16Array(await r3Unz(BD.p));
  let n=0;for(let i=0;i<nv;i++){if(!(bits[i>>3]>>(i&7)&1))continue;mix[i]=1;for(let c=0;c<3;c++)pos[i*3+c]=BD.lo[c]+bq[n*3+c]/65535*(BD.hi[c]-BD.lo[c]);n++}
+ /* the flattened old-hair shell lies exactly on the real scalp and z-fights with it (dark strand lines): sink it 2 mm under the scalp */
+ const SC=r3Scalp(g0,M.mat.map,mix,HD);{const N=32;for(let i=0;i<nv;i++){if(!mix[i])continue;const X=pos[i*3]-cx,Y=pos[i*3+1]-cy,Z=pos[i*3+2]-cz;let a=Math.atan2(X/rx,Z/rz)/(2*Math.PI)*N;if(a<0)a+=N;
+  if(Z/rz>.5&&pos[i*3+1]<SC.hl[Math.floor(a)%N]-.02)continue;const L=Math.hypot(X,Y,Z)||1,k=1-R3SINK/L;pos[i*3]=cx+X*k;pos[i*3+1]=cy+Y*k;pos[i*3+2]=cz+Z*k}}
  const ix=g0.index.array,acc=new Float32Array(nv*3);for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2];if(!(mix[a]||mix[b]||mix[c]))continue;
   const ux=pos[b*3]-pos[a*3],uy=pos[b*3+1]-pos[a*3+1],uz=pos[b*3+2]-pos[a*3+2],vx=pos[c*3]-pos[a*3],vy=pos[c*3+1]-pos[a*3+1],vz=pos[c*3+2]-pos[a*3+2],fx=uy*vz-uz*vy,fy=uz*vx-ux*vz,fz=ux*vy-uy*vx;
   for(const p of [a,b,c]){acc[p*3]+=fx;acc[p*3+1]+=fy;acc[p*3+2]+=fz}}
  for(let i=0;i<nv;i++){if(!mix[i])continue;const qx=(pos[i*3]-cx)/rx,qy=(pos[i*3+1]-cy)/ry,qz=(pos[i*3+2]-cz)/rz;let nx,ny,nz;
   nx=qx/rx;ny=qy/ry*(qy>0?1:.35);nz=qz/rz;const l=Math.hypot(nx,ny,nz)||1;nor[i*3]=nx/l;nor[i*3+1]=ny/l;nor[i*3+2]=nz/l}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',g0.attributes.uv);g.setAttribute('skinMix',new THREE.BufferAttribute(mix,1));g.setIndex(g0.index);
- const skin=new THREE.Color().setRGB(HD.sk[0]/255,HD.sk[1]/255,HD.sk[2]/255,THREE.SRGBColorSpace),mat=M.mat.clone();
- mat.onBeforeCompile=sh=>{sh.uniforms.skinCol={value:skin};
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float skinMix;\nvarying float vSkin;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSkin=skinMix;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 skinCol;\nvarying float vSkin;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,skinCol,vSkin);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,vSkin));').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.62,vSkin);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,0.,vSkin);')};
- mat.customProgramCacheKey=()=>'bald';return R3.cache[ck]={g,mat,h:M.h,HD,skin}}
-async function r3Hair(h,k){const ck='hair_'+h+'_'+k+'_'+r3TonePick();if(R3.cache[ck])return R3.cache[ck];const THREE=R3.three,B=await r3Bald(k);
+ const skS=SC.sk,skin=new THREE.Color().setRGB(skS[0]/255,skS[1]/255,skS[2]/255,THREE.SRGBColorSpace),mat=M.mat.clone();
+ /* Scalp under the chosen hairstyle. Everything above the model's own hairline (per-angle profile from its hair footprint),
+    plus the flattened old-hair shell and any leftover painted hair near the hairline, becomes skin sampled from the forehead,
+    darkened toward the new hair's colour where that hairstyle covers the scalp (coverage map). Normals there follow a smooth
+    head ellipsoid, so no seams or strand lines catch the light. Brows and face stay untouched. */
+ const GL=`uniform float hlY[32];uniform vec4 hEl;uniform float hCy;uniform float hBrow;
+float hlAt(vec3 p){vec2 q=vec2((p.x-hEl.x)/hEl.z,(p.z-hEl.y)/hEl.w);float a=atan(q.x,q.y)/6.2831853*32.;if(a<0.)a+=32.;int i0=int(floor(a));float f=fract(a);return mix(hlY[i0-(i0/32)*32],hlY[(i0+1)-((i0+1)/32)*32],f);}
+float faceX(vec3 p){vec2 q=vec2((p.x-hEl.x)/hEl.z,(p.z-hEl.y)/hEl.w);return step(.45,q.y)*(1.-smoothstep(hBrow-.004,hBrow+.006,p.y));}
+float scalpM(vec3 p){vec2 q=vec2((p.x-hEl.x)/hEl.z,(p.z-hEl.y)/hEl.w);float h=hlAt(p);return smoothstep(h-.005,h+.007,p.y)*(1.-smoothstep(1.2,1.42,length(q)));}
+`;
+ const skinB=new THREE.Color().setRGB(SC.skB[0]/255,SC.skB[1]/255,SC.skB[2]/255,THREE.SRGBColorSpace);
+ mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{skinCol:{value:skin},skinColB:{value:skinB},hlY:{value:SC.hl},covT:R3.covU,hairC:R3.hcU,hEl:{value:new THREE.Vector4(HD.e[0],HD.e[2],HD.e[3],HD.e[5])},hCy:{value:HD.e[1]},hBrow:{value:HD.ey+.03}});
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float skinMix;\nvarying float vSkin;\nvarying vec3 vBP;\n'+GL)
+   .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n{float w=max(scalpM(position),skinMix*(1.-faceX(position))*smoothstep(hCy-.03,hCy+.005,position.y));vec3 en=normalize(vec3((position.x-hEl.x)/(hEl.z*hEl.z),(position.y-hCy)/(hEl.z*hEl.z),(position.z-hEl.y)/(hEl.w*hEl.w)));objectNormal=normalize(mix(objectNormal,en,w));}')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvSkin=skinMix;vBP=position;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 skinCol;\nuniform vec3 skinColB;\nuniform sampler2D covT;\nuniform vec3 hairC;\nvarying float vSkin;\nvarying vec3 vBP;\nfloat vSk2;\n'+GL)
+   .replace('#include <map_fragment>',`#include <map_fragment>
+{float hA=hlAt(vBP),fx=faceX(vBP);vec2 qq=vec2((vBP.x-hEl.x)/hEl.z,(vBP.z-hEl.y)/hEl.w);
+ vec3 skC=mix(skinColB,skinCol,smoothstep(-.5,.5,qq.y));float Lt=dot(diffuseColor.rgb,vec3(.3,.59,.11)),Ls=dot(skC,vec3(.3,.59,.11));
+ float hz=(1.-smoothstep(.3*Ls,.62*Ls,Lt))*smoothstep(hA-.08,hA-.055,vBP.y)*(1.-fx)*(1.-smoothstep(1.12,1.3,length(qq)));
+ vSk2=max(max(vSkin*(1.-fx),scalpM(vBP)),hz);
+ vec3 dq=normalize(vec3((vBP.x-hEl.x)/hEl.z,(vBP.y-hCy)/hEl.z,(vBP.z-hEl.y)/hEl.w));
+ float cov=texture2D(covT,vec2(atan(dq.x,dq.z)/6.2831853+.5,asin(clamp(dq.y,-1.,1.))/3.14159265+.5)).r;cov*=smoothstep(hA-.002,hA+.012,vBP.y);
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(skC,hairC,cov),vSk2);}`)
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,vSk2));')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.62,vSk2);')
+   .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,0.,vSk2);')};
+ mat.customProgramCacheKey=()=>'bald3';return R3.cache[ck]={g,mat,h:M.h,HD,skin,skS,SC}}
+async function r3Hair(h,k){const ck='hair_'+h+'_'+k+'_'+r3TonePick();const THREE=R3.three;r3CovInit();if(R3.cache[ck])return r3HairUse(R3.cache[ck]);const B=await r3Bald(k);
  if(!R3.cache['hraw_'+h])await r3Src('r3h_'+h,R3B+'model/hair/'+h+'.js',()=>window.HAIR3D&&window.HAIR3D[h]);
  let D=R3.cache['hraw_'+h];if(!D){const b64=window.HAIR3D[h];const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));window.HAIR3D[h]=null;
   const dv=new DataView(bin.buffer),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(bin.subarray(4,4+hl)));
@@ -65,16 +118,39 @@ async function r3Hair(h,k){const ck='hair_'+h+'_'+k+'_'+r3TonePick();if(R3.cache
   const idx=new Uint32Array(ni);let acc=0;for(let i=0;i<ni;i++){const v=zz[i];acc+=(v>>>1)^-(v&1);idx[i]=acc}
   D=R3.cache['hraw_'+h]={H,q,oc,co,sm,idx}}
  const {H,q,oc,co,sm,idx}=D,nv=H.nv,[arx,arz,acz,atop]=H.A,[cx,cy,cz,rx,ry,rz]=B.HD.e,sx=rx/arx,sz=rz/arz,sa=(sx+sz)/2,mtop=cy+ry,ey=B.HD.ey,sy=Math.max(.75*sa,Math.min(sa,(H.k||0)*(mtop-ey)||sa)),f=H.inf,cut=ey+.012,fz=cz+.3*rz;
- const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=new Float32Array(nv*3),lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},sk=r3Tint(B.HD.sk,k);
+ const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=new Float32Array(nv*3),lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},sk=r3Tint(B.skS||B.HD.sk,k);
  for(let i=0;i<nv;i++){const x=H.lo[0]+q[i*3]/65535*(H.hi[0]-H.lo[0]),y=H.lo[1]+q[i*3+1]/65535*(H.hi[1]-H.lo[1]),z=H.lo[2]+q[i*3+2]/65535*(H.hi[2]-H.lo[2]);
   let X=x*sx,Y=(y-atop)*sy+mtop,Z=(z-acz)*sz+cz;pos[i*3]=cx+X*f;pos[i*3+1]=cy+(Y-cy)*f;pos[i*3+2]=cz+(Z-cz)*f;
   let a=oc[i*2]/127,b=oc[i*2+1]/127,c=1-Math.abs(a)-Math.abs(b);if(c<0){const oa=a;a=(1-Math.abs(b))*Math.sign(oa||1);b=(1-Math.abs(oa))*Math.sign(b||1)}a/=sx;b/=sy;c/=sz;const l=Math.hypot(a,b,c)||1;nor[i*3]=a/l;nor[i*3+1]=b/l;nor[i*3+2]=c/l;
-  const r=co[i*3],gg=co[i*3+1],bb=co[i*3+2],s=sm[i]/255,sh=Math.min(1.1,(r+gg+bb)/3/H.lref);
+  const r=co[i*3],gg=co[i*3+1],bb=co[i*3+2],s=sm[i]/255,sh=.84*Math.min(1,(r+gg+bb)/3/H.lref);
   col[i*3]=lin(r+(sk[0]*sh-r)*s);col[i*3+1]=lin(gg+(sk[1]*sh-gg)*s);col[i*3+2]=lin(bb+(sk[2]*sh-bb)*s)}
  const low=i=>pos[i*3+1]<cut&&pos[i*3+2]>fz;let n=0;const ix=new Uint32Array(idx.length);for(let t=0;t<idx.length;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];if(low(a)||low(b)||low(c))continue;ix[n++]=a;ix[n++]=b;ix[n++]=c}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(ix.subarray(0,n),1));
  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0,side:THREE.DoubleSide});
- return R3.cache[ck]={g,mat,scalp:H.sc}}
+ const CW=64,CH=32,cnt=new Float32Array(CW*CH),hc=[0,0,0];let hn=0;const ecy=cy;
+ for(let i=0;i<nv;i++){if(sm[i]>100)continue;const X=(pos[i*3]-cx)/rx,Y=(pos[i*3+1]-ecy)/rx,Z=(pos[i*3+2]-cz)/rz,L=Math.hypot(X,Y,Z);if(L<.6||L>1.55)continue;
+  const u=Math.atan2(X,Z)/(2*Math.PI)+.5,v=Math.asin(Math.max(-1,Math.min(1,Y/L)))/Math.PI+.5,w=L<1.3?1:(1.55-L)/.25;cnt[Math.min(CH-1,Math.floor(v*CH))*CW+Math.min(CW-1,Math.floor(u*CW))]+=w;
+  if(L<1.35){hc[0]+=col[i*3];hc[1]+=col[i*3+1];hc[2]+=col[i*3+2];hn++}}
+ let cv2=cnt;for(let it=0;it<3;it++){const o=new Float32Array(CW*CH);for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){let a=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=CH)continue;for(let dx=-1;dx<=1;dx++){a+=cv2[yy*CW+(x+dx+CW)%CW]*(dx||dy?1:2);n+=dx||dy?1:2}}o[y*CW+x]=a/n}cv2=o}
+ const nz=[...cv2].filter(v=>v>.05).sort((a,b)=>a-b),ref=(nz[Math.floor(nz.length*.5)]||1)*.3,cov=new Uint8Array(CW*CH*4);
+ for(let j=0;j<CW*CH;j++){const c=1-Math.exp(-cv2[j]/ref);cov[j*4]=cov[j*4+1]=cov[j*4+2]=Math.round(255*Math.min(1,c*1.05));cov[j*4+3]=255}
+ const covT=new THREE.DataTexture(cov,CW,CH,THREE.RGBAFormat);covT.magFilter=covT.minFilter=THREE.LinearFilter;covT.wrapS=THREE.RepeatWrapping;covT.needsUpdate=true;
+ const hcl=hn?hc.map(v=>v/hn*.62):[.02,.015,.012];
+ /* scalp cap: a smooth head-shaped shell just under the scalp, coloured skin→hair by this style's coverage. It fills the
+    cracks between the flattened old-hair strands (which otherwise show the inside of the head as dark lines). */
+ {const SC=B.SC,N=32,skl=r3Tint(B.skS||B.HD.sk,k).map(v=>lin(v)),SU=48,SV=26,sc=.982,cp=[],cn=[],cc=[],keep=[];
+  const hlA=(x,z)=>{let a=Math.atan2((x-cx)/rx,(z-cz)/rz)/(2*Math.PI)*N;if(a<0)a+=N;const i0=Math.floor(a)%N,f=a-Math.floor(a);return SC.hl[i0]*(1-f)+SC.hl[(i0+1)%N]*f};
+  const covAt=(X,Y,Z)=>{const L=Math.hypot(X,Y,Z)||1,u=Math.atan2(X,Z)/(2*Math.PI)+.5,v=Math.asin(Math.max(-1,Math.min(1,Y/L)))/Math.PI+.5,x=u*CW-.5,y=v*CH-.5,x0=Math.floor(x),y0=Math.max(0,Math.min(CH-1,Math.floor(y))),y1=Math.min(CH-1,y0+1),fx=x-x0,fy=Math.max(0,Math.min(1,y-y0)),g=(xx,yy)=>cov[(yy*CW+((xx%CW)+CW)%CW)*4]/255;
+   return (g(x0,y0)*(1-fx)+g(x0+1,y0)*fx)*(1-fy)+(g(x0,y1)*(1-fx)+g(x0+1,y1)*fx)*fy};
+  for(let j=0;j<=SV;j++){const th=j/SV*Math.PI;for(let i=0;i<=SU;i++){const ph=i/SU*2*Math.PI,ux=Math.sin(th)*Math.sin(ph),uy=Math.cos(th),uz=Math.sin(th)*Math.cos(ph);
+   const s2=sc-.035*Math.max(0,uz)*Math.max(0,1-uy)-.07*Math.max(0,.5-uy),x=cx+ux*rx*s2,y=cy+uy*ry*s2,z=cz+uz*rz*s2,h=hlA(x,z);cp.push(x,y,z);const nx=ux/rx,ny=uy/ry,nz=uz/rz,nl=Math.hypot(nx,ny,nz);cn.push(nx/nl,ny/nl,nz/nl);
+   const cv=covAt((x-cx)/rx,(y-cy)/rx,(z-cz)/rz)*Math.max(0,Math.min(1,(y-h+.002)/.014));cc.push(...[0,1,2].map(q=>(skl[q]*(1-cv)+hcl[q]*cv)*.92));keep.push(y>h-.016+.024*Math.max(0,uz)&&uy>-.1)}}
+  const ci=[];for(let j=0;j<SV;j++)for(let i=0;i<SU;i++){const a=j*(SU+1)+i,b=a+1,c=a+SU+1,d=c+1;if(keep[a]&&keep[b]&&keep[c])ci.push(a,c,b);if(keep[b]&&keep[c]&&keep[d])ci.push(b,c,d)}
+  const P2=new Float32Array(nv*3+cp.length),N2=new Float32Array(nv*3+cn.length),C2=new Float32Array(nv*3+cc.length);P2.set(pos);P2.set(cp,nv*3);N2.set(nor);N2.set(cn,nv*3);C2.set(col);C2.set(cc,nv*3);
+  const I2=new Uint32Array(n+ci.length);I2.set(ix.subarray(0,n));for(let t=0;t<ci.length;t++)I2[n+t]=ci[t]+nv;
+  g.setAttribute('position',new THREE.BufferAttribute(P2,3));g.setAttribute('normal',new THREE.BufferAttribute(N2,3));g.setAttribute('color',new THREE.BufferAttribute(C2,3));g.setIndex(new THREE.BufferAttribute(I2,1))}
+ return r3HairUse(R3.cache[ck]={g,mat,scalp:H.sc,covT,hcl,ey:ecy})}
+function r3HairUse(HM){if(HM&&HM.covT){R3.covU.value=HM.covT;R3.hcU.value.setRGB(HM.hcl[0],HM.hcl[1],HM.hcl[2]);R3.hEy.value=HM.ey}return HM}
 /* tattoo sleeves: user-supplied black & white sleeve drawings, unwrapped offline into model/tattoo/t*.jpg and wrapped
    around each arm in the shader along a shoulder–elbow–wrist line (model/tattoo/arms.js). White = skin, black = ink. */
 const R3T=[['','Nessuno','None'],['t1','Galassia','Galaxy'],['t2','Leone','Lion'],['t3','Geometrico','Geometric']],R3TA=[['dx','Braccio destro','Right arm'],['sx','Braccio sinistro','Left arm'],['b','Entrambe','Both']];
@@ -341,7 +417,7 @@ async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPic
  if(r3TatPick().d!==t.d||R3.view!==v)return;U.tTex.value=tx;U.tMode.value=t.d==='t1'?1:0;
  /* R = +x arm = the character's left */U.tOn.value.set(t.a==='sx'||t.a==='b'?1:0,t.a==='dx'||t.a==='b'?1:0)}
 /* 3D bust snapshot used in place of the 2D portrait next to the attributes (C.p3d, with the look signature in C.p3dK) */
-function r3Sig(){return JSON.stringify([C.role,r3Pick(),r3HairPick(),r3TonePick(),C.tat3d||0,C.dec3d||0,C.shirt3d||0,C.tights3d||0,C.tleg3d||0,C.base3d||0,C.hb3d||0,C.shoe3d||0,C.sl3d||0,C.beard3d||0,2])}
+function r3Sig(){return JSON.stringify([C.role,r3Pick(),r3HairPick(),r3TonePick(),C.tat3d||0,C.dec3d||0,C.shirt3d||0,C.tights3d||0,C.tleg3d||0,C.base3d||0,C.hb3d||0,C.shoe3d||0,C.sl3d||0,C.beard3d||0,3])}
 function r3Snap(v){if(!v||R3.view!==v||!C)return;try{const THREE=R3.three,r=v.r,cam=v.cam,H=ROLES[myRole()].h/100,sz=new THREE.Vector2();r.getSize(sz);const pr=r.getPixelRatio(),fov=cam.fov,asp=cam.aspect,yaw=v.pivot.rotation.y;
  r.setPixelRatio(1);r.setSize(256,256,false);cam.aspect=1;cam.fov=24;cam.updateProjectionMatrix();v.pivot.rotation.y=.32;cam.position.set(0,H*.9,1.02);cam.lookAt(0,H*.895,0);r.render(v.sc,cam);
  let url=r.domElement.toDataURL('image/webp',.86);if(!url.startsWith('data:image/webp'))url=r.domElement.toDataURL('image/png');r.setPixelRatio(pr);r.setSize(sz.x,sz.y,false);cam.aspect=asp;cam.fov=fov;cam.updateProjectionMatrix();v.pivot.rotation.y=yaw;
