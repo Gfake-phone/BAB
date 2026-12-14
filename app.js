@@ -2,6 +2,12 @@
 const $app=document.getElementById('app'),$mg=document.getElementById('mg');
 const LS='leggenda_v2',ALBO='leggenda_albo_v1',PK='leggenda_prefs';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* 3 save slots for each mode: the career key and the GM key point at the active slot (slot 1 keeps the old key, so old saves land there) */
+const SLOTK='leggenda_slots',SLOTB={'leggenda_v2':'hb','leggenda_gm_v1':'gm'};
+function slotAct(m){try{return(JSON.parse(localStorage.getItem(SLOTK))||{})[m]|0}catch(e){return 0}}
+function slotSet(m,i){let o={};try{o=JSON.parse(localStorage.getItem(SLOTK))||{}}catch(e){}o[m]=i;try{localStorage.setItem(SLOTK,JSON.stringify(o))}catch(e){}}
+const slotKey=(b,i)=>i?b+'_s'+i:b,slotMap=k=>SLOTB[k]?slotKey(k,slotAct(SLOTB[k])):k;
+{const g0=store.get,s0=store.set;store.get=k=>g0(slotMap(k));store.set=(k,v)=>s0(slotMap(k),v);store.raw=g0}
 let RNG=Math.random;const R=()=>RNG(),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};

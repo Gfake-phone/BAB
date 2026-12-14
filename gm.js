@@ -240,12 +240,12 @@ function gmTabSet(){const g=C.gm,r=g.rules,sb=g.mode==='sb',b=(k,v,l)=>`<button 
 
 /* ---------- wiring: home button, rules hooks, render ---------- */
 const _homeG=scHome;scHome=function(){let h=_homeG.apply(this,arguments);const g=store.get(LSG),live=g&&g.mode==='gm'&&g.gm&&g.gm.team,car=C&&!gmIsOn()&&C.phase!=='retired';
- const gmSub=live?GL('Continua con ','Continue with ')+esc(T[g.gm.team].name)+(g.gs?' · '+g.gs.rec[g.gm.team].w+'-'+g.gs.rec[g.gm.team].l:''):GL('Prendi in mano una squadra NBA','Take over an NBA team');
- const hbSub=car?GL('Continua con ','Continue with ')+esc(C.name):GL('Crea il tuo giocatore dal college all\'NBA','Build your player from college to the NBA');
- const btns=`<div class="hm-modes"><button class="hm-mode hb" onclick="${car?'go(C.phase)':'newCareer()'}"><i>🏀</i><span><b>HOOP BUILDER</b><small>${hbSub}</small></span><em>›</em></button>
- <button class="hm-mode gmm" onclick="gmEnter()"><i>📋</i><span><b>GM MODE</b><small>${gmSub}</small></span><em>›</em></button></div>`;
+ const gmSub=live?GL('Continua con ','Continue with ')+esc(T[g.gm.team].name)+' · Slot '+(slotAct('gm')+1)+(g.gs?' · '+g.gs.rec[g.gm.team].w+'-'+g.gs.rec[g.gm.team].l:''):GL('3 slot · prendi in mano una squadra NBA','3 slots · take over an NBA team');
+ const hbSub=car?GL('Continua con ','Continue with ')+esc(C.name)+' · Slot '+(slotAct('hb')+1):GL('3 slot · crea il tuo giocatore','3 slots · build your player');
+ const btns=`<div class="hm-modes"><button class="hm-mode hb" onclick="openSlots('hb')"><i>🏀</i><span><b>HOOP BUILDER</b><small>${hbSub}</small></span><em>›</em></button>
+ <button class="hm-mode gmm" onclick="openSlots('gm')"><i>📋</i><span><b>GM MODE</b><small>${gmSub}</small></span><em>›</em></button></div>`;
  /* the big Hoop Builder button starts a new career when there is none: the old one goes */
- if(!car)h=h.replace(/<button class="btn (?:ghost|pri) full hm-cta" onclick="newCareer\(\)">[^<]*<\/button>/,'');
+ h=h.replace(/<button class="btn (?:ghost|pri) full hm-cta" onclick="newCareer\(\)">[^<]*<\/button>/,'');
  const i=h.indexOf('<div class="hm-act">');return i>=0?h.slice(0,i+'<div class="hm-act">'.length)+btns+h.slice(i+'<div class="hm-act">'.length):h+btns};
 const _rdG=render;render=function(){if(ui.screen&&ui.screen.startsWith('gm')&&gmIsOn()){try{gmBoot();const app=document.getElementById('app');document.body.dataset.theme='gm';
   app.innerHTML=ui.screen==='gmsetup'?scGmSetup():ui.gtab==='trade'?`<div class="gmw gmh" style="${gmVars(C.gm.team)}"><div class="gbody">${ui.gmsg?`<div class="gmsg">${esc(ui.gmsg)}</div>`:''}${scGmTrade()}</div></div>`:scGm()}catch(e){console.error(e);document.getElementById('app').innerHTML=`<pre style="color:#fff;white-space:pre-wrap">${esc(e.stack||e.message)}</pre><button class="btn" onclick="gmExit()">Exit</button>`}return}

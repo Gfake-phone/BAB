@@ -1,14 +1,14 @@
 /* Always-on back button: remembers the screens (and tabs) you visited and steps back through them.
    Screens tied to a past phase of the career are skipped, so going back never reopens a finished draft or season. */
 (function(){
- const FREE=['home','albo','goat','fb','fbin','look','upg','awards'];
+ const FREE=['home','slots','albo','goat','fb','fbin','look','upg','awards'];
  let stack=[],silent=false,lastPh=null;
  const snap=()=>({s:ui.screen,g:ui.gtab,st:ui.stab||0,lt:ui.lt});
  const key=o=>o.s+'|'+(o.s==='gm'?o.g:'')+'|'+(o.s==='season'?o.st:'')+'|'+(o.s==='look'?o.lt||'look':'');
  function ok(o){if(!o||!o.s)return false;if(o.s==='home')return true;
   if(o.s.startsWith('gm'))return typeof gmIsOn==='function'&&gmIsOn()&&(o.s==='gm'?C.gm.stage!=='setup':C.gm.stage==='setup');
   if(typeof gmIsOn==='function'&&gmIsOn())return false;
-  if(!C)return['albo','goat','fb','fbin','setup'].includes(o.s);
+  if(!C)return['albo','goat','fb','fbin','setup','slots'].includes(o.s);
   if(FREE.includes(o.s))return o.s!=='awards'||!!C.last;
   return o.s===C.phase||(o.s==='ready'&&C.phase==='season'&&!C.S)}
  function btn(){let b=document.getElementById('backFab');
