@@ -33,6 +33,11 @@ function faSetO(q,o){q.r=faFit(q.g||q.ps[0],q.r.slice(),clamp(o,40,99));q.o=faO(
 function faProspect(){const g=R()<.55?'E':'L',pot=clamp(Math.round(66+Math.abs(gauss())*7+(R()<.06?6:0)),62,95),cy=pot>=82?ri(1,2):ri(1,4),o=clamp(pot-ri(7,12)-cy,48,80);
  const cols=typeof COL!=='undefined'?Object.keys(COL):[];
  return{n:faName(),a:ri(18,19),g,ps:[g],pl:g==='E'?pick(['PG','SG','SF']):pick(['PF','C']),r:faMkR(g,o),o,pot,cy,col:cols.length?pick(cols):'',s:0,y:0,tw:0}}
+/* the least useful standard player right now: low overall, little upside, old, and in a position the team has plenty of */
+function faWorst(x,rk,keep){const R_=T[x][sp()],nE=R_.E.length,nL=R_.L.length,rg=rk.g||rk.ps[0];
+ const val=q=>{const g=q.g||q.ps[0],o=faO(q),a=faAge(q);let v=o;if(q.pot&&a<=25)v+=Math.max(0,q.pot-o)*.5;if(a>=32)v-=(a-31)*.8;
+  const left=(g==='E'?nE:nL)-1+(g===rg?1:0);if(g==='E'&&left<7)v+=6;if(g==='L'&&left<6)v+=6;v+=Math.min(3,(q.y||0)*.5);return v};
+ const L=R_.E.concat(R_.L).filter(q=>!q.tw&&!keep.includes(q));if(!L.length)return null;return L.reduce((a,b)=>val(b)<val(a)?b:a)}
 /* rookie deal by draft slot */
 const faRookie=p=>p<=30?{s:Math.round((p<=5?9-(p-1)*1.1:p<=14?3.5-(p-6)*.17:2.4-(p-15)*.04)*100)/100,y:4,tw:0}:{s:1.4,y:2,tw:0};
 /* contract by overall: salary in $M, years */
@@ -60,15 +65,16 @@ function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
  /* 0c) college: a year older and better; the finished class enters the draft */
  const grads=[];C.lprosp=C.lprosp.filter(q=>{if(q.nw){delete q.nw;return true}q.a++;q.cy--;const o=faO(q);if(o<q.pot)faSetO(q,Math.min(q.pot,o+ri(1,4)));if(q.cy<=0){grads.push(q);return false}return true});
  while(C.lprosp.length<18)C.lprosp.push(faProspect());
- if(grads.length){grads.sort((a,b)=>(faO(b)+b.pot*.5)-(faO(a)+a.pot*.5));const ord=TIDS.slice().sort((a,b)=>(C.str[a]||.5)-(C.str[b]||.5));let pk=0,num=0;
+ if(grads.length){grads.sort((a,b)=>(faO(b)+b.pot*.5)-(faO(a)+a.pot*.5));const ord=TIDS.slice().sort((a,b)=>(C.str[a]||.5)-(C.str[b]||.5));let pk=0,num=0;const drafted=[];
   grads.forEach(q=>{delete q.cy;let done=false;for(let k=0;k<ord.length&&!done;k++){const x=ord[pk%ord.length];pk++;const p=num+1,cap=x===me?14:15;
-    if(faStd(x)<cap){faAdd(x,q,faRookie(p));done=true}else if(faTwN(x)<3&&p>30){faAdd(x,q,faDeal(faO(q),1));done=true}
-    if(done){num++;log.push({si,t:x,n:q.n,o:faO(q),k:'dr',p,a:q.a,y:q.y,s:q.s})}}
+    /* every team uses its pick: if the roster is full, the least useful standard contract is cut */
+    if(faStd(x)>=cap){const w=faWorst(x,q,drafted);if(w){faRemove(x,w);w.tw=0;C.lfa.push(w);log.push({si,t:x,n:w.n,o:faO(w),k:'rel',a:w.a})}}
+    if(faStd(x)<cap){faAdd(x,q,faRookie(p));drafted.push(q);done=true;num++;log.push({si,t:x,n:q.n,o:faO(q),k:'dr',p,a:q.a,y:q.y,s:q.s})}}
    if(!done){C.lfa.push(q);log.push({si,t:'FA',n:q.n,o:faO(q),k:'und',a:q.a})}})}
  /* 1) contracts run down */
  TIDS.forEach(x=>{const rank=new Map(plist(x).map((p,i)=>[p.q,i]));
   faAllQ(x).forEach(q=>{if(q.y==null)return;q.y--;if(q.y>0)return;const o=faO(q),rk=rank.get(q);
-   if(R()<(rk<3?.88:rk<8?.75:q.tw?.5:.45)){Object.assign(q,faDeal(o,q.tw&&o<74));log.push({si,t:x,n:q.n,o,k:q.tw?'tw':'re',y:q.y,s:q.s})}
+   if(R()<(rk<3?.88:rk<8?.75:q.tw?.5:.45)){Object.assign(q,faDeal(o,q.tw&&(o<74||faStd(x)>=(x===me?14:15))));log.push({si,t:x,n:q.n,o,k:q.tw?'tw':'re',y:q.y,s:q.s})}
    else{faRemove(x,q);q.tw=0;C.lfa.push(q);log.push({si,t:x,n:q.n,o,k:'rel'})}})});
  /* 2) everyone fills to 14 (often 15) standard + up to 3 two-way; your team keeps one standard spot for you */
  const order=shuffle(TIDS.slice());
@@ -93,7 +99,7 @@ function faAvailCard(){const L=(C.lfa||[]).slice().sort((a,b)=>faO(b)-faO(a)),al
  ${L.length>8?`<button class="btn ghost full" onclick="ui.faAll=!ui.faAll;render()">${t(all?'faLess':'faAll')}</button>`:''}</section>`}
 function faProCard(){const L=(C.lprosp||[]).slice().sort((a,b)=>(faO(b)+b.pot*.5)-(faO(a)+a.pot*.5)).slice(0,6);if(!L.length)return'';
  return`<section class="card"><div class="mmk">${t('faPro')}</div>${L.map(q=>`<div class="kv"><span>${esc(q.n)} <small class="mute">${esc(q.pl)}${q.col?' · '+esc(q.col):''} · ${t('faProL',{a:q.a,y:q.cy})}</small></span><b>${faO(q)}</b></div>`).join('')}</section>`}
-function faSummerCard(si){const me=myTm(),A=(C.falog||[]).filter(e=>e.si===si&&e.k!=='rel'&&e.k!=='und'&&!(e.k==='ret'&&e.t==='FA')),mine=A.filter(e=>e.t===me),oth=A.filter(e=>e.t!==me).sort((a,b)=>b.o-a.o);
+function faSummerCard(si){const me=myTm(),A=(C.falog||[]).filter(e=>e.si===si&&(e.k!=='rel'||e.t===me)&&e.k!=='und'&&!(e.k==='ret'&&e.t==='FA')),mine=A.filter(e=>e.t===me),oth=A.filter(e=>e.t!==me).sort((a,b)=>b.o-a.o);
  const M=mine.sort((a,b)=>b.o-a.o).slice(0,4).map(e=>Object.assign({me:1},e)),L=M.concat(oth.slice(0,8-M.length));if(!L.length)return'';
  return`<section class="card"><div class="mmk">${t('faT')} — ${t('faSum')}</div>${faRows(L)}</section>`}
 const _ttLF=tabTeam;tabTeam=function(){let h=_ttLF.apply(this,arguments);const S=C.S;if(!S||S.k!=='nba'||!faOn())return h;
