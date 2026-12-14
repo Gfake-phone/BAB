@@ -82,12 +82,15 @@ function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
  /* 0c) college: a year older and better; the finished class enters the draft */
  const grads=[];C.lprosp=C.lprosp.filter(q=>{if(q.nw){delete q.nw;return true}q.a++;q.cy--;const o=faO(q);if(o<q.pot)faSetO(q,Math.min(q.pot,o+ri(1,4)));if(q.cy<=0){grads.push(q);return false}return true});
  while(C.lprosp.length<18)C.lprosp.push(faProspect());
- if(grads.length){grads.sort((a,b)=>(faO(b)+b.pot*.5)-(faO(a)+a.pot*.5));const ord=TIDS.slice().sort((a,b)=>(C.str[a]||.5)-(C.str[b]||.5));let pk=0,num=0;const drafted=[];
-  grads.forEach(q=>{delete q.cy;let done=false;for(let k=0;k<ord.length&&!done;k++){const x=ord[pk%ord.length];pk++;const p=num+1,cap=x===me?14:15;
+ /* draft order and pick owners (traded picks, protections) come from picks.js when it is loaded */
+ const ord0=typeof draftOrd==='function'?draftOrd():TIDS.slice().sort((a,b)=>(C.str[a]||.5)-(C.str[b]||.5)),slots=typeof pkSlots==='function'?pkSlots(ord0,si,log):ord0.map((x,i)=>({w:x,o:x,n:i+1}));
+ if(grads.length){grads.sort((a,b)=>(faO(b)+b.pot*.5)-(faO(a)+a.pot*.5));const ord=slots;let pk=0,num=0;const drafted=[];
+  grads.forEach(q=>{delete q.cy;let done=false;for(let k=0;k<ord.length&&!done;k++){const sl=ord[pk%ord.length],x=sl.w;pk++;const p=sl.n,cap=x===me?14:15;
     /* every team uses its pick: if the roster is full, the least useful standard contract is cut */
     if(faStd(x)>=cap){const w=faWorst(x,q,drafted);if(w){faRemove(x,w);w.tw=0;C.lfa.push(w);log.push({si,t:x,n:w.n,o:faO(w),k:'rel',a:w.a})}}
-    if(faStd(x)<cap){faAdd(x,q,faRookie(p));drafted.push(q);done=true;num++;log.push({si,t:x,n:q.n,o:faO(q),k:'dr',p,a:q.a,y:q.y,s:q.s})}}
+    if(faStd(x)<cap){faAdd(x,q,faRookie(p));drafted.push(q);done=true;num++;log.push({si,t:x,n:q.n,o:faO(q),k:'dr',p,a:q.a,y:q.y,s:q.s,via:sl.o!==x?sl.o:undefined})}}
    if(!done){C.lfa.push(q);log.push({si,t:'FA',n:q.n,o:faO(q),k:'und',a:q.a})}})}
+ if(typeof pkAfterDraft==='function')pkAfterDraft(si,log);
  /* 1) contracts run down */
  TIDS.forEach(x=>{const rank=new Map(plist(x).map((p,i)=>[p.q,i]));
   faAllQ(x).forEach(q=>{if(q.y==null)return;q.y--;if(q.y>0){if(!q.tw&&q.s)q.s=Math.round(q.s*1.065*100)/100;return}const o=faO(q),rk=rank.get(q);

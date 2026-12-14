@@ -831,3 +831,24 @@ body.bk-gm .gbody>.gnav:first-child{display:none}
 .trow.sel{border-color:#fff;background:color-mix(in srgb,var(--tc1,#3b82f6) 28%,#15181f)}.trow.inj{opacity:.6}
 .tmk{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:800 12px system-ui}
 .tmk.y{background:#2fbf71;color:#08140d}.tmk.n{background:#ffffff14;color:#ff7d8f}
+/* ===== draft picks ===== */
+.pkc{display:grid;gap:5px}
+.pkh{display:flex;align-items:baseline;gap:8px;font:800 13px system-ui;letter-spacing:.08em;color:#fff}.pkh small{font:600 12px system-ui;letter-spacing:0;color:#a9b0c2}.pkh:empty{display:none}
+.pkh.sub{margin-top:8px;color:#ff9f9f}
+.pkr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#ffffff08;border:2px solid transparent;color:#fff;cursor:default}
+.pkr[onclick]{cursor:pointer}.pkr.sel{border-color:#fff;background:color-mix(in srgb,var(--tc1,#3b82f6) 28%,#15181f)}.pkr.owed{opacity:.6}
+.pkr span{flex:1;display:flex;flex-direction:column;min-width:0}.pkr span b{font:800 15px var(--disp,Impact,sans-serif);letter-spacing:.02em}.pkr span small{font:600 12px system-ui;color:#a9b0c2}
+.pkb{font-style:normal;flex:none;width:40px;height:40px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.pkb b{font:800 17px var(--disp,Impact,sans-serif)}.pkb small{font:800 10px system-ui}
+.pkb.r1{background:linear-gradient(135deg,#ffe066,#ffb627);color:#14101e}.pkb.r2{background:#ffffff1f;color:#dfe3ec}
+.tsec{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;font:800 12px system-ui;letter-spacing:.12em;color:#8f96a8}.tsec small{letter-spacing:0;font-weight:600}
+.tcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tdc.empty.slim{min-height:96px}
+.tpks{display:grid;gap:5px}
+.tpk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 6px 6px 6px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff1f}
+.tpk .pkb{width:32px;height:32px;border-radius:8px}.tpk .pkb b{font-size:14px}
+.tpk>span{flex:1;font:700 12px system-ui;color:#fff;min-width:0}
+.tpk select{width:100%;order:5;background:#0b0d14;color:#fff;border:1px solid #ffffff33;border-radius:8px;font:600 12px system-ui;padding:5px}
+.tpk .tpp{order:5;width:100%;font:600 11px system-ui;color:#ffb347}
+.tpk>button{width:22px;height:22px;border-radius:50%;border:0;background:#0006;color:#fff;font:700 11px system-ui}
+.pkl{margin:4px 0;color:#d6dae3}
