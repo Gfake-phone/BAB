@@ -443,3 +443,6 @@ body{overflow-x:hidden;overflow-x:clip;max-width:100vw}
 .hm.intro .hm-title p{animation:upIn .5s .95s cubic-bezier(.2,.8,.3,1) both}
 .hm.intro .btn.pri:after{animation:none}
 .hm.introPre .hm-art,.hm.introPre .hm-title,.hm.introPre .hm-act,.hm.introPre .hm-resume,.hm.introPre .foot,.hm.introPre .hm-gear{opacity:0}
+/* Face of the League theme (between Superstar and Hall of Fame) */
+body[data-theme=face]{--acc:var(--or);--acc2:var(--mg);--on:#1a0a00;--glow:0 0 28px rgba(255,138,61,.45);--tint:#ff9f5a}
+body[data-theme=face] .btn.pri,body[data-theme=face] .btn.pri:not(.campGo):not(.cdDraft):after{background:#ffb27a!important}

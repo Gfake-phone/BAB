@@ -54,7 +54,7 @@ const T={};TEAMS.forEach(x=>{const p=s=>s?s.split('|').map(y=>{const[n,r]=y.spli
 const TIDS=Object.keys(T);
 const COL={};COLLEGES.forEach(c=>COL[c[0]]={n:c[0],cf:c[1],p:c[2],c:c[3]});
 const BLK=9;
-const TIERS=['starter','star','superstar','hof'];
+const TIERS=['starter','star','superstar','face','hof'];
 const sLabel=si=>`${2026+si}-${String(27+si).slice(-2)}`;
 const stars=n=>'★'.repeat(n)+'<span class="dim">'+'★'.repeat(5-n)+'</span>';
 
@@ -65,6 +65,8 @@ function arch(){const idx=C.pot.map((v,i)=>[v,WT[C.pos][i],i]).sort((a,b)=>b[0]-
  return X.order==='an'?X.a[idx[1][2]]+' '+X.n[idx[0][2]]:X.n[idx[0][2]]+' '+X.a[idx[1][2]]}
 
 let C=store.get(LS);if(C&&C.look)C.look=normLook(C.look);
+/* tiers gained 'Face of the League' at index 3: Hall of Fame moved from 3 to 4 */
+function migTier(c){if(!c||c.tierV===2)return;if(c.tier===3)c.tier=4;(c.hist||[]).concat(c.last?[c.last]:[]).forEach(h=>{if(h.tierA===3)h.tierA=4;if(h.tierB===3)h.tierB=4});c.tierV=2}migTier(C);
 /* saves from before the unified attribute set: convert every rating array once */
 function migAttr(c){if(!c||c.av===2)return;const pos=c.pos||'E',im=IMAP[pos],cv=(arr,nm,ps)=>Array.isArray(arr)&&arr.length>=10?cvAttr(ps||pos,arr,nm):arr;
  try{if(c.cur)c.cur=cv(c.cur,c.name);if(c.pot)c.pot=cv(c.pot,c.name);if(c.cur&&c.pot)c.pot=c.pot.map((v,i)=>Math.max(v,c.cur[i]));
@@ -129,7 +131,7 @@ function roleOpt(k,d){const on=(ROLES[ui.setup.role]?ui.setup.role:(ui.setup.pos
 function startBuild(){const s=ui.setup,n=(s.name||'').trim()||(P.lang==='it'?'Rookie senza nome':'Nameless Rookie');
  const str={};TIDS.forEach(x=>str[x]=clamp(.5+gauss()*.09,.25,.72));
  const rk=ROLES[s.role]?s.role:(s.pos==='L'?'C':'SG');C={av:2,id:Date.now(),name:n.slice(0,28),pos:ROLES[rk].g,role:rk,start:s.start,pool:s.pool,sp:'C',hide:s.hide,phase:'build',slots:Array(10).fill(null),resp:{team:1,player:1},spin:null,
-  age:s.start==='col'?18:20,si:0,str,hist:[],aw:{},news:null,dp:0,tier:0,lvl:null,look:randLook(),height:ROLES[rk].h};
+  age:s.start==='col'?18:20,si:0,str,hist:[],aw:{},news:null,dp:0,tier:0,tierV:2,lvl:null,look:randLook(),height:ROLES[rk].h};
  phase('look')}
 const isColDraft=()=>C.start==='col';
 /* the wheel may use all-time players; seasons always use the current ones (older saves keep their pool) */
@@ -382,8 +384,12 @@ function calcTier(h){const a=h.aw,lg=legacy(),N=C.hist.filter(z=>z.k==='nba'),n=
  /* Superstar: must already be a star, elite overall, a top-5 season, and a track record of All-NBA honours */
  if(x>=1&&prev>=1&&h.ovr>=88&&lg>=55&&allStars>=2&&(top||(a.includes('allNba2')&&h.ppg>=26))&&allNba>=2)x=2;
  else if(x>=1&&prev>=2&&h.ovr>=86&&(top||a.includes('allNba2')||a.includes('allNba3')))x=2;
+ /* Face of the League: already a superstar, an MVP-level season and a run of First Team honours */
+ const nba1=cnt('allNba1');
+ if(x===2&&prev>=2&&h.ovr>=91&&lg>=90&&mvps>=1&&nba1>=3&&(a.includes('mvp')||(a.includes('allNba1')&&h.ppg>=28)))x=3;
+ else if(x===2&&prev>=3&&h.ovr>=89&&(a.includes('mvp')||a.includes('allNba1')||a.includes('allNba2')))x=3;
  /* Hall of Fame: long, decorated career */
- if(n>=10&&((x>=1&&lg>=140&&allStars>=6)||(x===2&&mvps>=2&&lg>=100)))x=3;else if(prev===3&&x>=1)x=3;
+ if(n>=10&&((x>=1&&lg>=140&&allStars>=6)||(x>=2&&mvps>=2&&lg>=100)))x=4;else if(prev===4&&x>=1)x=4;
  return x}
 function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(myRole(),C.cur),P_=S.post;
  const st=agg(S.L,rt),po=P_&&P_.PL.length?agg(P_.PL,rt):null,wp=S.w/S.n,aw=[];let dp=0;
@@ -515,7 +521,7 @@ function xferCopy(){const c=ui.xfer.code;try{navigator.clipboard.writeText(c).th
 function selCode(){const e=document.getElementById('xcode');if(e){e.focus();e.select()}}
 function xferFile(){const b=new Blob([ui.xfer.code],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hoop-builder-save.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function xferPick(inp){const f=inp.files&&inp.files[0];if(!f)return;f.text().then(x=>{const e=document.getElementById('xcode');if(e)e.value=x})}
-async function xferApply(){const e=document.getElementById('xcode');try{const o=await unpackSave(e?e.value:'');if(o.c)store.set(LS,o.c);store.set(ALBO,o.a||[]);C=store.get(LS);migAttr(C);if(C)store.set(LS,C);if(C&&C.look)C.look=normLook(C.look);ui.xfer=null;ui.screen='home';render();toast(t('xOk'))}catch(err){ui.xfer.err=t('xBad');render()}}
+async function xferApply(){const e=document.getElementById('xcode');try{const o=await unpackSave(e?e.value:'');if(o.c)store.set(LS,o.c);store.set(ALBO,o.a||[]);C=store.get(LS);migAttr(C);migTier(C);if(C)store.set(LS,C);if(C&&C.look)C.look=normLook(C.look);ui.xfer=null;ui.screen='home';render();toast(t('xOk'))}catch(err){ui.xfer.err=t('xBad');render()}}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function xferDlg(){const x=ui.xfer;return`<div class="ov" onclick="if(event.target===this){ui.xfer=null;render()}"><div class="dlg xfer" role="dialog">
  <h3>${t(x.mode==='out'?'xOutT':'xInT')}</h3><p class="mute small">${t(x.mode==='out'?'xOutD':'xInD')}</p>

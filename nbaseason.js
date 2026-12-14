@@ -42,7 +42,7 @@ function scNbaSeason(){const S=C.S,me=S.team,tm=T[me],L=S.L,done=S.g>=S.n,st=agg
  const sec=(a,r='')=>`<div class="csSec"><h3>${a}</h3><hr>${r}</div>`;
  const grid=Array.from({length:S.n},(_,i)=>{const x=S.log[i];return`<i class="${x?(x.win?'w':'l'):i===S.g?'nx':''}"></i>`}).join('');
  const sched=(ui.nbSch?[...Array(S.n).keys()]:[...Array(Math.min(S.n,Math.max(4,S.g+1))).keys()].slice(-4)).map(i=>nbaGame(S,i)).join('');
- const step=tiers.map((n,k)=>`<div class="csStep ${k<tierI?'ok':k===tierI?'on':''}"><span>${k<tierI?'✓':['S','★','✦','HOF'][k]}</span>${k===tierI?`<em>${esc(n).toUpperCase()}</em>`:''}</div>`).join('<b></b>');
+ const step=tiers.map((n,k)=>`<div class="csStep ${k<tierI?'ok':k===tierI?'on':''}"><span>${k<tierI?'✓':['S','★','✦','♛','HOF'][k]}</span>${k===tierI?`<em>${esc(n).toUpperCase()}</em>`:''}</div>`).join('<b></b>');
  let act='';const pend=S.pend?pendCard(S.pend):cupLine(S);
  if(!S.pend){if(S.g<S.be)act=`<button class="btn pri full csBtn" id="playBtn" onclick="runBlock()">${t('contGames',{a:S.g+1,b:S.be})}</button>`;
   else if(S.g<S.n)act=`<button class="btn pri full csBtn" id="playBtn" onclick="startBlock()">${t('playNext',{a:S.g+1,b:Math.min(S.g+BLK,S.n)})}</button>`;

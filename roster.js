@@ -30,10 +30,10 @@ const CHM={twoman:[4,-2],full:[3,-2],media:[2,-4],mentor:[3,-1],rival:[2,0],load
 
 /* roster state */
 function rostInit(){if(!C||!C.pool)return;
- const mig=C.rost&&sp()==='C'&&C.rostV!==27;
+ const mig=C.rost&&sp()==='C'&&C.rostV!==28;
  if(!C.rost||mig){C.rost={};C.chem=C.chem||{};C.tlog=C.tlog||[];TIDS.forEach(x=>{C.rost[x]=cloneP(T0[x][sp()]);if(C.chem[x]==null)C.chem[x]=clamp(Math.round(58+gauss()*8),38,80)})}
  TIDS.forEach(x=>{T[x].H=cloneP(T0[x].H);T[x].C=cloneP(T0[x].C);T[x][sp()]=C.rost[x]});
- if(sp()==='C'&&C.rostV!==27){C.rostV=27;const q={};TIDS.forEach(x=>q[x]=teamQ(x));const m=TIDS.reduce((a,x)=>a+q[x],0)/TIDS.length;
+ if(sp()==='C'&&C.rostV!==28){C.rostV=28;const q={};TIDS.forEach(x=>q[x]=teamQ(x));const m=TIDS.reduce((a,x)=>a+q[x],0)/TIDS.length;
   if(C.str){const b=rosterStr();TIDS.forEach(x=>C.str[x]=clamp(b[x]+gauss()*.02,.22,.8))}try{save()}catch(e){}}}
 /* team strength from the roster: stars weigh more than depth. Teams without a 2026-27 list (Boston) sit at the league average. */
 const RW=[1.7,1.45,1.25,1.05,.9,.75,.6,.5];
@@ -100,8 +100,7 @@ function tradeRows(L){return L.map(x=>`<div class="trd${x.me?' trm':''}"><span><
 function chemCard(x){const c=chemOf(x),lv=chemLvI(c);return`<section class="card"><div class="mmk">${t('chemT')} — <span class="chl l${lv}">${t('chemLv')[lv]}</span></div><div class="chb"><i class="l${lv}" style="width:${c}%"></i><em style="left:45%"></em></div><div class="chn"><b>${c}</b>/100</div><p class="small mute">${t('chemD')}</p></section>`}
 function mktCard(L,title){return`<section class="card"><div class="mmk">${title||t('mktT')}</div>${L.length?tradeRows(L):`<p class="small mute">${t('mktNone')}</p>`}</section>`}
 const _ttR=tabTeam;tabTeam=function(){const S=C.S;if(!S||S.k!=='nba'||!C.rost)return _ttR.apply(this,arguments);
- const id=S.team,full=T[id][sp()],keep=plist(id).slice(0,9),cap={E:full.E.filter(q=>keep.some(p=>p.q===q)),L:full.L.filter(q=>keep.some(p=>p.q===q))};
- T[id][sp()]=cap;let h;try{h=_ttR.apply(this,arguments)}finally{T[id][sp()]=full}
+ const id=S.team;let h=_ttR.apply(this,arguments);
  h=h.replace(`${t('tmBench')}</div>`,`${t('tmBench')} <small class="mute">· ${t('rost10')}</small></div>`);
  const L=C.tlog.filter(x=>x.si===C.si||(x.off&&x.si===C.si-1)).slice(-8).reverse();
  return chemCard(id)+h+mktCard(L)};
