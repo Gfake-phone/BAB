@@ -680,3 +680,14 @@ body[data-theme=gm] #app{padding:0}
 @keyframes hmShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 body.noanim .hm-mode,body.noanim .hm-mode:before{animation:none}
 .hm-gm{display:none!important}
+/* ---- always-on back button (top-left, mirrors the home/gear pills on the right) ---- */
+.backfab{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:60;height:42px;padding:0 14px 0 9px;border-radius:999px;border:2px solid #fff;
+ background:#14101e;color:#fff;display:none;align-items:center;gap:4px;font:800 13px var(--font,system-ui);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;
+ box-shadow:0 0 0 2px #0b0d14,0 0 14px #ffd23f88,0 6px 16px #0006}
+.backfab.on{display:flex}
+.backfab svg{width:20px;height:20px;color:#ffd23f}
+.backfab:active{transform:scale(.95)}
+.backfab.gmb{top:calc(env(safe-area-inset-top,0px) + 16px);left:10px;width:44px;height:44px;padding:0;justify-content:center}.backfab.gmb span{display:none}.backfab.gmb svg{width:24px;height:24px}
+body.bk-gm .gtop .ghead{padding-left:52px}
+body.mgon .backfab{visibility:hidden}
+body.bk-on #app{padding-top:calc(env(safe-area-inset-top,0px) + 50px)}
