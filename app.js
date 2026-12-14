@@ -169,7 +169,7 @@ function lock(i){if(!C.spin||C.slots[i])return;const o0=partOvr(slotVals());C.sl
 /* ---------- college ---------- */
 /* 7 offers: the stronger you are, the more likely the big programs come calling */
 function genOffers(excl){const op=oPv()+gauss()*2.5,tp=clamp(2+(op-74)/6,1.6,5.4);
- let pool=COLLEGES.filter(c=>c[0]!==excl).map(c=>({c,w:Math.exp(-((c[2]-tp)**2)/1.62)+.02}));const out=[];
+ let pool=COLLEGES.filter(c=>c[0]!==excl&&(typeof PLAYABLE_COL==='undefined'||PLAYABLE_COL.includes(c[0]))).map(c=>({c,w:Math.exp(-((c[2]-tp)**2)/1.62)+.02}));const out=[];
  while(out.length<7&&pool.length){let r=R()*pool.reduce((a,x)=>a+x.w,0),k=0;while(k<pool.length-1&&(r-=pool[k].w)>0)k++;out.push(pool[k].c);pool.splice(k,1)}
  return out.sort((a,b)=>b[2]-a[2]).map(c=>c[0])}
 function colMin(p,o,y){let m=clamp(20+(o-55)*.7,14,35);if(y===1&&p>=4&&o<72)m-=(p-3)*3;return Math.round(clamp(m,12,35))}
@@ -759,5 +759,6 @@ function render(){if(!C&&!['home','setup','albo','goat','fb','fbin'].includes(ui
  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#f6f1e6';
  const setOv=ui.sets&&ui.screen!=='home'&&typeof scSettings==='function';
  $app.innerHTML=(ui.screen!=='home'&&!setOv?`<button class="homefab" id="homeFab" onclick="goHome()" aria-label="Home">${HOMEI}</button><button class="homefab gearfab" id="gearFab" onclick="openSet()" aria-label="${t('setT')}">${(()=>{try{return GEAR}catch(e){return'⚙'}})()}</button>`:'')+(setOv?scSettings():(SC[ui.screen]||scHome)())+(ui.dlg?dlg():'')+(ui.xfer?xferDlg():'')}
+try{if(typeof ncaaFix==='function')ncaaFix()}catch(e){console.error(e)}
 render();
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}

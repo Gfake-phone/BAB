@@ -8,12 +8,12 @@ const CSL=(it,en)=>P.lang==='it'?it:en;
 /* ---------- full conferences (display + schedule); the game's colleges keep their own strength ---------- */
 const CONF_EXTRA={
  SEC:['Tennessee','Texas','Alabama','Auburn','Florida','Vanderbilt','Arkansas','Texas A&M','Missouri','Kentucky','Ole Miss','Georgia','LSU','Mississippi St','South Carolina','Oklahoma'],
- ACC:['Duke','North Carolina','Virginia','Louisville','NC State','Miami','Clemson','Wake Forest','Syracuse','Pittsburgh','Florida St','Notre Dame','Virginia Tech','Georgia Tech','Boston College','SMU','Stanford','California'],
+ ACC:['Duke','North Carolina','Virginia','Louisville','NC State','Miami (FL)','Clemson','Wake Forest','Syracuse','Pittsburgh','Florida St','Notre Dame','Virginia Tech','Georgia Tech','Boston College','SMU','Stanford','California'],
  'Big 12':['Kansas','Houston','Iowa St','Baylor','Texas Tech','Arizona','BYU','Cincinnati','TCU','Kansas St','West Virginia','Oklahoma St','UCF','Colorado','Utah','Arizona St'],
  'Big East':['UConn','Villanova','Marquette','Creighton',"St. John's",'Xavier','Providence','Seton Hall','Butler','Georgetown','DePaul'],
  'Big Ten':['Purdue','Michigan State','UCLA','Illinois','Wisconsin','Michigan','Indiana','Ohio State','Maryland','Iowa','Oregon','USC','Rutgers','Nebraska','Northwestern','Minnesota','Penn State','Washington'],
  WCC:['Gonzaga',"Saint Mary's",'San Francisco','Santa Clara','Loyola Marymount','Pepperdine','Portland','San Diego','Pacific'],
- AAC:['Memphis','Florida Atlantic','North Texas','UAB','Tulane','Wichita St','Temple','South Florida','Charlotte','East Carolina','Rice','Tulsa','UTSA'],
+ AAC:['Memphis','Florida Atlantic','North Texas','UAB','Tulane','Wichita State','Temple','South Florida','Charlotte','East Carolina','Rice','Tulsa','UTSA'],
  'A-10':['Dayton','VCU','Saint Louis','Loyola Chicago','George Mason','Richmond','Davidson','St. Bonaventure','Rhode Island','Massachusetts','Fordham','Duquesne']};
 function confTeams(cf){const own=COLLEGES.filter(c=>c[1]===cf).map(c=>c[0]),ex=(CONF_EXTRA[cf]||[]).filter(n=>!own.includes(n)&&!COL[n]);return own.concat(ex)}
 const ALLCOL=(()=>{const s=new Set(COLLEGES.map(c=>c[0]));Object.values(CONF_EXTRA).forEach(l=>l.forEach(n=>s.add(n)));return[...s]})();
