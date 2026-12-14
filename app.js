@@ -106,13 +106,13 @@ function agg(L,rt){const g=L.length||1,s=k=>L.reduce((a,x)=>a+x[k],0)/g;return{g
 const score=(s,wp,k)=>s.ppg+1.1*s.rpg+1.6*s.apg+2*s.spg+1.5*s.bpg+k*wp;
 
 function develop(){
- const a=C.age,g=a<=19?.8:a<=21?.65:a<=23?.45:a<=26?.25:a<=29?.08:a<=31?-.2:a<=33?-.4:a<=35?-.6:a<=37?-.85:-1.1;
+ const a=C.age,g=a<=19?.9:a<=21?.72:a<=23?.5:a<=26?.28:a<=29?.08:a<=31?-.2:a<=33?-.4:a<=35?-.6:a<=37?-.85:-1.1;
  const ath=[5,6],df=1.5-(C.dur!=null?C.dur:80)/100;const before=oC();
- const gc=ncaaScale()&&g>0?g*1.15:g;
+ const gc=ncaaScale()&&g>0?g*1.22:g;
  C.cur=C.cur.map((v,i)=>{let d=gc+gauss()*.45;if(g<0&&ath.includes(i))d+=g*.6*df;
   const ch=Math.floor(d)+(R()<d-Math.floor(d)?1:0);const cap=g>0?(ncaaScale()?Math.min(11,C.pot[i]+2):C.pot[i]):11;
   return ch>0?clamp(v+ch,0,Math.max(v,cap)):clamp(v+ch,0,11)});
- const spec=[];(C.spec||[]).forEach(i=>{if(C.cur[i]<11&&R()<.2){C.cur[i]++;if(C.cur[i]>C.pot[i])C.pot[i]=C.cur[i];spec.push(i)}});
+ const spec=[];(C.spec||[]).forEach(i=>{if(C.cur[i]<11&&R()<.25){C.cur[i]++;if(C.cur[i]>C.pot[i])C.pot[i]=C.cur[i];spec.push(i)}});
  if(C.dur!=null){const a2=C.age;C.dur=clamp(C.dur+(a2<=24?2:a2<=28?1:a2<=31?-1:a2<=34?-3:-5)+ri(-1,1),10,100)}
  C.age++;return{before,after:oC(),spec}}
 function driftTeams(){TIDS.forEach(x=>C.str[x]=clamp(.5+(C.str[x]-.5)*.72+gauss()*.07,.22,.76))}
@@ -200,7 +200,7 @@ function newSeason(k){const isC=k==='col',n=isC?31:82;const S={k,n,g:0,w:0,l:0,l
 const GLV=[.8,1,1.2,1.4],GWN=[-.1,0,.08,.16],GPT=[1.5,2,4,7];
 function goalTarget(S,i){const g=S.gb[i],lv=S.gl[i];return g[0]==='w'?clamp(Math.round(g[1]+GWN[lv]*S.n),1,S.n):Math.max(1,Math.round(g[1]*GLV[lv]))}
 const goalLv=(S,i)=>S.gl?S.gl[i]:1;
-const goalDp=(S,mets)=>Math.floor(S.goals.reduce((a,g,i)=>a+(mets[i]?GPT[goalLv(S,i)]:0),0)/5);
+const goalDp=(S,mets)=>Math.floor(S.goals.reduce((a,g,i)=>a+(mets[i]?GPT[goalLv(S,i)]:0),0)/4);
 function setGoal(i,lv){const S=C.S;if(!S||S.g>0||!S.gb)return;S.gl[i]=lv;S.goals[i]=[S.gb[i][0],goalTarget(S,i)];save();render()}
 function startSeason(){newSeason(C.lvl);C.news=null;phase('season')}
 function simGame(force,km){const S=C.S,r=effR(),o=ovrS(r),out=S.inj>0,isC=S.k==='col';
@@ -487,7 +487,7 @@ function retire(msg){const N=C.hist.filter(h=>h.k==='nba'),tot=k=>N.reduce((a,h)
 
 /* ---------- development points & camp ---------- */
 /* every step up to A costs 1 point; from A on the cost grows by one per grade: A+ 2, S 3 (doubled from age 30) */
-const upCost=i=>{const n=nextLv(C.cur[i]);if(n==null)return 99;const g=GR[n],b=g==='S'?6:g==='A+'?4:g[0]==='A'?3:g[0]==='B'?2:1;return C.age>=30?Math.ceil(b*1.5):b};
+const upCost=i=>{const n=nextLv(C.cur[i]);if(n==null)return 99;const g=GR[n],b=g==='S'?5:g==='A+'?3:g[0]==='A'?2:1;return C.age>=30?Math.ceil(b*1.5):b};
 function up(i){const n=nextLv(C.cur[i]);if(n==null)return;const c=upCost(i);if(C.dp<c)return;C.dp-=c;C.cur[i]=n;if(C.cur[i]>C.pot[i])C.pot[i]=C.cur[i];save();render()}
 function runCamp(){if(C.campSi===C.si)return;const ty=pick(KMT[C.pos]),sp=KMS[ty],q=sp.tr.reduce((a,i)=>a+C.cur[i],0)/sp.tr.length/11;
  mgOpen(Object.assign({},sp,{q,title:t('km_'+ty),desc:t('km_'+ty+'D'),kicker:t('campT'),shots:sp.k==='shot'?3:1}),res=>{C.campSi=C.si;C.campOk=res.ok;if(res.ok)C.dp++;save();render()})}

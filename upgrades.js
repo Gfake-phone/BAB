@@ -10,12 +10,12 @@ const MAXLOG=60;
 function ulog(e){if(!C)return;C.upLog=C.upLog||[];e.si=C.si;e.ag=C.age;if(C.S)e.g=C.S.g;C.upLog.push(e);if(C.upLog.length>MAXLOG)C.upLog.splice(0,C.upLog.length-MAXLOG)}
 
 /* training bar: one point every ~51 games at an average level (≈1-2 a season, a bit more for young or dominant players) */
-const xpNeed=S=>Math.max(14,Math.round((S?S.n:82)/1.6));
+const xpNeed=S=>Math.max(11,Math.round((S?S.n:82)/2.05));
 const ageF=()=>{const a=C.age;return a<=21?1.25:a<=23?1.12:a<=27?1:a<=30?.85:.7};
 function gameXp(ln,win){if(!ln)return 0;const S=C.S,rt=rates(myRole(),effR?effR():C.cur),f=S.min/36*(S.k==='col'?1.05:1);
  const e=Math.max(4,score({ppg:rt.pts*f,rpg:rt.reb*f,apg:rt.ast*f,spg:rt.stl*f,bpg:rt.blk*f},0,0));
  const g=score({ppg:ln.pts,rpg:ln.reb,apg:ln.ast,spg:ln.stl,bpg:ln.blk},0,0);
- return Math.max(.15,(1+clamp((g-e)/e,-.6,.8)*.7+(win?.15:0))*ageF())}
+ return Math.max(.15,(1+clamp((g-e)/e,-.6,1)*.8+(win?.18:0))*ageF())}
 
 const _sim=simGame;
 simGame=function(){const S=C&&C.S,g0=S?S.g:0,r=_sim.apply(this,arguments);
@@ -24,7 +24,7 @@ simGame=function(){const S=C&&C.S,g0=S?S.g:0,r=_sim.apply(this,arguments);
   while(S.xp>=need){S.xp-=need;C.dp=(C.dp||0)+1;S.xpGot=(S.xpGot||0)+1;ulog({k:'xp'});ui.upNew=(ui.upNew||0)+1}
   /* mid-season growth for young players */
   if(!S.midG&&S.g>=Math.floor(S.n/2)&&S.stage!=='post'){S.midG=1;
-   if(C.age<=23&&R()<(C.age<=20?.5:C.age<=22?.35:.2)){const cand=[...Array(10).keys()].filter(i=>C.cur[i]<C.pot[i]&&C.cur[i]<11);
+   if(C.age<=23&&R()<(C.age<=20?.65:C.age<=22?.5:.3)){const cand=[...Array(10).keys()].filter(i=>C.cur[i]<C.pot[i]&&C.cur[i]<11);
     if(cand.length){const i=pick(cand),from=C.cur[i];C.cur[i]=from+1;ulog({k:'mid',i,from,to:C.cur[i]});ui.upNew=(ui.upNew||0)+1}}}
  }catch(e){console.error(e)}return r};
 
