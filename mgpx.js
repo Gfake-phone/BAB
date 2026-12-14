@@ -137,13 +137,13 @@ function mgFast3(){const s=MG.spec,q=s.q,n=3,win=Math.round(1300+1000*q);let i=0
  const sc=sc3({});
  const cam=()=>({p:[me.x*.3,4.4,me.z+6.6],t:[0,1.2,me.z-6.5]});
  const setup=()=>{lk=true;cov=R()<.5?0:1;me=ME({x:0,z:13.2,pose:'dribble'});wl=mate({x:-4.5,z:12.4,pose:'run'});wr=mate({x:4.5,z:12.4,pose:'run'});
-  lm=OPP({x:0,z:6.4,pose:'guard'});const cw=cov?wr:wl;ch=OPP({x:cw.x*.82,z:cw.z+1.5,view:'back',pose:'run',look:randLook(),num:ri(0,55)});
+  lm=OPP({x:0,z:6.4,pose:'guard'});const cw=cov?wr:wl;ch=OPP({x:cw.x*.42,z:cw.z+2.3,view:'back',pose:'run',look:randLook(),num:ri(0,55)});
   sc.pl=[me,wl,wr,lm,ch];sc.ball={p:[0,1,13.2],show:true,hold:0,mode:'dribble',spin:0};sc.cam=cam();pxTop(`<span id="k3">${t('pxPush')}</span>`);pxCap('');
   const e=document.getElementById('fb');if(e)e.innerHTML='&nbsp;';
   const dz=3.4;[me,wl,wr,ch].forEach(p=>movePl(p,{z:p.z-dz},900));tw(900,()=>sc.cam=cam(),()=>commit())};
  const commit=()=>{const onBall=R()<.5,open=cov?wl:wr;wl.pose=wr.pose='catch';ch.pose='run';me.pose='dribble';
   if(onBall){movePl(lm,{x:0,z:me.z-1.15},300);want=cov?0:2}else{movePl(lm,{x:open.x*.72,z:open.z-1.0},300);want=1}
-  movePl(ch,{x:(cov?wr:wl).x*.9,z:(cov?wr:wl).z+.55},300);lm.pose='guard';
+  movePl(ch,{x:(cov?wr:wl).x*.68,z:(cov?wr:wl).z-.35},300);lm.pose='guard';
   pxTop(`<span id="k3">${t('pxNotThere')}</span>`);lk=false;resetBar(win);later(()=>{if(!lk)aw(want)},350);to=later(()=>res(-1),win)};
  const layup=(p,done)=>{sc.ball.hold=sc.pl.indexOf(p);sc.ball.mode='hip';movePl(p,{x:p.x*.2+.15,z:2.4},420,()=>{p.pose='dunk';sc.ball.mode='up';tw(260,k=>p.y=Math.sin(k*Math.PI/2)*.7);
   later(()=>{fly(sc.ball.p.slice(),[RIM[0],3.15,RIM[2]],3.6,240,()=>{FX.netT=performance.now()/1000;tw(200,k=>sc.ball.p=[RIM[0],3.15-.6*k,RIM[2]],()=>fly(sc.ball.p.slice(),[.3,.12,2.2],2.4,300));tw(300,k=>p.y=.7*(1-k),()=>p.pose='stand');done()})},120)});

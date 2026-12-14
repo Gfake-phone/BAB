@@ -420,8 +420,11 @@ async function r3TatApply(){const v=R3.view;if(!v||!v.tu)return;const t=r3TatPic
 function r3Sig(){return JSON.stringify([C.role,r3Pick(),r3HairPick(),r3TonePick(),C.tat3d||0,C.dec3d||0,C.shirt3d||0,C.tights3d||0,C.tleg3d||0,C.base3d||0,C.hb3d||0,C.shoe3d||0,C.sl3d||0,C.beard3d||0,3])}
 function r3Snap(v){if(!v||R3.view!==v||!C)return;try{const THREE=R3.three,r=v.r,cam=v.cam,H=ROLES[myRole()].h/100,sz=new THREE.Vector2();r.getSize(sz);const pr=r.getPixelRatio(),fov=cam.fov,asp=cam.aspect,yaw=v.pivot.rotation.y;
  r.setPixelRatio(1);r.setSize(256,256,false);cam.aspect=1;cam.fov=24;cam.updateProjectionMatrix();v.pivot.rotation.y=.32;cam.position.set(0,H*.9,1.02);cam.lookAt(0,H*.895,0);r.render(v.sc,cam);
- let url=r.domElement.toDataURL('image/webp',.86);if(!url.startsWith('data:image/webp'))url=r.domElement.toDataURL('image/png');r.setPixelRatio(pr);r.setSize(sz.x,sz.y,false);cam.aspect=asp;cam.fov=fov;cam.updateProjectionMatrix();v.pivot.rotation.y=yaw;
- if(url&&url.length>2000){C.p3d=url;C.p3dK=r3Sig();save()}}catch(e){console.error(e)}}
+ let url=r.domElement.toDataURL('image/webp',.86);if(!url.startsWith('data:image/webp'))url=r.domElement.toDataURL('image/png');
+ /* full body for the player card */
+ let urlB='';try{r.setSize(200,320,false);cam.aspect=200/320;cam.fov=24;cam.updateProjectionMatrix();const dB=H*.6/Math.tan(12*Math.PI/180);cam.position.set(0,H*.5,dB);cam.lookAt(0,H*.5,0);r.render(v.sc,cam);
+  urlB=r.domElement.toDataURL('image/webp',.86);if(!urlB.startsWith('data:image/webp'))urlB=r.domElement.toDataURL('image/png')}catch(e){}r.setPixelRatio(pr);r.setSize(sz.x,sz.y,false);cam.aspect=asp;cam.fov=fov;cam.updateProjectionMatrix();v.pivot.rotation.y=yaw;
+ if(url&&url.length>2000){C.p3d=url;if(urlB&&urlB.length>2000)C.p3dB=urlB;C.p3dK=r3Sig();save()}}catch(e){console.error(e)}}
 function r3SnapSoon(v,ms){clearTimeout(R3.snapT);R3.snapT=setTimeout(()=>{const w=v||R3.view;if(!w)return;Promise.resolve(w.ready).then(()=>{setTimeout(()=>{r3Snap(w);if(w.bg)r3BgDone(w)},120)})},ms||700)}
 /* when a card needs the bust and no 3D view is open, mount a hidden one, snapshot it and close it */
 function r3BgDone(v){if(R3.view===v)r3Stop();const b=document.getElementById('r3v');if(b&&b.dataset.bg)b.remove();R3.force=R3.bgPrevForce||0;R3.bgBusy=0;if(typeof render==='function'&&ui.screen!=='look')render()}
@@ -510,3 +513,7 @@ async function r3BuildRig(){const k=r3Pick();if(!k)return null;const THREE=R3.th
   tr.push(new THREE.VectorKeyframeTrack(RG.joints[0].n+'.position',c.t,hp));return new THREE.AnimationClip(c.name,c.t[T-1],tr)});
  return{scene:G,clips,h:(ROLES[myRole()]||{h:195}).h/100}}
 window.r3BuildRig=r3BuildRig;
+
+/* the player card shows your own 3D player (full body) instead of the flat figure */
+(function(){if(typeof fullBody!=='function')return;const _fb3=fullBody;fullBody=function(){try{if(!C||!r3Models())return _fb3();const ok=C.p3dB&&C.p3dK===r3Sig();if(!ok)setTimeout(r3BgSnap,60);
+ if(C.p3dB)return`<img class="pfig pfig3d" alt="" src="${C.p3dB}">`}catch(e){}return _fb3()}})();

@@ -258,12 +258,12 @@ render();
 const LTH=[0,15,43,92,162,280];
 Object.assign(I18N.en,{stabs:['SEASON','PLAYER','TEAM','CAREER'],ltN:['ROOKIE','STARTER','STAR','ALL-STAR','SUPERSTAR','LEGEND'],ltT:'LEGACY TIER',ltPts:v=>`${v.n} legacy pts`,ltNext:v=>`${v.n} more points to reach ${v.t}`,ltTop:'Top tier reached',
  ltD:'Legacy grows with awards, rings, All-NBA teams and the points you score in the NBA.',ovrL:'OVR',srcUp:v=>`+${v.n}`,specB:'SPECIALTY',
- pTiles:['AGE','DURABILITY','REPUTATION','UPGRADES'],pHt:'HEIGHT',pCtr:'CONTRACT',pSpec:'SPECIALTY',pSpecD:'Specialties can improve on their own every season. Outside them, growth comes from your training and development points; from 30 the body starts to give some back.',pNone:'None yet',
+ edit3d:'EDIT YOUR 3D PLAYER',pTiles:['AGE','DURABILITY','REPUTATION','UPGRADES'],pHt:'HEIGHT',pCtr:'CONTRACT',pSpec:'SPECIALTY',pSpecD:'Specialties can improve on their own every season. Outside them, growth comes from your training and development points; from 30 the body starts to give some back.',pNone:'None yet',
  tmAround:v=>`THE TEAM AROUND ${v.n}`,tmSt:['REBUILDING','IN THE MIX','CONTENDING'],tmG:['BACKCOURT','FRONTCOURT','BENCH','DEFENSE'],tmStart:'STARTING FIVE',tmBench:'BENCH',tmCol:'College rosters are not tracked. Your team strength:',
  crTiles:['PPG','RPG','APG','RINGS','MVPS','ALL-STARS','ALL-NBA'],crTop:'YOUR GREATEST CAREERS',crNone:'Finish a career to start your own all-time list.',crMore:v=>`${v.n} more legacy points to crack your top ${v.k}`,crStory:'THE STORY',crCur:'NOW'});
 Object.assign(I18N.it,{stabs:['STAGIONE','GIOCATORE','SQUADRA','CARRIERA'],ltN:['ROOKIE','TITOLARE','STELLA','ALL-STAR','SUPERSTAR','LEGGENDA'],ltT:'LIVELLO LEGACY',ltPts:v=>`${v.n} punti legacy`,ltNext:v=>`Ancora ${v.n} punti per diventare ${v.t}`,ltTop:'Livello massimo raggiunto',
  ltD:'La legacy cresce con premi, anelli, quintetti All-NBA e i punti che segni in NBA.',ovrL:'OVR',srcUp:v=>`+${v.n}`,specB:'SPECIALITÀ',
- pTiles:['ETÀ','RESISTENZA','REPUTAZIONE','MIGLIORAMENTI'],pHt:'ALTEZZA',pCtr:'CONTRATTO',pSpec:'SPECIALITÀ',pSpecD:'Le specialità possono migliorare da sole ogni stagione. Fuori da quelle, cresci con l\'allenamento e i punti sviluppo; dai 30 anni il fisico inizia a restituire qualcosa.',pNone:'Nessuna per ora',
+ edit3d:'MODIFICA IL TUO GIOCATORE 3D',pTiles:['ETÀ','RESISTENZA','REPUTAZIONE','MIGLIORAMENTI'],pHt:'ALTEZZA',pCtr:'CONTRATTO',pSpec:'SPECIALITÀ',pSpecD:'Le specialità possono migliorare da sole ogni stagione. Fuori da quelle, cresci con l\'allenamento e i punti sviluppo; dai 30 anni il fisico inizia a restituire qualcosa.',pNone:'Nessuna per ora',
  tmAround:v=>`LA SQUADRA ATTORNO A ${v.n}`,tmSt:['IN RICOSTRUZIONE','A METÀ CLASSIFICA','DA TITOLO'],tmG:['RECCOLA','LUNGHI','PANCHINA','DIFESA'],tmStart:'QUINTETTO',tmBench:'PANCHINA',tmCol:'Le rose del college non sono tracciate. Forza della tua squadra:',
  crTiles:['PPG','RPG','APG','ANELLI','MVP','ALL-STAR','ALL-NBA'],crTop:'LE TUE CARRIERE MIGLIORI',crNone:'Finisci una carriera per iniziare la tua classifica di tutti i tempi.',crMore:v=>`Ancora ${v.n} punti legacy per entrare nella tua top ${v.k}`,crStory:'LA STORIA',crCur:'ORA'});
 I18N.it.tmG[0]='ESTERNI';
@@ -284,9 +284,9 @@ function tabPlayer(){const ups=C.slots?Math.round(C.cur.reduce((a,v,i)=>a+Math.m
  const tiles=[C.age,durG(),rep,ups].map((v,j)=>`<div class="pt"><small>${t('pTiles')[j]}</small><b>${v}</b></div>`).join('');
  const spec=C.spec&&C.spec.length?C.spec.map(i=>`<span class="pill spc">✦ ${esc(trn(i))}</span>`).join(' '):`<span class="mute">${t('pNone')}</span>`;
  return`<section class="card"><div class="ptl">${tiles}</div>${C.lvl==='nba'&&C.nba?`<div class="kv"><span>${t('pCtr')}</span><b>${ctr(C.nba.c)}</b></div>`:''}</section>
- <section class="card"><div class="mmk">${t('pSpec')}</div><div style="margin:8px 0">${spec}</div><p class="small mute">${t('pSpecD')}</p></section>${pCard()}${compCard()}`}
+ <section class="card"><div class="mmk">${t('pSpec')}</div><div style="margin:8px 0">${spec}</div><p class="small mute">${t('pSpecD')}</p></section>${pCard()}<button class="btn sm ghost full lookbtn" onclick="go('look')">✎ ${t('edit3d')}</button>${compCard()}`}
 function tabTeam(){const S=C.S;if(!S||S.k!=='nba'){const s=S?S.ts:.5;return`<section class="card"><p class="mute">${t('tmCol')}</p><div class="pt big"><b>${ovrG(55+s*45)}</b></div></section>`}
- const id=S.team,tm=T[id],pl=T[id][sp()],me={n:C.name,o:oCv(),pos:C.pos,me:1},all=typeof nbaAll==='function'?nbaAll(id,1):pl.E.concat(pl.L),asg=typeof nbaAssign==='function'?nbaAssign(all,{o:me.o,g:C.pos}):new Map(all.map(q=>[q,q.g])),mk=(q,g)=>({n:q.n,o:ovr(g,q.r),pos:g,pl:q.pl,tw:q.tw,d:defR(g,q.r)}),E=all.filter(q=>asg.get(q)==='E').map(q=>mk(q,'E')),L=all.filter(q=>asg.get(q)==='L').map(q=>mk(q,'L'));
+ const id=S.team,tm=T[id],pl=T[id][sp()],me={n:C.name,o:oCv(),pos:C.pos,pl:typeof myRole==='function'?myRole():null,me:1},all=typeof nbaAll==='function'?nbaAll(id,1):pl.E.concat(pl.L),asg=typeof nbaAssign==='function'?nbaAssign(all,{o:me.o,g:C.pos}):new Map(all.map(q=>[q,q.g])),mk=(q,g)=>({n:q.n,o:ovr(g,q.r),pos:g,pl:q.pl,tw:q.tw,d:defR(g,q.r)}),E=all.filter(q=>asg.get(q)==='E').map(q=>mk(q,'E')),L=all.filter(q=>asg.get(q)==='L').map(q=>mk(q,'L'));
  E.sort((a,b)=>b.o-a.o);L.sort((a,b)=>b.o-a.o);let sE=E.slice(0,3),sL=L.slice(0,2);
  const dS=C.S&&C.S.starter!==false;if(C.pos==='E'){if(dS)sE=[me].concat(E).slice(0,3)}else{if(dS)sL=[me].concat(L).slice(0,2)}
  const st=sE.concat(sL),bench=E.concat(L).concat(dS?[]:[me]).filter(p=>!st.includes(p)).sort((a,b)=>b.o-a.o),avg=a=>a.length?a.reduce((x,p)=>x+p.o,0)/a.length:60;
@@ -307,7 +307,7 @@ function tabCareer(){const N=C.hist.filter(h=>h.k==='nba'),gp=N.reduce((a,h)=>a+
 const _scS2=scSeason;
 scSeason=function(){const h=_scS2(),S=C.S;if(!S)return h;const tab=ui.stab||0,m=h.match(/^([\s\S]*?<\/header>)([\s\S]*?)(<div class="actions">[\s\S]*)?$/);if(!m)return h;
  const tabs=`<div class="stabs">${t('stabs').map((n,i)=>`<button class="${i===tab?'on':''}" id="stab${i}" onclick="ui.stab=${i};render();scrollTo(0,0)">${n}</button>`).join('')}</div>`;
- const lb=S.k==='nba'?legBar():'';const body=tab===0?m[2]+pCard():tab===1?tabPlayer():tab===2?tabTeam():tabCareer();
+ const lb=S.k==='nba'?legBar():'';const body=tab===0?m[2]:tab===1?tabPlayer():tab===2?tabTeam():tabCareer();
  return m[1]+lb+tabs+body+(m[3]||'')};
 const _sb2=startBlock;startBlock=function(){ui.stab=0;_sb2()};
 render();
