@@ -134,6 +134,12 @@ const NCAA26N=new Set(["Patrick Ngongba II", "Cayden Boozer", "John Blackwell", 
  const keep=(old,i)=>(old||'').split('|').filter(x=>x&&!NCAA26N.has(x.split('/')[0]));
  if(cnt>=11){r[2]=nw[0];r[3]=nw[1];return}
  const e=nw[0]?nw[0].split('|'):[],l=nw[1]?nw[1].split('|'):[],oe=keep(r[2]),ol=keep(r[3]);while(e.length+l.length<13&&(oe.length||ol.length)){if(oe.length&&(e.length<=l.length+1||!ol.length))e.push(oe.shift());else l.push(ol.shift())}
+ /* playable schools with only a few listed players: fill the roster with generated players (invented names) */
+ if(typeof PLAYABLE_COL!=='undefined'&&PLAYABLE_COL.includes(k)){let sd=0;for(const ch of k)sd=(sd*31+ch.charCodeAt(0))>>>0;const rn=()=>(sd=(sd*1103515245+12345)>>>0)/4294967296;
+  const FN=['Jalen','Marcus','Tyler','Isaiah','Caleb','Jordan','Devin','Elijah','Cam','Trey','Bryce','Malik','Owen','Logan','Darius','Nate','Kobe','Miles'],LN=['Hollis','Carver','Brooks','Daniels','Pryor','Wells','Hughes','Barnes','Foster','Sims','Mercer','Lowe','Gaines','Rhodes','Tate','Ellis','Boone','Kerr'];
+  const TE=['tre','mid','han','pas','spd','ath','def','fin','iq'],TL=['pst','reb','blk','idf','ath','str','sht'];
+  while(e.length+l.length<13){const big=l.length<5&&(e.length>=7||rn()<.45),T_=big?TL:TE,a=T_[Math.floor(rn()*T_.length)];let b=T_[Math.floor(rn()*T_.length)];if(b===a)b=T_[(T_.indexOf(a)+1)%T_.length];
+   const n=FN[Math.floor(rn()*FN.length)]+' '+LN[Math.floor(rn()*LN.length)],lv=6+Math.floor(rn()*3);(big?l:e).push(`${n}/${lv}/${a},${b}`)}}
  r[2]=e.join('|');r[3]=l.join('|')});
  /* a listed player who used to be at another school is no longer there */
  Object.keys(CP_RAW).forEach(k=>{if(NCAA26[k])return;const r=CP_RAW[k];[2,3].forEach(i=>{if(r[i])r[i]=r[i].split('|').filter(x=>!NCAA26N.has(x.split('/')[0])).join('|')})})})();
