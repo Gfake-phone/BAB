@@ -416,3 +416,11 @@ body:after{opacity:.26}
 .csSec h3{font-size:17px!important;letter-spacing:.06em!important;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .csSec a,.csSec .csN{white-space:nowrap;flex:none;letter-spacing:.04em!important;font-size:13px!important}
 .ag b{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11.5px!important;line-height:1.12!important}
+
+/* never let the page pan sideways; long values shrink instead of pushing the layout */
+html{overflow-x:hidden}
+body{overflow-x:hidden;overflow-x:clip;max-width:100vw}
+#app{max-width:100%;overflow-x:clip}
+.ptl{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.pt{min-width:0}
+.pt b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

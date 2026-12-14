@@ -280,7 +280,7 @@ function pCard(){const r=C.cur,o=oC();
  <div class="agr">${[...Array(10).keys()].map(i=>{const sl=C.slots&&C.slots[i],c=slotCols(sl),up=sl?r[i]-sl.v:0,sn=sl?lastN(sl.n):'';
   return`<div class="ag${isSpec(i)?' sp':''}">${jerI(c[0],c[1])}<div><b>${esc(trn(i))}</b><small>${esc(sn)}${up>0?` <em class="u">+${up}</em>`:''}</small>${isSpec(i)?`<span class="spb">${t('specB')}</span>`:''}</div><span class="g ${gcls(r[i])}">${GR[r[i]]}</span></div>`}).join('')}
   <div class="ag dur">${jerI('#3b4a44','#fff')}<div><b>${t('durL')}</b><small>${(C.dur||80)}/100</small></div><span class="g ${gcls(clamp(Math.round((C.dur||80)/100*11),0,11))}">${durG()}</span></div></div></section>`}
-function tabPlayer(){const ups=C.slots?C.cur.reduce((a,v,i)=>a+Math.max(0,v-(C.slots[i]?C.slots[i].v:v)),0):0,rep=GR[clamp(Math.round(legacy()/12)+3,0,11)];
+function tabPlayer(){const ups=C.slots?Math.round(C.cur.reduce((a,v,i)=>a+Math.max(0,v-(C.slots[i]?C.slots[i].v:v)),0)):0,rep=GR[clamp(Math.round(legacy()/12)+3,0,11)];
  const tiles=[C.age,durG(),rep,ups].map((v,j)=>`<div class="pt"><small>${t('pTiles')[j]}</small><b>${v}</b></div>`).join('');
  const spec=C.spec&&C.spec.length?C.spec.map(i=>`<span class="pill spc">✦ ${esc(trn(i))}</span>`).join(' '):`<span class="mute">${t('pNone')}</span>`;
  return`<section class="card"><div class="ptl">${tiles}</div>${C.lvl==='nba'&&C.nba?`<div class="kv"><span>${t('pCtr')}</span><b>${ctr(C.nba.c)}</b></div>`:''}</section>
