@@ -446,3 +446,24 @@ body{overflow-x:hidden;overflow-x:clip;max-width:100vw}
 /* Face of the League theme (between Superstar and Hall of Fame) */
 body[data-theme=face]{--acc:var(--or);--acc2:var(--mg);--on:#1a0a00;--glow:0 0 28px rgba(255,138,61,.45);--tint:#ff9f5a}
 body[data-theme=face] .btn.pri,body[data-theme=face] .btn.pri:not(.campGo):not(.cdDraft):after{background:#ffb27a!important}
+/* ---- minigames: new canvas games + polish for all ---- */
+.nmw{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #0008,inset 0 0 0 2px #ffffff14}
+.nmcv{display:block;width:100%;height:auto;touch-action:none}
+.nmov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.nmov b{font:700 30px/1 var(--cond,Impact,sans-serif);letter-spacing:.05em;color:#fff;text-shadow:0 3px 0 #000,0 0 18px #000c;padding:6px 14px;border-radius:10px;background:#0006}
+.nmov b.go{color:#ffd23f}
+.nmov.pop b{animation:nmPop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes nmPop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.pxbtns.nm4{grid-template-columns:1fr 1fr}.pxbtns.nm4 .pxb{min-height:58px;font-size:21px}
+#mg .pxb{transition:transform .08s,background .12s,border-color .12s,box-shadow .12s}
+#mg .pxb:active{transform:scale(.96);box-shadow:0 0 0 3px #ffd27755,0 0 18px #ffd27744}
+#mg .mgfb.ok,#mg .mgfb.ko{animation:nmFb .42s cubic-bezier(.2,1.6,.4,1)}
+@keyframes nmFb{0%{transform:scale(.6);opacity:.2}100%{transform:none;opacity:1}}
+#mgdots i.ok{box-shadow:0 0 8px #38d17a}#mgdots i.ko{box-shadow:0 0 8px #ff5a4e}
+.nmready{display:flex;align-items:center;justify-content:center;min-height:40vh}
+.nmready b{font:700 64px/1 var(--cond,Impact,sans-serif);letter-spacing:.06em;color:#fff;text-shadow:0 4px 0 #000,0 0 30px #ff2e8866;animation:nmPop .45s cubic-bezier(.2,1.6,.4,1) both}
+.nmready.go b{color:#ffd23f;text-shadow:0 4px 0 #000,0 0 34px #ffd23f88}
+.nmbar{height:10px;border-radius:99px;background:#ffffff1c;margin:4px auto 14px;max-width:260px;overflow:hidden}
+.nmbar i{display:block;height:100%;border-radius:99px;background:#ff5a4e;animation:nmBar .9s ease-out both}.nmbar i.ok{background:linear-gradient(90deg,#38d17a,#ffd23f)}
+@keyframes nmBar{from{width:0}}
+.pxtag.nmd.d0{background:#ff5a4e33;color:#ff9b92}.pxtag.nmd.d1{background:#ff8a3d33;color:#ffb27a}.pxtag.nmd.d2{background:#ffd23f26;color:#ffd23f}.pxtag.nmd.d3,.pxtag.nmd.d4{background:#38d17a2e;color:#7fe7a8}
