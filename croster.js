@@ -36,7 +36,7 @@ const _ttC=tabTeam;tabTeam=function(){const S=C.S;if(!S||S.k!=='col'||!CP[S.team
  const id=S.team,col=COL[id],pl=CP[id][sp()],me={n:C.name,o:oC(),pos:C.pos,me:1};
  const all=pl.E.map(p=>({n:p.n,o:ovr('E',p.r),pos:'E',d:defR('E',p.r)})).concat(pl.L.map(p=>({n:p.n,o:ovr('L',p.r),pos:'L',d:defR('L',p.r)}))).sort((a,b)=>b.o-a.o).slice(0,9);
  const E=all.filter(p=>p.pos==='E'),L=all.filter(p=>p.pos==='L');let sE=E.slice(0,3),sL=L.slice(0,2);
- if(C.pos==='E')sE=[me].concat(E).slice(0,3);else sL=[me].concat(L).slice(0,2);
+ const dS=S.starter!==false;if(dS){if(C.pos==='E')sE=[me].concat(E).slice(0,3);else sL=[me].concat(L).slice(0,2)}else all.push(me);
  const st=sE.concat(sL),bench=all.filter(p=>!st.includes(p)).sort((a,b)=>b.o-a.o),avg=a=>a.length?a.reduce((x,p)=>x+p.o,0)/a.length:60;
  const dv=st.filter(p=>!p.me).map(p=>p.d||5),def=dv.reduce((a,b)=>a+b,0)/(dv.length||1);
  const gr=[ovrG(avg(sE)),ovrG(avg(sL)),ovrG(avg(bench.slice(0,4))-3),GR[clamp(def,0,11)]],sti=S.ts>.62?2:S.ts<.5?0:1;
@@ -44,7 +44,7 @@ const _ttC=tabTeam;tabTeam=function(){const S=C.S;if(!S||S.k!=='col'||!CP[S.team
  return chemCardV(cchemGet(id))+`<section class="card"><div class="mmk">${t('tmAround',{n:esc(C.name.split(' ').slice(-1)[0].toUpperCase())})} — <span style="color:var(--gold)">${t('tmSt')[sti]}</span></div>
  <div class="ptl">${gr.map((g,j)=>`<div class="pt"><small>${t('tmG')[j]}</small><b class="g ${gcl(g)}">${g}</b></div>`).join('')}</div></section>
  <section class="card"><div class="mmk">${t('tmStart')}</div><div class="crt">${st.map((p,j)=>`<div class="cp${p.me?' bme':''}" style="left:${spots[j][0]}%;top:${spots[j][1]}%">${jerI(col.c,'#fff')}<b>${p.o}</b><small>${esc(lastN(p.n))}</small></div>`).join('')}</div></section>
- <section class="card"><div class="mmk">${t('tmBench')} <small class="mute">· ${t('rost10')}</small></div>${bench.map(p=>`<div class="kv"><span>${esc(p.n)} <small class="mute">${t('posSh')[p.pos]}</small></span><b>${p.o}</b></div>`).join('')}</section>`};
+ <section class="card"><div class="mmk">${t('tmBench')} <small class="mute">· ${t('rost10')}</small></div>${bench.map(p=>`<div class="kv${p.me?' bme':''}"><span>${p.me?'<b>':''}${esc(p.n)}${p.me?'</b>':''} <small class="mute">${t('posSh')[p.pos]}</small></span><b>${p.o}</b></div>`).join('')}</section>`};
 
 /* chemistry level -> bonus / malus (team %, traits, season development) */
 const CHFX=[{tm:-.04,tr:{iq:-1,clu:-1},dv:-1},{tm:-.02,tr:{clu:-1},dv:0},{tm:.01,tr:{},dv:0},{tm:.03,tr:{iq:1,clu:1,pas:1},dv:1}];
@@ -60,3 +60,20 @@ const _ccV=chemCardV;chemCardV=function(c){return _ccV(c).replace(/<\/section>$/
 const _nsF=newSeason;newSeason=function(){_nsF.apply(this,arguments);chemSync()};
 const _fsF=finishSeason;finishSeason=function(){const c=chemNow();if(c!=null)C.dp=Math.max(0,(C.dp||0)+CHFX[chemLvI(c)].dv);return _fsF.apply(this,arguments)};
 render();
+
+/* ---------- depth chart: you only start if you are among the best at your position on your team ---------- */
+function myDepth(S){let list=null,mo;
+ try{if(S.k==='col'&&CP[S.team]){const pl=CP[S.team][sp()];const all=pl.E.map(p=>({o:ovr('E',p.r),pos:'E'})).concat(pl.L.map(p=>({o:ovr('L',p.r),pos:'L'}))).sort((a,b)=>b.o-a.o).slice(0,9);list=all.filter(p=>p.pos===C.pos).map(p=>p.o);mo=oC()}
+  else if(S.k==='nba'&&T[S.team]){const pl=T[S.team][sp()];list=(C.pos==='E'?pl.E:pl.L).map(p=>ovr(C.pos,p.r));mo=oCv()}}catch(e){}
+ if(!list)return null;const slots=C.pos==='E'?3:2;return{rank:list.filter(o=>o>mo+.5).length,slots}}
+function applyDepth(S,fresh){const d=myDepth(S);if(!d)return;const was=S.starter;
+ let st=d.rank<d.slots;if(S.k==='nba'&&C.nba&&C.nba.c&&C.nba.c.st)st=true;S.starter=st;S.depth=d.rank;
+ const base=S.min0!=null?S.min0:(S.min0=S.min);
+ if(st)S.min=Math.max(base,S.k==='col'?24:25);
+ else{const deep=d.rank-d.slots;S.min=Math.min(base,deep<=0?22:deep===1?16:11);S.min=Math.max(S.min,S.k==='col'?8:6)}
+ if(!fresh&&was===false&&st)S.promo=1}
+const _nsD=newSeason;newSeason=function(k){const r=_nsD.apply(this,arguments);try{applyDepth(C.S,true)}catch(e){console.error(e)}return r};
+/* the coach re-checks the depth chart every 10 games: improve enough and you can win the starting spot */
+const _sgD=simGame;simGame=function(){const S=C&&C.S,g0=S?S.g:0,r=_sgD.apply(this,arguments);
+ try{if(S&&S.g!==g0&&S.g%10===0&&S.stage!=='post'&&S.starter===false){S.min0=null;const b=S.min;applyDepth(S,false);if(!S.starter)S.min=Math.max(S.min,b)}}catch(e){console.error(e)}return r};
+function depthMin(team,m){try{const S={k:'col',team,min:m};applyDepth(S,true);return S.min}catch(e){return m}}

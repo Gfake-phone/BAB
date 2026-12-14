@@ -288,8 +288,8 @@ function tabPlayer(){const ups=C.slots?Math.round(C.cur.reduce((a,v,i)=>a+Math.m
 function tabTeam(){const S=C.S;if(!S||S.k!=='nba'){const s=S?S.ts:.5;return`<section class="card"><p class="mute">${t('tmCol')}</p><div class="pt big"><b>${ovrG(55+s*45)}</b></div></section>`}
  const id=S.team,tm=T[id],pl=T[id][sp()],me={n:C.name,o:oCv(),pos:C.pos,me:1},E=pl.E.map(p=>({n:p.n,o:ovr('E',p.r),pos:'E',d:defR('E',p.r)})),L=pl.L.map(p=>({n:p.n,o:ovr('L',p.r),pos:'L',d:defR('L',p.r)}));
  E.sort((a,b)=>b.o-a.o);L.sort((a,b)=>b.o-a.o);let sE=E.slice(0,3),sL=L.slice(0,2);
- if(C.pos==='E'){sE=[me].concat(E).slice(0,3)}else{sL=[me].concat(L).slice(0,2)}
- const st=sE.concat(sL),bench=E.concat(L).filter(p=>!st.includes(p)).sort((a,b)=>b.o-a.o),avg=a=>a.length?a.reduce((x,p)=>x+p.o,0)/a.length:60;
+ const dS=C.S&&C.S.starter!==false;if(C.pos==='E'){if(dS)sE=[me].concat(E).slice(0,3)}else{if(dS)sL=[me].concat(L).slice(0,2)}
+ const st=sE.concat(sL),bench=E.concat(L).concat(dS?[]:[me]).filter(p=>!st.includes(p)).sort((a,b)=>b.o-a.o),avg=a=>a.length?a.reduce((x,p)=>x+p.o,0)/a.length:60;
  const dv=st.filter(p=>!p.me).map(p=>p.d||5),def=dv.reduce((a,b)=>a+b,0)/(dv.length||1);
  const gr=[ovrG(avg(sE)),ovrG(avg(sL)),ovrG(avg(bench.slice(0,5))-3),GR[clamp(def,0,11)]],sti=C.str[id]>.6?2:C.str[id]<.45?0:1;
  const spots=[[50,20],[20,40],[80,40],[32,72],[68,72]];

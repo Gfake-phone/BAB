@@ -651,7 +651,7 @@ function colCrest(c){const ini=colInit(c.n),fs=ini.length>2?15:ini.length>1?19:2
  return`<svg class="ocrest" viewBox="0 0 48 56" aria-hidden="true"><path d="M24 2 L45 9 V27 C45 41 35 50 24 54 C13 50 3 41 3 27 V9 Z" fill="${c.c}" stroke="rgba(255,255,255,.55)" stroke-width="2"/><path d="M24 6 L41 12 V27 C41 38 33 46 24 50" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/><text x="24" y="${ini.length>2?33:34}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${ink}" font-family="var(--font),system-ui" letter-spacing=".5">${esc(ini)}</text></svg>`}
 function pickOffer(n){ui.offSel=n;render()}
 function scRecruit(){const y=C.transfer?C.cyear+1:1,it=P.lang==='it',o=oCv();
- const L=C.offers.map(n=>{const c=COL[n],m=colMin(c.p,o,y);return{n,c,m,fit:(c.p/5)*.55+(m/35)*.45}});
+ const L=C.offers.map(n=>{const c=COL[n],m=typeof depthMin==='function'?depthMin(c.n,colMin(c.p,o,y)):colMin(c.p,o,y);return{n,c,m,fit:(c.p/5)*.55+(m/35)*.45}});
  const best=L.reduce((a,b)=>b.fit>a.fit?b:a,L[0]).n;if(!C.offers.includes(ui.offSel))ui.offSel=null;const sel=ui.offSel&&COL[ui.offSel];
  const cards=L.map(({n,c,m})=>{const on=ui.offSel===n,big=c.p>=5;return`<button class="ocard${on?' on':''}${(n===best||big)&&!on?' otg':''}" style="--oc:${c.c}" data-n="${esc(n)}" onclick="pickOffer(this.dataset.n)">
   <span class="otop">${colCrest(c)}<span class="oi"><b>${esc(n)}</b><span class="ometa"><span class="oconf">${esc(c.cf)}</span><span class="ostars">${stars(c.p)}</span></span></span><span class="orole"><b>${t(roleK(m))}</b><small>${t('mins',{n:m})}</small></span></span>
