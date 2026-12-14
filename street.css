@@ -662,3 +662,21 @@ body[data-theme=gm] #app{padding:0}
 .ptl .pt{border-radius:12px}
 .injh{display:flex;align-items:center;gap:8px}.injh:before{content:"";width:4px;height:12px;border-radius:2px;background:var(--acc,#ffd23f)}
 .chb{border-radius:99px;overflow:visible}
+/* ---- home: the two game modes, bright and side by side in weight ---- */
+.hm-modes{display:grid;gap:12px;margin-bottom:6px}
+.hm-mode{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:16px 16px 16px 14px;border-radius:18px;border:2px solid #fff;text-align:left;color:#14101e;overflow:hidden;
+ box-shadow:0 0 0 3px #0b0d14,0 0 26px var(--gl),0 10px 30px #0008;animation:hmGlow 2.6s ease-in-out infinite}
+.hm-mode:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff70 48%,transparent 66%);transform:translateX(-120%);animation:hmShine 3.4s ease-in-out infinite}
+.hm-mode.hb{--gl:#ffd23f;background:linear-gradient(120deg,#ffe066,#ffb627 55%,#ff8a3d)}
+.hm-mode.gmm{--gl:#ff3d6e;background:linear-gradient(120deg,#ff6b8b,#ff2e63 55%,#b4124a);color:#fff}
+.hm-mode.gmm:before{animation-delay:1.7s}
+.hm-mode i{font-style:normal;font-size:30px;width:52px;height:52px;border-radius:14px;background:#ffffff55;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 0 0 2px #fff8}
+.hm-mode span{flex:1;display:flex;flex-direction:column;gap:2px;position:relative}
+.hm-mode b{font:800 26px/1 var(--disp,Impact,sans-serif);letter-spacing:.03em}
+.hm-mode small{font:600 13px system-ui;opacity:.9}
+.hm-mode em{font-style:normal;font:800 30px var(--disp,Impact,sans-serif);position:relative}
+.hm-mode:active{transform:scale(.98)}
+@keyframes hmGlow{0%,100%{box-shadow:0 0 0 3px #0b0d14,0 0 18px var(--gl),0 10px 30px #0008}50%{box-shadow:0 0 0 3px #0b0d14,0 0 34px var(--gl),0 10px 30px #0008}}
+@keyframes hmShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+body.noanim .hm-mode,body.noanim .hm-mode:before{animation:none}
+.hm-gm{display:none!important}
