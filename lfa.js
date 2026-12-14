@@ -4,16 +4,21 @@
    Loaded after roster.js. */
 Object.assign(I18N.en,{
  faT:'FREE AGENCY',faAvail:'AVAILABLE FREE AGENTS',faNone:'No free agents left.',faAll:'SHOW ALL',faLess:'SHOW LESS',
- faSig:'SIGNED',faRe:'RE-SIGNED',faTw:'TWO-WAY',faRel:'RELEASED',faSum:'SUMMER MOVES',
+ faSig:'SIGNED',faRet:'RETIRED',faAge:v=>`${v.a} yrs old`,faRe:'RE-SIGNED',faTw:'TWO-WAY',faRel:'RELEASED',faSum:'SUMMER MOVES',
  rostN:v=>`ROSTER ${v.s}/15 · ${v.w}/3 TWO-WAY · YOU INCLUDED`,faYr:v=>`${v.y} yr${v.y>1?'s':''}`
 });
 Object.assign(I18N.it,{
  faT:'FREE AGENCY',faAvail:'FREE AGENT DISPONIBILI',faNone:'Nessun free agent rimasto.',faAll:'MOSTRA TUTTI',faLess:'MOSTRA MENO',
- faSig:'FIRMA',faRe:'RINNOVA',faTw:'TWO-WAY',faRel:'TAGLIATO',faSum:'MOVIMENTI ESTIVI',
+ faSig:'FIRMA',faRet:'SI RITIRA',faAge:v=>`${v.a} anni`,faRe:'RINNOVA',faTw:'TWO-WAY',faRel:'TAGLIATO',faSum:'MOVIMENTI ESTIVI',
  rostN:v=>`ROSA ${v.s}/15 · ${v.w}/3 TWO-WAY · TE COMPRESO`,faYr:v=>`${v.y} ${v.y>1?'anni':'anno'}`
 });
 function faParse(str){return str?str.split('|').map(s=>{const[n,o,g,lab,r,sal,y,tw]=s.split('~');return{n,o:+o,r:[...r].map(c=>NBA26_LV[parseInt(c,36)]),ps:g.split(''),pl:lab,s:+sal,y:+y,tw:+tw,g:g[0]}}):[]}
 const faOn=()=>typeof NBA26_FA!=='undefined'&&sp()==='C'&&C&&C.rost;
+const faNorm=n=>String(n).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\./g,'').replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/[^a-z]/g,'');
+/* age in the current season: 2025-26 age + 1 (unknown = young player, 24) */
+function faAge(q){if(q.a==null){const a=typeof NBA26_AGE!=='undefined'&&NBA26_AGE[faNorm(q.n)];q.a=(a||23)+1}return q.a}
+/* over 30 and 75 or less: the older and weaker, the likelier to retire */
+const faRetP=(a,o)=>a>30&&o<=75?clamp(.1+(a-31)*.08+(75-o)*.012,.1,.8):0;
 const faO=q=>ovr(q.g||(q.ps&&q.ps[0])||'E',q.r);
 /* contract by overall: salary in $M, years */
 function faDeal(o,tw){if(tw)return{s:0,y:1,tw:1};
@@ -30,6 +35,9 @@ function faPick(x,maxO){const R_=T[x][sp()],nE=R_.E.length,nL=R_.L.length,need=n
  let pool=C.lfa.filter(q=>maxO==null||faO(q)<=maxO);if(need){const pp=pool.filter(q=>(q.g||q.ps[0])===need);if(pp.length)pool=pp}
  if(!pool.length)return null;pool.sort((a,b)=>faO(b)-faO(a));return pool[R()<.55?0:ri(0,Math.min(4,pool.length-1))]}
 function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
+ /* 0) everyone ages a year; veterans over 30 rated 75 or less may retire */
+ TIDS.forEach(x=>faAllQ(x).forEach(q=>{q.a=faAge(q)+1;const o=faO(q);if(R()<faRetP(q.a,o)){faRemove(x,q);log.push({si,t:x,n:q.n,o,k:'ret',a:q.a})}}));
+ C.lfa=C.lfa.filter(q=>{q.a=faAge(q)+1;const o=faO(q);if(R()<faRetP(q.a,o)){log.push({si,t:'FA',n:q.n,o,k:'ret',a:q.a});return false}return true});
  /* 1) contracts run down */
  TIDS.forEach(x=>{const rank=new Map(plist(x).map((p,i)=>[p.q,i]));
   faAllQ(x).forEach(q=>{if(q.y==null)return;q.y--;if(q.y>0)return;const o=faO(q),rk=rank.get(q);
@@ -51,12 +59,12 @@ function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
 const _fsLF=finishSeason;finishSeason=function(){const si=C.si;const r=_fsLF.apply(this,arguments);try{lgFreeAgency(si);save()}catch(e){console.error(e)}return r};
 
 /* UI */
-const faTag=k=>t(k==='sig'?'faSig':k==='re'?'faRe':k==='tw'?'faTw':'faRel');
-function faRows(L){return L.map(e=>`<div class="kv${e.me?' bme':''}"><span><b>${e.t}</b> ${esc(e.n)} <small class="mute">${faTag(e.k)}${e.y?' · '+t('faYr',{y:e.y}):''}${e.s?' · $'+e.s+'M':''}</small></span><b>${e.o}</b></div>`).join('')}
+const faTag=k=>t(k==='sig'?'faSig':k==='re'?'faRe':k==='tw'?'faTw':k==='ret'?'faRet':'faRel');
+function faRows(L){return L.map(e=>`<div class="kv${e.me?' bme':''}"><span><b>${e.t}</b> ${esc(e.n)} <small class="mute">${faTag(e.k)}${e.a?' · '+t('faAge',{a:e.a}):''}${e.y?' · '+t('faYr',{y:e.y}):''}${e.s?' · $'+e.s+'M':''}</small></span><b>${e.o}</b></div>`).join('')}
 function faAvailCard(){const L=(C.lfa||[]).slice().sort((a,b)=>faO(b)-faO(a)),all=ui.faAll,sh=all?L:L.slice(0,8);
- return`<section class="card"><div class="mmk">${t('faAvail')} <small class="mute">· ${L.length}</small></div>${sh.length?sh.map(q=>`<div class="kv"><span>${esc(q.n)} <small class="mute">${esc(q.pl||t('posSh')[q.g])}</small></span><b>${faO(q)}</b></div>`).join(''):`<p class="small mute">${t('faNone')}</p>`}
+ return`<section class="card"><div class="mmk">${t('faAvail')} <small class="mute">· ${L.length}</small></div>${sh.length?sh.map(q=>`<div class="kv"><span>${esc(q.n)} <small class="mute">${esc(q.pl||t('posSh')[q.g])} · ${t('faAge',{a:faAge(q)})}</small></span><b>${faO(q)}</b></div>`).join(''):`<p class="small mute">${t('faNone')}</p>`}
  ${L.length>8?`<button class="btn ghost full" onclick="ui.faAll=!ui.faAll;render()">${t(all?'faLess':'faAll')}</button>`:''}</section>`}
-function faSummerCard(si){const me=myTm(),A=(C.falog||[]).filter(e=>e.si===si&&e.k!=='rel'),mine=A.filter(e=>e.t===me),oth=A.filter(e=>e.t!==me).sort((a,b)=>b.o-a.o);
+function faSummerCard(si){const me=myTm(),A=(C.falog||[]).filter(e=>e.si===si&&e.k!=='rel'&&!(e.k==='ret'&&e.t==='FA')),mine=A.filter(e=>e.t===me),oth=A.filter(e=>e.t!==me).sort((a,b)=>b.o-a.o);
  const M=mine.sort((a,b)=>b.o-a.o).slice(0,4).map(e=>Object.assign({me:1},e)),L=M.concat(oth.slice(0,8-M.length));if(!L.length)return'';
  return`<section class="card"><div class="mmk">${t('faT')} — ${t('faSum')}</div>${faRows(L)}</section>`}
 const _ttLF=tabTeam;tabTeam=function(){let h=_ttLF.apply(this,arguments);const S=C.S;if(!S||S.k!=='nba'||!faOn())return h;
