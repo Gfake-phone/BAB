@@ -904,3 +904,32 @@ body.bk-gm .gbody>.gnav:first-child{display:none}
 .gth-tx{padding-right:56px}
 .gthero b{white-space:nowrap;font-size:clamp(17px,5.4vw,22px)!important}
 .gthero h2{font-size:var(--fs,38px)!important}
+/* ===== team themes ===== */
+.thm{position:absolute;pointer-events:none;z-index:0}
+/* textures in the team's own colours */
+.p-str{--pt:repeating-linear-gradient(-55deg,transparent 0 14px,color-mix(in srgb,var(--c2) 16%,transparent) 14px 20px)}
+.p-dot{--pt:radial-gradient(color-mix(in srgb,var(--c2) 30%,transparent) 1.6px,transparent 2px) 0 0/14px 14px}
+.p-grid{--pt:linear-gradient(color-mix(in srgb,var(--c2) 14%,transparent) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,color-mix(in srgb,var(--c2) 14%,transparent) 1px,transparent 1px) 0 0/16px 16px}
+.p-chev{--pt:linear-gradient(135deg,color-mix(in srgb,var(--c2) 16%,transparent) 25%,transparent 25%) -10px 0/20px 20px,linear-gradient(225deg,color-mix(in srgb,var(--c2) 16%,transparent) 25%,transparent 25%) -10px 0/20px 20px}
+.p-wave{--pt:radial-gradient(circle at 50% 100%,transparent 9px,color-mix(in srgb,var(--c2) 20%,transparent) 10px 12px,transparent 13px) 0 0/24px 14px}
+.p-hex{--pt:radial-gradient(circle,transparent 5px,color-mix(in srgb,var(--c2) 22%,transparent) 6px 7px,transparent 8px) 0 0/16px 14px,radial-gradient(circle,transparent 5px,color-mix(in srgb,var(--c2) 22%,transparent) 6px 7px,transparent 8px) 8px 7px/16px 14px}
+.p-chk{--pt:conic-gradient(color-mix(in srgb,var(--c2) 16%,transparent) 25%,transparent 0 50%,color-mix(in srgb,var(--c2) 16%,transparent) 0 75%,transparent 0) 0 0/18px 18px}
+/* GM team pick hero */
+.gthero[class*="p-"]{background:var(--pt),linear-gradient(135deg,var(--c1) 0%,var(--c1) 58%,color-mix(in srgb,var(--c1) 70%,#000) 100%)!important}
+.thm.hero{right:-6px;bottom:0;width:150px;height:150px;color:var(--c3);opacity:.95;filter:drop-shadow(0 0 0 var(--c2)) drop-shadow(3px 3px 0 color-mix(in srgb,var(--c2) 80%,transparent))}
+.gthero .gth-st{width:70px;right:-24px;opacity:.9}
+.gthero>.gth-tx,.gthero>small,.gthero>.gth-sw{position:relative;z-index:1}
+/* GM header */
+.gtop.thtop{background:var(--pt),linear-gradient(180deg,color-mix(in srgb,var(--c1) 55%,#0b0d14),color-mix(in srgb,var(--c1) 22%,#0b0d14))!important;overflow:hidden;border-bottom:3px solid var(--c2);box-shadow:0 3px 0 var(--c3)}
+.thm.top{right:56px;top:-4px;width:96px;height:96px;color:var(--c2);opacity:.28}
+.gtop.thtop>*:not(.thm){position:relative;z-index:1}
+/* matchup boxes */
+.gvb[class*="p-"]{position:relative;overflow:hidden;background:var(--pt),var(--c1)!important;isolation:isolate}
+.thm.vb{right:-14px;bottom:-6px;width:96px;height:96px;color:var(--c2);opacity:.3;z-index:-1}
+/* Hoop Builder season header */
+.head.thhead{position:relative;overflow:hidden;background:var(--pt),linear-gradient(135deg,var(--c1),color-mix(in srgb,var(--c1) 65%,#000))!important;border-bottom:4px solid var(--c2)!important;box-shadow:0 4px 0 var(--c3)}
+.thm.head{right:4px;bottom:0;width:110px;height:110px;color:var(--c2);opacity:.42}
+.head.thhead>*:not(.thm){position:relative;z-index:1}
+.thm.hero{width:172px;height:172px;right:-10px;bottom:-4px;color:var(--lm,var(--c3));opacity:1;filter:drop-shadow(3px 3px 0 #0005)}
+.gthero>small{max-width:64%}
+.gthero{min-height:200px}
