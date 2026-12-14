@@ -81,7 +81,7 @@ function scGmSetup(){const g=C.gm;let body='',cta='';
 function gmMode(k){const g=C.gm;g.mode=k;g.rules=k==='std'?{cap:1,job:0,inj:1,km:g.rules.km||'adv'}:{cap:1,job:1,inj:1,km:g.rules.km||'adv'};save();render()}
 function gmVars(x){const t=T[x]||{c1:'#d04848',c2:'#ffffff'};return`--tc1:${t.c1};--tc2:${t.c2}`}
 function gmCoachRow(c,x){const g=GR[gmCAvg(c)];return`<div class="gcoach">${gmCrest(x,46)}<span><small>${esc(c.n.split(' ')[0].toUpperCase())}</small><b>${esc(c.n.split(' ').slice(1).join(' ').toUpperCase())}</b><i>HC · ${GL('PRIMA STAGIONE','FIRST SEASON')}</i></span><em><b>${g}</b><small>${GL('VOTO','GRADE')}</small></em></div>`}
-function gmCoachCard(c,x){return`<div class="gccard">${gmCrest(x,90)}<span><small>HEAD COACH</small><b>${esc(c.n.split(' ')[0].toUpperCase())}</b><strong>${esc(c.n.split(' ').slice(1).join(' ').toUpperCase())}</strong></span><em><b>${GR[gmCAvg(c)]}</b><small>${GL('VOTO','GRADE')}</small></em></div>
+function gmCoachCard(c,x){return`<div class="gccard">${gmCrest(x,90)}<span><small>HEAD COACH</small><b>${esc(c.n.split(' ')[0].toUpperCase())}</b><strong style="font-size:${(l=>l>12?16:l>9?20:l>6?25:32)(c.n.split(' ').slice(1).join(' ').length)}px">${esc(c.n.split(' ').slice(1).join(' ').toUpperCase())}</strong></span><em><b>${GR[gmCAvg(c)]}</b><small>${GL('VOTO','GRADE')}</small></em></div>
  <div class="gcbars">${GM_CK.map((k,i)=>`<div><span><b>${gmCkL()[i]}</b><em class="g ${gcls(c.r[i])}">${GR[c.r[i]]}</em></span><i>${[...Array(12).keys()].map(j=>`<u class="${j<=c.r[i]?'on':''}"></u>`).join('')}</i></div>`).join('')}</div>`}
 function gmPRow(q,x,sub,right){return`<div class="gpr">${gmJer(x,q.num)}<span><b>${esc(gmLast(q.n).toUpperCase())}</b><small>${sub}</small></span><em>${right!=null?right:faO(q)}</em></div>`}
 function gmPickTeam(x){const g=C.gm;g.team=x;g.step=2;g.builds={};g.cspin=null;g.coach=null;C.nba={t:x,c:{sal:0,y:9}};save();render();window.scrollTo(0,0)}
@@ -170,7 +170,7 @@ function gmSign(n){const me=C.gm.team,q=(C.lfa||[]).find(z=>z.n===n);if(!q)retur
 function gmCut(n){const me=C.gm.team,q=faAllQ(me).find(z=>z.n===n);if(!q)return;if(!q.tw&&faStd(me)<=13){ui.gmsg=GL('Servono almeno 13 contratti normali.','You need at least 13 standard contracts.');render();return}faRemove(me,q);q.tw=0;q.fy=0;C.lfa.push(q);gmNews(GL(`✂️ ${gmCity(me)} taglia ${q.n}`,`✂️ ${gmCity(me)} release ${q.n}`));save();render()}
 
 /* ---------- hub ---------- */
-function scGm(){const g=C.gm;if(g.fired)return gmFired();const x=g.team,t=T[x],tabs=[['season',GL('STAGIONE','SEASON')],['team',GL('SQUADRA','TEAM')],['league',GL('LEGA','LEAGUE')],['history',GL('STORIA','HISTORY')],['settings',GL('IMPOSTAZIONI','SETTINGS')]],tb=ui.gtab||'season';
+function scGm(){const g=C.gm;if(g.fired)return gmFired();const x=g.team,t=T[x],tabs=[['season',GL('STAGIONE','SEASON')],['team',GL('SQUADRA','TEAM')],['league',GL('LEGA','LEAGUE')],['history',GL('STORIA','HISTORY')],['settings',GL('OPZIONI','OPTIONS')]],tb=ui.gtab||'season';
  const gs=C.gs,mg=gs.stage==='reg'?gmMyGameToday():null;
  const head=`<div class="ghead">${gmCrest(x,50)}<span><b>${esc(gmCity(x).toUpperCase())}</b><small>${gmSeasonL()} · ${gs.stage==='reg'?gmDate(gs.day)+' · '+GL('Partita','Game')+' '+(gs.day+1):gs.stage==='post'?'PLAYOFF':''}</small></span><button onclick="gmExit()">✕ ${GL('Esci','Exit')}</button></div>
  <div class="gtabs">${tabs.map(([k,l])=>`<button class="${tb===k?'on':''}" onclick="ui.gtab='${k}';ui.gmsg=null;render();window.scrollTo(0,0)">${l}</button>`).join('')}</div>${ui.gmsg?`<div class="gmsg">${esc(ui.gmsg)}</div>`:''}`;

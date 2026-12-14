@@ -66,11 +66,11 @@ function goatRank(s){return GOAT.filter(x=>goatS()[x[0]]>s).length+1}
 
 /* ---------- screen ---------- */
 function goatRow(x,i){const a=x.a||{},chips=[a.ring?`🏆${a.ring}`:'',a.mvp?`MVP ${a.mvp}`:'',a.fmvp?`FMVP ${a.fmvp}`:'',a.as?`AS ${a.as}`:''].filter(Boolean).join(' · ');
- return`<div class="gr${x.me?' me':''}${x.past?' past':''}${i<3?' gtop':''}${i===0?' g1':''}" ${x.me?'id="goatMe"':''}><b class="grk">${i+1}</b><div class="gri"><span>${esc(x.n)}${x.past?' <em>★</em>':''}</span><small>${esc(x.y)}${chips?' · '+chips:''}</small></div><b class="grs">${Math.round(x.s)}</b></div>`}
+ return`<div class="gr${x.me?' me':''}${x.past?' past':''}${i<3?' gpod':''}${i===0?' g1':''}" ${x.me?'id="goatMe"':''}><b class="grk">${i+1}</b><div class="gri"><span>${esc(x.n)}${x.past?' <em>★</em>':''}</span><small>${esc(x.y)}${chips?' · '+chips:''}</small></div><b class="grs">${Math.round(x.s)}</b></div>`}
 function scGoat(){const L=goatList(),climb=ui.goatClimb&&C&&C.ret;let mine='';
  if(climb){/* the retired player is added during the climb animation */}
  else if(C&&C.hist&&C.phase!=='retired'&&C.hist.some(h=>h.k==='nba')){const s=legacy(),r=goatRank(s),nx=GOAT.map(x=>({n:x[0],s:goatS()[x[0]]})).filter(x=>x.s>s).sort((a,b)=>a.s-b.s)[0];
-  mine=`<section class="card gme"><div class="kick">${DSL2('LA TUA CARRIERA ADESSO','YOUR CAREER RIGHT NOW')}</div><div class="gmeR"><div><b>#${r}</b><small>${DSL2('di sempre','all-time')}</small></div><div><b>${Math.round(s)}</b><small>${DSL2('punti GOAT','GOAT points')}</small></div></div>
+  mine=`<section class="card gmine"><div class="kick">${DSL2('LA TUA CARRIERA ADESSO','YOUR CAREER RIGHT NOW')}</div><div class="gmeR"><div><b>#${r}</b><small>${DSL2('di sempre','all-time')}</small></div><div><b>${Math.round(s)}</b><small>${DSL2('punti GOAT','GOAT points')}</small></div></div>
    ${nx?`<p class="mute small">${DSL2(`Prossimo da superare: <b>${esc(nx.n)}</b> (${Math.round(nx.s)}), mancano ${Math.ceil(nx.s-s)} punti`,`Next to pass: <b>${esc(nx.n)}</b> (${Math.round(nx.s)}), ${Math.ceil(nx.s-s)} points to go`)}</p>`:`<p class="mute small">${DSL2('Sei il GOAT. Nessuno davanti a te.','You are the GOAT. Nobody ahead of you.')}</p>`}</section>`}
  const list=climb?L.filter(x=>!(x.past&&x.n===C.name&&Math.round(x.s)===C.ret.legacy)):L;
  const how=[['MVP',GW.mvp],[DSL2('Titolo NBA','NBA title'),GW.ring],[DSL2('MVP delle Finali','Finals MVP'),GW.fmvp],[DSL2('1° quintetto All-NBA','All-NBA 1st team'),GW.n1],[DSL2('2° quintetto All-NBA','All-NBA 2nd team'),GW.n2],[DSL2('3° quintetto All-NBA','All-NBA 3rd team'),GW.n3],
