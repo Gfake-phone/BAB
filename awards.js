@@ -1,10 +1,10 @@
 /* awards.js — end-of-season awards night: animated voting for every award, then everything together */
 Object.assign(I18N.en,{awT:'AWARDS NIGHT',awSub:'The voting is in',awOf:v=>`AWARD ${v.a} OF ${v.b}`,awNext:'Next',awSkip:'Skip to summary',awCount:'Counting the votes…',awYou:'YOU',
  awAllT:'All the awards',awMine:v=>v.n?`You won ${v.n} award${v.n>1?'s':''}`:'No award for you this year',awInd:'Individual awards',awTeams:'Selections',awTm:'Team awards',awCont:'Continue',
- awBest:'Best regular-season record',awTitle:'Champions',awPpg:'PPG',awRec:v=>`${v.w}-${v.l}`,awLead:'Scoring leaders',awAA:'All-America team',awFin:'Finals MVP',awMopN:'Most Outstanding Player',awConf:'Conference champions',awFor:'League vote',awNone:'—'});
+ awBest:'Best regular-season record',awTitle:'Champions',awPpg:'PPG',awRec:v=>`${v.w}-${v.l}`,awLead:'Scoring leaders',awAA:'All-America team',awAAn:['All-America First Team','All-America Second Team','All-America Third Team'],awFin:'Finals MVP',awMopN:'Most Outstanding Player',awConf:'Conference champions',awFor:'League vote',awNone:'—'});
 Object.assign(I18N.it,{awT:'SERATA DEI PREMI',awSub:'Le votazioni sono chiuse',awOf:v=>`PREMIO ${v.a} DI ${v.b}`,awNext:'Avanti',awSkip:'Vai al riepilogo',awCount:'Spoglio dei voti…',awYou:'TU',
  awAllT:'Tutti i premi',awMine:v=>v.n?`Hai vinto ${v.n} ${v.n>1?'premi':'premio'}`:'Nessun premio per te quest\'anno',awInd:'Premi individuali',awTeams:'Quintetti',awTm:'Premi di squadra',awCont:'Continua',
- awBest:'Miglior record di regular season',awTitle:'Campioni',awPpg:'PPG',awRec:v=>`${v.w}-${v.l}`,awLead:'Classifica marcatori',awAA:'Quintetto All-America',awFin:'MVP delle Finali',awMopN:'Most Outstanding Player',awConf:'Campioni di conference',awFor:'Voto della lega',awNone:'—'});
+ awBest:'Miglior record di regular season',awTitle:'Campioni',awPpg:'PPG',awRec:v=>`${v.w}-${v.l}`,awLead:'Classifica marcatori',awAA:'Quintetto All-America',awAAn:['Primo quintetto All-America','Secondo quintetto All-America','Terzo quintetto All-America'],awFin:'MVP delle Finali',awMopN:'Most Outstanding Player',awConf:'Campioni di conference',awFor:'Voto della lega',awNone:'—'});
 I18N.en.aw.clutch='Clutch Player of the Year';I18N.en.aw.allDef1='All-Defensive First Team';I18N.en.aw.allDef2='All-Defensive Second Team';
 I18N.it.aw.clutch='Clutch Player of the Year';I18N.it.aw.allDef1='Primo quintetto difensivo';I18N.it.aw.allDef2='Secondo quintetto difensivo';I18N.it.aw.allRook1='Primo quintetto rookie';I18N.it.aw.allRook2='Secondo quintetto rookie';I18N.en.aw.allRook1='All-Rookie First Team';I18N.en.aw.allRook2='All-Rookie Second Team';
 (()=>{const css=`.awc{text-align:center;overflow:hidden}.awc h2{margin:2px 0 12px;font-size:26px}.awrows{display:grid;gap:9px;text-align:left}
@@ -75,8 +75,12 @@ function awBuild(){const res=C.last;if(!res||res.bal)return false;const col=res.
   const champ=res.champ?res.t:pick(Object.keys(CP).filter(x=>x!==res.t));
   const cp=awTop(lg.filter(p=>p.t===champ),s0,2);let m=aw.includes('mop')?me:cp[0]||me;
   seq.push({type:'one',key:'mop',ti:awl('mop'),n:m.n,t:m.t,me:m.me?1:0,mine:m.me?1:0});sum.ind.push({k:'mop',ti:awl('mop'),n:m.n,t:m.t,me:m.me?1:0});
-  const aa=awTop(lg,s0,5).map(p=>({n:p.n,t:p.t,me:0}));if(aw.includes('allAmerican')){aa[Math.floor(R()*5)]={n:me.n,t:me.t,me:1};aa.sort((a,b)=>b.me-a.me)}
-  seq.push({type:'team',key:'allAmerican',ti:t('awAA'),rows:aa,mine:aw.includes('allAmerican')});sum.teams.push({k:'allAmerican',ti:t('awAA'),rows:aa,mine:aw.includes('allAmerican')});
+  /* All-America first, second and third team, with a stat line for each player */
+  const stl=(pos,r)=>{const x=rates(pos,r),m=33/36;return`${(x.pts*m*(1+gauss()*.05)).toFixed(1)} PTS · ${(x.reb*m).toFixed(1)} REB · ${(x.ast*m).toFixed(1)} AST`};
+  const a15=awTop(lg,s0,15),aat=[0,1,2].map(i=>a15.slice(i*5,i*5+5).map(p=>({n:p.n,t:p.t,me:0,s:(p.pos==='L'?'F/C':'G')+' · '+stl(p.pos,p.r)})));
+  const myS=`${C.pos==='L'?'F/C':'G'} · ${(res.ppg||0).toFixed(1)} PTS · ${(res.rpg||0).toFixed(1)} REB · ${(res.apg||0).toFixed(1)} AST`;
+  ['allAmerican','allAm2','allAm3'].forEach((k,i)=>{if(aw.includes(k)){aat[i][Math.floor(R()*5)]={n:me.n,t:me.t,me:1,s:myS};aat[i].sort((a,b)=>b.me-a.me)}
+   const ti=t('awAAn')[i];seq.push({type:'team',key:k,ti,rows:aat[i],mine:aw.includes(k)});sum.teams.push({k,ti,rows:aat[i],mine:aw.includes(k)})});
   const cc=res.cf&&aw.includes('confChamp')?res.t:pick(Object.keys(CP).filter(x=>x!==res.t));
   seq.push({type:'tm',key:'conf',ti:awl('confChamp'),n:cc,t:cc,me:cc===res.t?1:0});seq.push({type:'tm',key:'champ',ti:awl('ncaaChamp'),n:champ,t:champ,me:champ===res.t?1:0});
   sum.tm.push({ti:awl('confChamp'),n:cc,me:cc===res.t?1:0},{ti:awl('ncaaChamp'),n:champ,me:champ===res.t?1:0});
@@ -103,7 +107,7 @@ function scAwards(){const res=C.last,b=res&&res.bal;if(!b){setTimeout(()=>go('sd
   ${actions(`<button class="btn pri full" id="awDone" onclick="awEnd()">${t('awCont')}</button>`)}`}
  const s=b.seq[ui.awI],lab=t('awOf',{a:ui.awI+1,b:b.seq.length});let body='';
  if(s.type==='vote'){const mx=Math.max(...s.rows.map(r=>r.v));body=`<div class="awrows">${s.rows.map((r,i)=>`<div class="awr ${r.me?'awme':''} ${i===0?'win':''}" data-v="${r.v}" data-w="${(s.ppg?r.v/mx*100:r.v/mx*100).toFixed(1)}" data-u="${s.ppg?'':'%'}"><span class="awn">${esc(r.n)}<small>${esc(awTeamLab(r.t))}</small></span><b class="awp">0</b><div class="awbar"><i></i></div></div>`).join('')}</div><div class="awcnt">${t('awCount')}</div>`}
- else if(s.type==='team')body=`<div class="awtm">${s.rows.map((r,i)=>`<div class="awr ${r.me?'awme':''}" style="animation-delay:${.35+i*.45}s;grid-template-columns:1fr"><span class="awn">${esc(r.n)}<small>${esc(awTeamLab(r.t))}${r.me?' · '+t('awYou'):''}</small></span></div>`).join('')}</div>`;
+ else if(s.type==='team')body=`<div class="awtm">${s.rows.map((r,i)=>`<div class="awr ${r.me?'awme':''}" style="animation-delay:${.35+i*.45}s;grid-template-columns:1fr"><span class="awn">${esc(r.n)}<small>${esc(awTeamLab(r.t))}${r.me?' · '+t('awYou'):''}${r.s?' · '+esc(r.s):''}</small></span></div>`).join('')}</div>`;
  else if(s.type==='one')body=`<div class="awbig ${s.me?'awme':''}">${esc(s.n)}</div><div class="mute">${esc(awTeamLab(s.t))}${s.me?' · '+t('awYou'):''}</div>`;
  else body=`<div class="awbig">${esc(s.n)}</div>${s.sub?`<div class="mute">${esc(s.sub)}</div>`:''}${s.me?`<div class="chip gold" style="margin-top:8px">${t('awYou')}</div>`:''}`;
  setTimeout(awAnim,0);

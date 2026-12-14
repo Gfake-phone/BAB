@@ -398,8 +398,8 @@ function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(myRole(),C.c
   out:P_.out,seed:P_.seed0||P_.seed||0,conf:P_.conf,rounds:P_.rounds.map(r=>({ri:r.ri,o:r.o,a:r.a,b:r.b,need:r.need,win:r.win,lv:r.lv})),champ:P_.champ,goals,met};
  if(isC){const sc=score(st,wp,20),col=COL[S.team];res.year=C.cyear;
   if(P_.cchamp)aw.push('confChamp');if(P_.champ)aw.push('ncaaChamp');if(P_.champ&&R()<.55+(o-70)*.02)aw.push('mop');
-  if(sc>56+gauss()*3)aw.push('ncaaPoy');if(sc>46+gauss()*3)aw.push('allAmerican');if(sc>40+gauss()*3)aw.push('confPoy');if(C.cyear===1&&sc>38+gauss()*3)aw.push('foy');
-  let bonus=(aw.includes('ncaaPoy')?3:0)+(aw.includes('allAmerican')?1.5:0)+(aw.includes('foy')?1:0);const far=P_.rounds.filter(r=>r.win&&r.lv!=='conf').length;bonus+=far>=4?1.5:far>=2?.5:0;if(P_.cchamp)bonus+=.75;if(P_.champ)bonus+=1.5;
+  if(sc>56+gauss()*3)aw.push('ncaaPoy');{const sa=sc+gauss()*3;if(sa>52)aw.push('allAmerican');else if(sa>46)aw.push('allAm2');else if(sa>41)aw.push('allAm3')}if(sc>40+gauss()*3)aw.push('confPoy');if(C.cyear===1&&sc>38+gauss()*3)aw.push('foy');
+  let bonus=(aw.includes('ncaaPoy')?3:0)+(aw.includes('allAmerican')?1.5:aw.includes('allAm2')?1:aw.includes('allAm3')?.5:0)+(aw.includes('foy')?1:0);const far=P_.rounds.filter(r=>r.win&&r.lv!=='conf').length;bonus+=far>=4?1.5:far>=2?.5:0;if(P_.cchamp)bonus+=.75;if(P_.champ)bonus+=1.5;
   dp+=(aw.includes('ncaaPoy')?1:0)+(aw.includes('allAmerican')?1:0);res.cf=col.cf;
   aw.forEach(a=>C.aw[a]=(C.aw[a]||0)+1);C.dp+=dp;res.dp=dp;res.dev=develop();res.proj=stockPick(bonus);C.proj=res.proj}
  else{const sc=score(st,wp,25),gp=st.gp,prev=[...C.hist].reverse().find(h=>h.k==='nba'),rookie=!prev;
