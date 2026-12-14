@@ -43,7 +43,7 @@ const faRookie=p=>p<=30?{s:Math.round((p<=5?9-(p-1)*1.1:p<=14?3.5-(p-6)*.17:2.4-
 /* ---- salary cap, tax line and the two aprons (2026-27 figures), growing about 6.5% a year ---- */
 const CAP0={cap:164.961,floor:148.465,tax:200.428,ap1:209.015,ap2:221.686,mle:15.1,tmle:6.1,min:1.4};
 const capK=()=>Math.pow(1.065,(C&&C.capY)||0);
-const SCAP=k=>Math.round(CAP0[k]*capK()*100)/100;
+const SCAP=k=>Math.round(CAP0[k]*capK()*(C&&C.gm&&C.gm.rules&&C.gm.rules.cap===0&&k!=='min'?100:1)*100)/100;
 function payroll(x){let s=faAllQ(x).filter(q=>!q.tw).reduce((a,q)=>a+(+q.s||0),0);if(x===myTm()&&C.nba&&C.nba.c)s+=+C.nba.c.sal||0;return Math.round(s*100)/100}
 const capTier=p=>p<SCAP('cap')?0:p<SCAP('tax')?1:p<SCAP('ap1')?2:p<SCAP('ap2')?3:4;
 /* what a team can pay an outside free agent: cap space, else the mid-level exception (non-taxpayer up to the first apron,

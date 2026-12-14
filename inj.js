@@ -14,7 +14,7 @@ function injFor(n){const ok=INJ.filter(x=>n>=x[3]&&n<=x[4]);return ok.length?pic
 Object.assign(I18N.en,{injT:'INFIRMARY',injMine:'YOUR TEAM',injLg:v=>`LEAGUE · ${v.n} INJURED`,injNone:'Nobody injured right now.',injOut:v=>`out ${v.n} more game${v.n===1?'':'s'}`,injAll:'WHOLE LEAGUE',injAllT:'All teams',injLess:'ONLY MY TEAM',injYou:'YOU'});
 Object.assign(I18N.it,{injT:'INFERMERIA',injMine:'LA TUA SQUADRA',injLg:v=>`LEGA · ${v.n} INFORTUNATI`,injNone:'Nessun infortunato al momento.',injOut:v=>`fuori ancora ${v.n} ${v.n===1?'partita':'partite'}`,injAll:'TUTTA LA LEGA',injAllT:'Tutte le squadre',injLess:'SOLO LA MIA SQUADRA',injYou:'TU'});
 
-const injOn=()=>typeof faOn==='function'&&faOn()&&C&&C.lvl==='nba';
+const injOn=()=>typeof faOn==='function'&&faOn()&&C&&(C.lvl==='nba'||C.mode==='gm');
 const injFind=(n,t)=>{const inT=x=>T[x]&&faAllQ(x).find(q=>q.n===n);if(t&&T[t]){const q=inT(t);if(q)return[t,q]}for(const x of TIDS){const q=inT(x);if(q)return[x,q]}const f=(C.lfa||[]).find(q=>q.n===n);return f?['FA',f]:null};
 /* one league day: injured players heal a game, new injuries happen (older and wearier bodies break more often) */
 function lgInjTick(rate){if(!injOn())return;C.linj=C.linj||[];
