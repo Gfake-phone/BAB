@@ -286,7 +286,7 @@ function tabPlayer(){const ups=C.slots?Math.round(C.cur.reduce((a,v,i)=>a+Math.m
  return`<section class="card"><div class="ptl">${tiles}</div>${C.lvl==='nba'&&C.nba?`<div class="kv"><span>${t('pCtr')}</span><b>${ctr(C.nba.c)}</b></div>`:''}</section>
  <section class="card"><div class="mmk">${t('pSpec')}</div><div style="margin:8px 0">${spec}</div><p class="small mute">${t('pSpecD')}</p></section>${pCard()}${compCard()}`}
 function tabTeam(){const S=C.S;if(!S||S.k!=='nba'){const s=S?S.ts:.5;return`<section class="card"><p class="mute">${t('tmCol')}</p><div class="pt big"><b>${ovrG(55+s*45)}</b></div></section>`}
- const id=S.team,tm=T[id],pl=T[id][sp()],me={n:C.name,o:oCv(),pos:C.pos,me:1},E=pl.E.map(p=>({n:p.n,o:ovr('E',p.r),pos:'E',d:defR('E',p.r)})),L=pl.L.map(p=>({n:p.n,o:ovr('L',p.r),pos:'L',d:defR('L',p.r)}));
+ const id=S.team,tm=T[id],pl=T[id][sp()],me={n:C.name,o:oCv(),pos:C.pos,me:1},all=pl.E.map(q=>Object.assign(q,{g:q.g||'E'})).concat(pl.L.map(q=>Object.assign(q,{g:q.g||'L'}))),asg=typeof nbaAssign==='function'?nbaAssign(all,{o:me.o,g:C.pos}):new Map(all.map(q=>[q,q.g])),mk=(q,g)=>({n:q.n,o:ovr(g,q.r),pos:g,pl:q.pl,d:defR(g,q.r)}),E=all.filter(q=>asg.get(q)==='E').map(q=>mk(q,'E')),L=all.filter(q=>asg.get(q)==='L').map(q=>mk(q,'L'));
  E.sort((a,b)=>b.o-a.o);L.sort((a,b)=>b.o-a.o);let sE=E.slice(0,3),sL=L.slice(0,2);
  const dS=C.S&&C.S.starter!==false;if(C.pos==='E'){if(dS)sE=[me].concat(E).slice(0,3)}else{if(dS)sL=[me].concat(L).slice(0,2)}
  const st=sE.concat(sL),bench=E.concat(L).concat(dS?[]:[me]).filter(p=>!st.includes(p)).sort((a,b)=>b.o-a.o),avg=a=>a.length?a.reduce((x,p)=>x+p.o,0)/a.length:60;
@@ -296,7 +296,7 @@ function tabTeam(){const S=C.S;if(!S||S.k!=='nba'){const s=S?S.ts:.5;return`<sec
  return`<section class="card"><div class="mmk">${t('tmAround',{n:esc(C.name.split(' ').slice(-1)[0].toUpperCase())})} — <span style="color:var(--gold)">${t('tmSt')[sti]}</span></div>
  <div class="ptl">${gr.map((g,j)=>`<div class="pt"><small>${t('tmG')[j]}</small><b class="g ${gcl(g)}">${g}</b></div>`).join('')}</div></section>
  <section class="card"><div class="mmk">${t('tmStart')}</div><div class="crt">${st.map((p,j)=>`<div class="cp${p.me?' bme':''}" style="left:${spots[j][0]}%;top:${spots[j][1]}%">${jerI(tm.c1,tm.c2)}<b>${p.o}</b><small>${esc(lastN(p.n))}</small></div>`).join('')}</div></section>
- <section class="card"><div class="mmk">${t('tmBench')}</div>${bench.map(p=>`<div class="kv"><span>${esc(p.n)} <small class="mute">${t('posSh')[p.pos]}</small></span><b>${p.o}</b></div>`).join('')}</section>`}
+ <section class="card"><div class="mmk">${t('tmBench')}</div>${bench.map(p=>`<div class="kv${p.me?' bme':''}"><span>${p.me?'<b>':''}${esc(p.n)}${p.me?'</b>':''} <small class="mute">${p.pl&&p.pl!=='?'?esc(p.pl):t('posSh')[p.pos]}</small></span><b>${p.o}</b></div>`).join('')}</section>`}
 function tabCareer(){const N=C.hist.filter(h=>h.k==='nba'),gp=N.reduce((a,h)=>a+(h.gp||0),0),av=k=>gp?f1(N.reduce((a,h)=>a+(h[k]||0)*(h.gp||0),0)/gp):'–',a=k=>C.aw[k]||0;
  const tiles=[av('ppg'),av('rpg'),av('apg'),a('nbaChamp'),a('mvp'),a('allStar'),a('allNba1')+a('allNba2')+a('allNba3')].map((v,j)=>`<div class="pt"><small>${t('crTiles')[j]}</small><b>${v}</b></div>`).join('');
  const al=(store.get(ALBO)||[]).slice(0,25),l=legacy(),k=Math.min(25,Math.max(al.length,1)),cut=al.length>=25?al[24].legacy:null;

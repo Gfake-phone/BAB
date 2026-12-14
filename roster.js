@@ -30,8 +30,19 @@ const CHM={twoman:[4,-2],full:[3,-2],media:[2,-4],mentor:[3,-1],rival:[2,0],load
 
 /* roster state */
 function rostInit(){if(!C||!C.pool)return;
- if(!C.rost){C.rost={};C.chem={};C.tlog=[];TIDS.forEach(x=>{C.rost[x]=cloneP(T0[x][sp()]);C.chem[x]=clamp(Math.round(58+gauss()*8),38,80)})}
- TIDS.forEach(x=>{T[x].H=cloneP(T0[x].H);T[x].C=cloneP(T0[x].C);T[x][sp()]=C.rost[x]})}
+ const mig=C.rost&&sp()==='C'&&C.rostV!==26;
+ if(!C.rost||mig){C.rost={};C.chem=C.chem||{};C.tlog=C.tlog||[];TIDS.forEach(x=>{C.rost[x]=cloneP(T0[x][sp()]);if(C.chem[x]==null)C.chem[x]=clamp(Math.round(58+gauss()*8),38,80)})}
+ TIDS.forEach(x=>{T[x].H=cloneP(T0[x].H);T[x].C=cloneP(T0[x].C);T[x][sp()]=C.rost[x]});
+ if(sp()==='C'&&C.rostV!==26){C.rostV=26;const q={};TIDS.forEach(x=>q[x]=teamQ(x));const m=TIDS.reduce((a,x)=>a+q[x],0)/TIDS.length;
+  if(C.str){const b=rosterStr();TIDS.forEach(x=>C.str[x]=clamp(b[x]+gauss()*.02,.22,.8))}try{save()}catch(e){}}}
+/* team strength from the roster: stars weigh more than depth. Teams without a 2026-27 list (Boston) sit at the league average. */
+const RW=[1.7,1.45,1.25,1.05,.9,.75,.6,.5];
+function teamQW(x){const l=plist(x).slice(0,8);let s=0,w=0;l.forEach((p,i)=>{s+=p.o*RW[i];w+=RW[i]});return w?s/w:70}
+function rosterStr(){const q={},has=x=>typeof NBA26!=='undefined'&&NBA26[x];TIDS.forEach(x=>q[x]=teamQW(x));const ids=TIDS.filter(has),m=ids.reduce((a,x)=>a+q[x],0)/(ids.length||1),o={};
+ TIDS.forEach(x=>o[x]=has(x)?clamp(.5+(q[x]-m)*.055,.24,.8):.5);return o}
+/* each new season teams drift around their roster level instead of toward the middle */
+const _drR=driftTeams;driftTeams=function(){if(sp()!=='C'||!C.rost)return _drR.apply(this,arguments);const b=rosterStr();
+ TIDS.forEach(x=>C.str[x]=clamp(b[x]+(C.str[x]-b[x])*.6+gauss()*.04,.22,.8))};
 const _rdR=render;render=function(){if(C&&C.pool&&(!C.rost||T[TIDS[0]][sp()]!==C.rost[TIDS[0]]))rostInit();return _rdR.apply(this,arguments)};
 const myTm=()=>C&&C.lvl==='nba'&&C.nba?C.nba.t:null;
 const plist=x=>{const p=T[x][sp()];return p.E.map(q=>({q,pos:'E',o:ovr('E',q.r)})).concat(p.L.map(q=>({q,pos:'L',o:ovr('L',q.r)}))).sort((a,b)=>b.o-a.o)};
