@@ -56,16 +56,16 @@ function swapP(a,pa,b,pb,kind){const qa=teamQ(a),qb=teamQ(b),A=T[a][sp()],B=T[b]
  strAdd(a,(teamQ(a)-qa)*.02);strAdd(b,(teamQ(b)-qb)*.02);
  const me=myTm();C.tlog.push({si:C.si,g:C.S?C.S.g:-1,off:kind==='off'?1:0,a,b,pa:pa.q.n,pb:pb.q.n,me:a===me||b===me?1:0});if(C.tlog.length>40)C.tlog=C.tlog.slice(-40)}
 /* find a partner player of the same position near target ovr */
-function partner(a,pos,tgt,tol,excl){for(const b of shuffle(TIDS.filter(x=>x!==a&&!excl.includes(x)))){const c=plist(b).filter(p=>p.pos===pos&&Math.abs(p.o-tgt)<=tol);if(c.length)return[b,c.sort((x,y)=>Math.abs(x.o-tgt)-Math.abs(y.o-tgt))[0]]}return null}
+function partner(a,pos,tgt,tol,excl,pa){for(const b of shuffle(TIDS.filter(x=>x!==a&&!excl.includes(x)))){const c=plist(b).filter(p=>p.pos===pos&&Math.abs(p.o-tgt)<=tol&&(!pa||typeof capTradeOK!=='function'||capTradeOK(a,pa.q,b,p.q)));if(c.length)return[b,c.sort((x,y)=>Math.abs(x.o-tgt)-Math.abs(y.o-tgt))[0]]}return null}
 /* low-chemistry teams shop players */
 function aiTrades(kind){if(!C.rost)return 0;const me=myTm(),n=kind==='off'?ri(3,6):ri(1,3),busy=[];let done=0;
  const sellers=TIDS.filter(x=>chemOf(x)<48).sort((a,b)=>chemOf(a)-chemOf(b));
  for(const a of sellers){if(done>=n)break;if(busy.includes(a)||R()>.35+(48-chemOf(a))/40)continue;
   const la=plist(a);if(la.length<5)continue;const pa=la[Math.min(la.length-1,R()<.1?0:ri(1,6))];
-  const pr=partner(a,pa.pos,pa.o+ri(-2,1),3,busy.concat(R()<.7&&me?[me]:[]));if(!pr)continue;
+  const pr=partner(a,pa.pos,pa.o+ri(-2,1),3,busy.concat(R()<.7&&me?[me]:[]),pa);if(!pr)continue;
   swapP(a,pa,pr[0],pr[1],kind);chemAdd(a,ri(5,9));chemAdd(pr[0],-ri(2,4));busy.push(a,pr[0]);done++}
  /* a couple of healthy teams make small moves too */
- if(kind==='off'&&R()<.6){const a=pick(TIDS.filter(x=>!busy.includes(x)&&x!==me)),la=plist(a),pa=la[ri(3,Math.min(7,la.length-1))],pr=pa&&partner(a,pa.pos,pa.o,2,busy.concat(me?[me]:[]));if(pr){swapP(a,pa,pr[0],pr[1],kind);chemAdd(a,-2);chemAdd(pr[0],-2)}}
+ if(kind==='off'&&R()<.6){const a=pick(TIDS.filter(x=>!busy.includes(x)&&x!==me)),la=plist(a),pa=la[ri(3,Math.min(7,la.length-1))],pr=pa&&partner(a,pa.pos,pa.o,2,busy.concat(me?[me]:[]),pa);if(pr){swapP(a,pa,pr[0],pr[1],kind);chemAdd(a,-2);chemAdd(pr[0],-2)}}
  return done}
 
 /* season end: results move chemistry, then the summer market */
@@ -87,10 +87,10 @@ const _meR=makeEvent;makeEvent=function(dead){const S=C.S;if(dead&&S.k==='nba')a
  return ev};
 const _ecR=evChoose;evChoose=function(i){const S=C.S,ev=S&&S.pend;if(!ev||ev.t!=='ev')return _ecR.apply(this,arguments);
  let d=0;if(S.k==='nba'&&C.chem){const m=CHM[ev.e];d=m?m[i]||0:0;const me=S.team;
-  if(ev.e==='trade'&&i===0&&ev.tid){const A=T[ev.tid][sp()],pa=plist(ev.tid).find(p=>p.q.n===ev.p),mine=plist(me).filter(p=>p.pos===(ev.pp||'E'));
+  if(ev.e==='trade'&&i===0&&ev.tid){const A=T[ev.tid][sp()],pa=plist(ev.tid).find(p=>p.q.n===ev.p),mine=plist(me).filter(p=>p.pos===(ev.pp||'E')&&(!pa||typeof capTradeOK!=='function'||capTradeOK(me,p.q,ev.tid,pa.q)));
    if(pa&&mine.length){const pb=mine.sort((x,y)=>Math.abs(x.o-(pa.o-3))-Math.abs(y.o-(pa.o-3)))[0];swapP(me,pb,ev.tid,pa,'ev')}}
-  if(ev.e==='dead'){const l=plist(me);if(i===0){const pb=l[Math.min(l.length-1,ri(5,8))],pr=pb&&partner(me,pb.pos,pb.o+5,3,[]);if(pr)swapP(me,pb,pr[0],pr[1],'dead')}
-   else{const pb=l[0],pr=pb&&partner(me,pb.pos,pb.o-6,3,[]);if(pr)swapP(me,pb,pr[0],pr[1],'dead')}}
+  if(ev.e==='dead'){const l=plist(me);if(i===0){const pb=l[Math.min(l.length-1,ri(5,8))],pr=pb&&partner(me,pb.pos,pb.o+5,3,[],pb);if(pr)swapP(me,pb,pr[0],pr[1],'dead')}
+   else{const pb=l[0],pr=pb&&partner(me,pb.pos,pb.o-6,3,[],pb);if(pr)swapP(me,pb,pr[0],pr[1],'dead')}}
   chemAdd(me,d)}
  _ecR.apply(this,arguments);if(d&&S.evRes){S.evRes.cx=d;save();render()}};
 const _erR=evResCard;evResCard=function(S){const h=_erR(S),r=S.evRes;if(!h||!r||!r.cx)return h;return h.replace(/<\/section>$/,`<span class="chx ${r.cx>0?'up':'dn'}">${esc(t('chemFx',{d:r.cx}))}</span></section>`)};
