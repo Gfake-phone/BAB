@@ -140,8 +140,8 @@ function faSummerCard(si){const me=myTm(),A=(C.falog||[]).filter(e=>e.si===si&&(
  const M=mine.sort((a,b)=>b.o-a.o).slice(0,4).map(e=>Object.assign({me:1},e)),L=M.concat(oth.slice(0,8-M.length));if(!L.length)return'';
  return`<section class="card"><div class="mmk">${t('faT')} — ${t('faSum')}</div>${faRows(L)}</section>`}
 const _ttLF=tabTeam;tabTeam=function(){let h=_ttLF.apply(this,arguments);const S=C.S;if(!S||S.k!=='nba'||!faOn())return h;
- const id=S.team,all=typeof nbaAll==='function'?nbaAll(id,1):faAllQ(id);
- h=h.replace(t('rost10'),t('rostN',{s:all.filter(q=>!q.tw).length+1,w:all.filter(q=>q.tw).length}));
+ const id=S.team,all=faAllQ(id);
+ h=h.replace(t('rost10'),t('rostN',{s:Math.min(15,all.filter(q=>!q.tw).length+1),w:all.filter(q=>q.tw).length}));
  return h+capCard(id)+faSummerCard(C.si-1)+faAvailCard()+faProCard()};
 const _srLF=scReady;scReady=function(){const h=_srLF.apply(this,arguments);if(C.lvl!=='nba'||!faOn())return h;const c=faSummerCard(C.si-1);if(!c)return h;
  const n=h.lastIndexOf('</section>');return n<0?h+c:h.slice(0,n+10)+c+h.slice(n+10)};

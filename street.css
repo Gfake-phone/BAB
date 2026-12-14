@@ -467,3 +467,5 @@ body[data-theme=face] .btn.pri,body[data-theme=face] .btn.pri:not(.campGo):not(.
 .nmbar i{display:block;height:100%;border-radius:99px;background:#ff5a4e;animation:nmBar .9s ease-out both}.nmbar i.ok{background:linear-gradient(90deg,#38d17a,#ffd23f)}
 @keyframes nmBar{from{width:0}}
 .pxtag.nmd.d0{background:#ff5a4e33;color:#ff9b92}.pxtag.nmd.d1{background:#ff8a3d33;color:#ffb27a}.pxtag.nmd.d2{background:#ffd23f26;color:#ffd23f}.pxtag.nmd.d3,.pxtag.nmd.d4{background:#38d17a2e;color:#7fe7a8}
+.injh{font:700 12px var(--cond,sans-serif);letter-spacing:.12em;color:var(--mute,#9aa3b5);margin:12px 0 6px}
+.injc .kv small{display:inline}.injg{color:#ff8a78}
