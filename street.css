@@ -771,3 +771,18 @@ body.bk-gm .gbody>.gnav:first-child{display:none}
 .gfoot{box-shadow:0 -14px 24px #0b0d14}
 .gsub2{display:grid!important;grid-template-columns:repeat(4,1fr)}.gsub2 button{font-size:14px!important;padding-left:2px!important;padding-right:2px!important;white-space:nowrap}
 .gccard span b{font-size:22px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gccard em{width:84px!important}.gccard em b{font-size:44px!important}
+/* ===== roles ===== */
+.rtag{font-style:normal;display:inline-block;font:800 11px/1 system-ui;letter-spacing:.04em;padding:3px 5px;border-radius:6px;background:#2fbf71;color:#08140d;margin-bottom:3px}
+.rtag.off{background:#ff9f1c;color:#1a0f00}.rtag.b{background:#ffffff1f;color:#dfe3ec}
+.gmin{display:flex;flex-direction:column;align-items:center}
+.rwarn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:#ff9f1c1f;border:1px solid #ff9f1c66;font:600 13px system-ui;color:#ffe2b8}
+.rwarn b{font:800 13px system-ui;letter-spacing:.06em;color:#ffb347;width:100%}.rwarn em{font-style:normal;font-weight:800;color:#ff8a5c}
+.rwarn.bad{background:#ff3d5a1f;border-color:#ff3d5a77}.rwarn.bad b{color:#ff6b7f}
+.rwarn.ok{background:#2fbf711a;border-color:#2fbf7166;color:#bdf0d2}.rwarn.ok b{color:#5fe39a;width:auto}
+.rwarn button{margin-left:auto;background:#fff;color:#0b0d14;border:0;border-radius:999px;font:800 12px system-ui;padding:7px 12px}
+.ghd2 small{margin-left:8px;font:700 11px system-ui;letter-spacing:.08em;color:#8f96a8}
+.cp .rtag{position:absolute;top:-16px;left:50%;transform:translateX(-50%)}.cp{position:absolute}
+.rnote{color:#ffb347;margin:8px 2px 0}
+.gmin i.rtag{background:#2fbf71;color:#08140d;font:800 11px/1 system-ui;padding:3px 5px;border-radius:6px;width:auto;height:auto}
+.gmin i.rtag.off{background:#ff9f1c;color:#1a0f00}.gmin i.rtag.b{background:#ffffff1f;color:#dfe3ec}
+.cp .rtag{position:static!important;transform:none!important;margin:0 auto 2px;display:block;width:max-content}
