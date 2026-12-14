@@ -887,3 +887,20 @@ body.bk-gm .gbody>.gnav:first-child{display:none}
 /* ===== pass 5 ===== */
 .gsub3{display:grid!important;grid-template-columns:1fr 1fr;width:100%!important}
 .gsub3{max-width:none!important;justify-self:stretch}.gsub3 button{width:100%}
+/* ===== GM team pick: readable name, all three team colours ===== */
+.gthero{background:linear-gradient(135deg,var(--c1) 0%,var(--c1) 58%,color-mix(in srgb,var(--c1) 70%,#000) 100%)!important;color:var(--ink)!important;padding:20px 18px 16px!important;gap:10px;min-height:190px;isolation:isolate}
+.gthero:after{display:none}
+.gth-st{position:absolute;right:-40px;top:0;bottom:0;width:170px;z-index:-1;transform:skewX(-18deg);
+ background:linear-gradient(90deg,var(--c2) 0 34%,var(--c3) 34% 52%,transparent 52% 62%,var(--c2) 62% 70%,transparent 70%)}
+.gth-tx{display:flex;align-items:center;gap:12px;min-width:0;padding-right:70px}
+.gth-tx span{display:flex;flex-direction:column;min-width:0}
+.gthero h2{color:var(--ink)!important;font:800 clamp(30px,10vw,42px)/.95 Impact,var(--disp),sans-serif!important;letter-spacing:.01em;overflow-wrap:anywhere;text-shadow:0 2px 0 #00000033!important}
+.gthero b{color:var(--ink)!important;opacity:.92!important;font:800 clamp(20px,6.5vw,26px)/1 Impact,var(--disp),sans-serif!important;letter-spacing:.03em}
+.gthero small{color:var(--ink)!important;opacity:.85!important;font:700 12px system-ui!important;letter-spacing:.08em;text-transform:uppercase}
+.gth-sw{display:flex;gap:6px}.gth-sw i{width:34px;height:14px;border-radius:4px;box-shadow:0 0 0 2px #ffffffcc,0 0 0 3px #0003}
+.gthero .gcr{flex:none;box-shadow:0 0 0 3px var(--c2),0 0 0 6px var(--c3)}
+.gthero h2{white-space:nowrap;overflow-wrap:normal!important;font-size:inherit}
+.gth-st{width:110px;right:-34px}
+.gth-tx{padding-right:56px}
+.gthero b{white-space:nowrap;font-size:clamp(17px,5.4vw,22px)!important}
+.gthero h2{font-size:var(--fs,38px)!important}

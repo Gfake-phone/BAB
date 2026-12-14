@@ -53,7 +53,7 @@ function scGmSetup(){const g=C.gm;let body='',cta='';
   cta=`<button class="gcta" onclick="C.gm.step=1;save();render()">${GL('SCEGLI LA SQUADRA','PICK THE TEAM')} →</button>`}
  else if(g.step===1){const x=TIDS[((g.ti%30)+30)%30],t=T[x],best=gmRot(x).slice().sort((a,b)=>faO(b)-faO(a)).slice(0,3).map(gmNum),c=gmCoachOf(x),pay=payroll(x);
   body=`<div class="gtsel"><button onclick="C.gm.ti--;render()">‹</button><span>${(g.ti%30+30)%30+1} / 30</span><button onclick="C.gm.ti++;render()">›</button></div>
-  <div class="gthero" style="--c1:${t.c1};--c2:${t.c2}"><h2>${esc(gmCity(x).toUpperCase())}</h2><b>${esc(gmNick(x).toUpperCase())}</b><small>${t.conf==='E'?GL('Eastern Conference','Eastern Conference'):GL('Western Conference','Western Conference')} · ${esc(gmDivOf(x))}</small></div>
+  <div class="gthero" style="--c1:${t.c1};--c2:${t.c2};--c3:${gmC3(x)};--ink:${gmInk(t.c1)}"><i class="gth-st"></i><div class="gth-tx">${gmCrest(x,52)}<span><h2 style="--fs:${(l=>l>11?23:l>9?27:l>7?31:38)(gmCity(x).length)}px">${esc(gmCity(x).toUpperCase())}</h2><b>${esc(gmNick(x).toUpperCase())}</b></span></div><small>${t.conf==='E'?GL('Eastern Conference','Eastern Conference'):GL('Western Conference','Western Conference')} · ${esc(gmDivOf(x))}</small><div class="gth-sw">${[t.c1,t.c2,gmC3(x)].map(c=>`<i style="background:${c}"></i>`).join('')}</div></div>
   <div class="gbig3"><div><b>${gmOvr(x)}</b><small>TEAM OVR</small></div><div><b>${ord(gmRank(x))}</b><small>${GL('NELLA NBA','IN THE NBA')}</small></div><div><b>${money(pay)}</b><small>${GL('MONTE INGAGGI','PAYROLL')}</small></div></div>
   <div class="ghd">HEAD COACH</div>${gmCoachRow(c,x)}
   <div class="ghd">${GL('MIGLIORI GIOCATORI','BEST PLAYERS')}</div><div class="glist">${best.map(q=>gmPRow(q,x,`${gmPos(q)} · #${q.num} · ${GL('ETÀ','AGE')} ${faAge(q)}`)).join('')}</div>`;
@@ -79,7 +79,13 @@ function scGmSetup(){const g=C.gm;let body='',cta='';
   cta=`<button class="gcta" onclick="gmTipOff()">TIP OFF →</button>`}
  return`<div class="gmw" style="${gmVars(g.step===1?TIDS[((g.ti%30)+30)%30]:g.team)}">${gmSteps()}<div class="gbody">${body}</div><div class="gfoot">${cta}</div></div>`}
 function gmMode(k){const g=C.gm;g.mode=k;g.rules=k==='std'?{cap:1,job:0,inj:1,km:g.rules.km||'adv'}:{cap:1,job:1,inj:1,km:g.rules.km||'adv'};save();render()}
-function gmVars(x){const t=T[x]||{c1:'#d04848',c2:'#ffffff'};return`--tc1:${t.c1};--tc2:${t.c2}`}
+/* third team colour (primary and secondary are in T) */
+const GM_C3={ATL:'#C1D32F',BOS:'#BA9653',BKN:'#777D84',CHA:'#A1A1A4',CHI:'#FFFFFF',CLE:'#FDBB30',DAL:'#B8C4CA',DEN:'#8B2131',DET:'#BEC0C2',GSW:'#26282A',HOU:'#C4CED4',IND:'#BEC0C2',LAC:'#BEC0C2',LAL:'#000000',MEM:'#F5B112',MIA:'#000000',MIL:'#0077C0',MIN:'#78BE20',NOP:'#85714D',NYK:'#BEC0C2',OKC:'#FDBB30',ORL:'#000000',PHI:'#002B5C',PHX:'#F9AD1B',POR:'#FFFFFF',SAC:'#000000',SAS:'#FFFFFF',TOR:'#A1A1A4',UTA:'#F9A01B',WAS:'#C4CED4'};
+const gmC3=x=>{const t=T[x]||{},c=GM_C3[x]||'#ffffff';return c.toLowerCase()===String(t.c1).toLowerCase()||c.toLowerCase()===String(t.c2).toLowerCase()?'#ffffff':c};
+/* readable text on a colour: white on dark, near-black on light */
+const gmLum=h=>{h=String(h||'#000').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const v=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(c=>c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const gmInk=h=>{const L=gmLum(h);return 1.05/(L+.05)>=3.2?'#ffffff':'#0b0d14'};
+function gmVars(x){const t=T[x]||{c1:'#d04848',c2:'#ffffff'};return`--tc1:${t.c1};--tc2:${t.c2};--tc3:${gmC3(x)}`}
 function gmCoachRow(c,x){const g=GR[gmCAvg(c)];return`<div class="gcoach">${gmCrest(x,46)}<span><small>${esc(c.n.split(' ')[0].toUpperCase())}</small><b>${esc(c.n.split(' ').slice(1).join(' ').toUpperCase())}</b><i>HC · ${GL('PRIMA STAGIONE','FIRST SEASON')}</i></span><em><b>${g}</b><small>${GL('VOTO','GRADE')}</small></em></div>`}
 function gmCoachCard(c,x){return`<div class="gccard">${gmCrest(x,90)}<span><small>HEAD COACH</small><b>${esc(c.n.split(' ')[0].toUpperCase())}</b><strong style="font-size:${(l=>l>12?16:l>9?20:l>6?25:32)(c.n.split(' ').slice(1).join(' ').length)}px">${esc(c.n.split(' ').slice(1).join(' ').toUpperCase())}</strong></span><em><b>${GR[gmCAvg(c)]}</b><small>${GL('VOTO','GRADE')}</small></em></div>
  <div class="gcbars">${GM_CK.map((k,i)=>`<div><span><b>${gmCkL()[i]}</b><em class="g ${gcls(c.r[i])}">${GR[c.r[i]]}</em></span><i>${[...Array(12).keys()].map(j=>`<u class="${j<=c.r[i]?'on':''}"></u>`).join('')}</i></div>`).join('')}</div>`}
