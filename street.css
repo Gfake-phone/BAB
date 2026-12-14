@@ -933,3 +933,42 @@ body.bk-gm .gbody>.gnav:first-child{display:none}
 .thm.hero{width:172px;height:172px;right:-10px;bottom:-4px;color:var(--lm,var(--c3));opacity:1;filter:drop-shadow(3px 3px 0 #0005)}
 .gthero>small{max-width:64%}
 .gthero{min-height:200px}
+/* ===== team scenes ===== */
+.thsc-on{position:relative;overflow:hidden;isolation:isolate}
+.thsc{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.thscrim{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.tw{animation:thTw 3.2s ease-in-out infinite}.thglow{animation:thGl 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes thTw{0%,100%{opacity:.15}50%{opacity:.9}}@keyframes thGl{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+body.noanim .tw,body.noanim .thglow{animation:none}
+/* GM team pick: the whole card is the scene, text sits on a left scrim */
+.gthero.thsc-on{background:var(--c1)!important;min-height:230px!important;justify-content:flex-end;border-radius:20px;box-shadow:0 0 0 2px #ffffff22,0 14px 30px #0008}
+.gthero.thsc-on .thscrim{background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 92%,#000) 0%,color-mix(in srgb,var(--c1) 70%,transparent) 42%,transparent 70%)}
+.gthero.thsc-on .gth-st,.gthero.thsc-on .thm{display:none}
+.gthero.thsc-on>*:not(.thsc):not(.thscrim){position:relative;z-index:1}
+.gthero.thsc-on .gth-tx{padding-right:0;max-width:72%}
+.gthero.thsc-on h2,.gthero.thsc-on b,.gthero.thsc-on small{color:#fff!important;text-shadow:0 2px 10px #000a!important}
+/* GM header */
+.gtop.thsc-on{background:#0b0d14!important}
+.gtop.thsc-on .thsc{opacity:.95}
+.gtop.thsc-on .thscrim{background:linear-gradient(90deg,#0b0d14e6 0%,#0b0d14a0 45%,#0b0d1430 100%),linear-gradient(0deg,#0b0d14d0 0%,transparent 55%)}
+.gtop.thsc-on>*:not(.thsc):not(.thscrim){position:relative;z-index:1}
+/* matchup boxes */
+.gvb.thsc-on{background:var(--c1)!important}
+.gvb.thsc-on .thsc{opacity:.9}
+.gvb.thsc-on .thscrim{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--c1) 70%,transparent) 0%,transparent 75%),linear-gradient(0deg,#0006,transparent 50%)}
+.gvb.thsc-on>*:not(.thsc):not(.thscrim){position:relative;z-index:1}
+.gvb.thsc-on b,.gvb.thsc-on strong,.gvb.thsc-on small{text-shadow:0 2px 8px #000b}
+/* career season header */
+.head.thsc-on{background:var(--c1)!important}
+.head.thsc-on .thscrim{background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 90%,#000) 0%,color-mix(in srgb,var(--c1) 55%,transparent) 50%,transparent 80%)}
+.head.thsc-on>*:not(.thsc):not(.thscrim){position:relative;z-index:1}
+.head.thsc-on .big{text-shadow:0 3px 14px #000a}
+/* GM slot cards */
+.sl-card.thsl{background:#0b0d14;border-color:#ffffff40}
+.sl-card.thsl .thsc{opacity:1}
+.sl-card.thsl .thscrim{background:linear-gradient(90deg,#0b0d14f2 0%,#0b0d14c0 45%,#0b0d1420 100%)}
+.sl-card.thsl>*:not(.thsc):not(.thscrim){position:relative;z-index:1}
+.sl-card.thsl:before{z-index:2}
+.gthero.thsc-on .gth-tx{max-width:66%}.gthero.thsc-on .gcr{width:46px!important;height:46px!important}
+.thsc-on>.thsc{position:absolute!important;inset:0!important;z-index:-2!important}
+.thsc-on>.thscrim{position:absolute!important;inset:0!important;z-index:-1!important}

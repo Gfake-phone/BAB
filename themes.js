@@ -39,22 +39,49 @@ const THM=(()=>{const F='fill="currentColor"',S='fill="none" stroke="currentColo
   WAS:[`<rect ${F} x="14" y="96" width="92" height="24"/><rect ${F} x="30" y="80" width="60" height="16"/><g fill="#0004">${[34,42,50,58,66,74,82].map(x=>`<rect x="${x}" y="82" width="3" height="14"/>`).join('')}</g><path ${F} d="M36 80a24 22 0 0 1 48 0Z"/><rect ${F} x="56" y="44" width="8" height="16"/><polygon ${F} points="58,44 62,44 60,32"/><rect ${F} x="52" y="56" width="16" height="4"/>`,'p-str'],
   ATL:[`${sky([[6,14,44],[22,12,60],[84,12,66],[98,14,48]])}<rect ${F} x="46" y="30" width="28" height="90"/><polygon ${F} points="46,30 60,14 74,30"/><rect ${F} x="59" y="0" width="2" height="16"/><g fill="#0003"><rect x="50" y="40" width="20" height="2"/><rect x="50" y="56" width="20" height="2"/><rect x="50" y="72" width="20" height="2"/></g>`,'p-dot']
  };
- return M})();
+ return M
+})();
 function thSvg(x,cls){const t=THM[x];if(!t)return'';return`<svg class="thm ${cls||''}" viewBox="0 0 120 120" aria-hidden="true">${t[0]}</svg>`}
 const thPat=x=>(THM[x]&&THM[x][1])||'p-str';
 /* landmark colour: the team colour that stands out most on the main colour */
 function thInk(x){const t=T[x];if(!t||typeof gmLum!=='function')return'#fff';const L1=gmLum(t.c1),cr=c=>{const L=gmLum(c);return(Math.max(L,L1)+.05)/(Math.min(L,L1)+.05)};
  const c3=typeof gmC3==='function'?gmC3(x):'#fff';return[c3,t.c2].find(c=>cr(c)>=2.4)||'#ffffff'}
 
+/* ---- full illustrated scene: sky, stars, glow, two skyline layers with lit windows, the landmark, ground stripes ---- */
+const _thC={};
+function thRng(x){let h=2166136261;for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%10000)/10000}}
+function thScene(x,v){const k=x+':'+(v||'');if(_thC[k])return _thC[k];const t=T[x];if(!t||!THM[x])return'';const r=thRng(x),c1=t.c1,c2=t.c2,c3=typeof gmC3==='function'?gmC3(x):'#fff',lm=thInk(x),id='th'+x+(v||'');
+ const W=360,H=160,night=typeof gmLum==='function'?gmLum(c1)<.18:true;let s='';
+ /* stars */
+ for(let i=0;i<26;i++)s+=`<circle class="tw" style="animation-delay:${(r()*4).toFixed(2)}s" cx="${(r()*W).toFixed(0)}" cy="${(r()*70).toFixed(0)}" r="${(r()*1.1+.4).toFixed(1)}" fill="#fff" opacity="${(r()*.5+.25).toFixed(2)}"/>`;
+ /* far skyline */
+ let far='',xx=-4;while(xx<W){const w=8+r()*18,h=22+r()*46;far+=`<rect x="${xx.toFixed(0)}" y="${(H-14-h).toFixed(0)}" width="${w.toFixed(0)}" height="${(h+14).toFixed(0)}"/>`;if(r()<.25)far+=`<rect x="${(xx+w/2-1).toFixed(0)}" y="${(H-14-h-8).toFixed(0)}" width="2" height="8"/>`;xx+=w+1+r()*3}
+ /* near skyline with windows (kept left of the landmark) */
+ let near='',win='';xx=-2;while(xx<W*.6){const w=14+r()*22,h=16+r()*36,y=H-12-h;near+=`<rect x="${xx.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${(h+12).toFixed(0)}"/>`;
+  for(let wy=y+4;wy<H-16;wy+=6)for(let wx=xx+3;wx<xx+w-3;wx+=5)if(r()<.32)win+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="2.2" height="3"/>`;xx+=w+2+r()*4}
+ s=`<svg class="thsc ${v||''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs>
+  <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}" stop-opacity="1"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="${c2}" stop-opacity=".55"/></linearGradient>
+  <linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+  <radialGradient id="${id}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${c2}" stop-opacity=".75"/><stop offset=".5" stop-color="${c2}" stop-opacity=".22"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#${id}s)"/><rect width="${W}" height="${H}" fill="url(#${id}k)"/>
+  ${night?s:''}<circle class="thglow" cx="${W-66}" cy="${H-58}" r="70" fill="url(#${id}g)"/>
+  <g fill="#000" opacity=".22">${far}</g><g fill="#000" opacity=".38">${near}</g><g fill="${c3}" opacity=".7">${win}</g>
+  <g transform="translate(${W-126} ${H-130}) scale(1.0)"><g style="color:#000" opacity=".35" transform="translate(4 3)">${THM[x][0]}</g><g style="color:${lm}">${THM[x][0]}</g></g>
+  <rect y="${H-9}" width="${W}" height="9" fill="${c2}"/><rect y="${H-4}" width="${W}" height="4" fill="${c3}"/></svg>`;
+ return _thC[k]=s}
 (function(){
  /* GM team pick */
  if(typeof scGmSetup==='function'){const _s=scGmSetup;scGmSetup=function(){let h=_s.apply(this,arguments);const m=h.match(/<div class="gthero" style="([^"]*)">/);if(!m)return h;
-  const x=TIDS[C.gm.ti|0]||C.gm.team;return h.replace(m[0],`<div class="gthero ${thPat(x)}" style="${m[1]};--lm:${thInk(x)}">${thSvg(x,'hero')}`)}}
+  const x=TIDS[C.gm.ti|0]||C.gm.team;return h.replace(m[0],`<div class="gthero thsc-on" style="${m[1]};--lm:${thInk(x)}">${thScene(x,'hero')}<i class="thscrim"></i>`)}}
  /* GM header: team texture and landmark behind the name */
  if(typeof scGm==='function'){const _g=scGm;scGm=function(){let h=_g.apply(this,arguments);const x=C.gm.team,t=T[x];
-  h=h.replace('<div class="gtop">',`<div class="gtop thtop ${thPat(x)}" style="--c1:${t.c1};--c2:${t.c2};--c3:${gmC3(x)}">${thSvg(x,'top')}`);
+  h=h.replace('<div class="gtop">',`<div class="gtop thtop thsc-on" style="--c1:${t.c1};--c2:${t.c2};--c3:${gmC3(x)}">${thScene(x,'top')}<i class="thscrim"></i>`);
   return h}}
  /* Hoop Builder: season header in your NBA team's theme */
  if(typeof scSeason==='function'){const _ss=scSeason;scSeason=function(){let h=_ss.apply(this,arguments);try{const S=C.S;if(S&&S.k==='nba'&&T[S.team]){const x=S.team,t=T[x];
-   h=h.replace('<header class="head" style="',`<header class="head thhead ${thPat(x)}" style="--c1:${t.c1};--c2:${t.c2};--c3:${typeof gmC3==='function'?gmC3(x):'#fff'};`).replace(/(<header class="head thhead[^>]*>)/,`$1${thSvg(x,'head')}`)}}catch(e){}return h}}
+   h=h.replace('<header class="head" style="',`<header class="head thhead thsc-on" style="--c1:${t.c1};--c2:${t.c2};--c3:${typeof gmC3==='function'?gmC3(x):'#fff'};`).replace(/(<header class="head thhead[^>]*>)/,`$1${thScene(x,'head')}<i class="thscrim"></i>`)}}catch(e){}return h}}
+ /* GM save slots: each filled slot shows its team's scene (called by slots.js) */
+ window.thSlotDeco=function(h){if(ui.slm!=='gm')return h;let k=0;
+  return h.replace(/<div class="sl-card([^"]*)"([^>]*)>/g,(m,cl,rest)=>{const i=k++;let c=null;try{c=store.raw(slotKey('leggenda_gm_v1',i))}catch(e){}const x=c&&c.gm&&c.gm.team&&c.gm.stage!=='setup'?c.gm.team:null;
+   return x?`<div class="sl-card thsl thsc-on${cl}"${rest}>${thScene(x,'slot')}<i class="thscrim"></i>`:m})};
 })();

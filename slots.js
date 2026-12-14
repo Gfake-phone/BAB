@@ -34,7 +34,7 @@
    <button class="sl-sw" onclick="openSlots('${m==='hb'?'gm':'hb'}')">${m==='hb'?GL('Vai agli slot GM MODE','Go to GM MODE slots'):GL('Vai agli slot HOOP BUILDER','Go to HOOP BUILDER slots')} ›</button></div>`}
  window.scSlots=scSlots;
  const _rdS=render;render=function(){if(ui.screen==='slots'){if(typeof gmIsOn==='function'&&gmIsOn()){try{save()}catch(e){}loadCareer()}document.body.dataset.theme='base';
-   document.getElementById('app').innerHTML=scSlots()+(ui.dlg?dlg():'');return}return _rdS.apply(this,arguments)};
+   document.getElementById('app').innerHTML=(window.thSlotDeco||(h=>h))(scSlots())+(ui.dlg?dlg():'');return}return _rdS.apply(this,arguments)};
  /* the old "new career" paths now go through the slots */
  window.newCareer=function(){openSlots('hb')};
 })();
