@@ -30,10 +30,10 @@ const CHM={twoman:[4,-2],full:[3,-2],media:[2,-4],mentor:[3,-1],rival:[2,0],load
 
 /* roster state */
 function rostInit(){if(!C||!C.pool)return;
- const mig=C.rost&&sp()==='C'&&C.rostV!==26;
+ const mig=C.rost&&sp()==='C'&&C.rostV!==27;
  if(!C.rost||mig){C.rost={};C.chem=C.chem||{};C.tlog=C.tlog||[];TIDS.forEach(x=>{C.rost[x]=cloneP(T0[x][sp()]);if(C.chem[x]==null)C.chem[x]=clamp(Math.round(58+gauss()*8),38,80)})}
  TIDS.forEach(x=>{T[x].H=cloneP(T0[x].H);T[x].C=cloneP(T0[x].C);T[x][sp()]=C.rost[x]});
- if(sp()==='C'&&C.rostV!==26){C.rostV=26;const q={};TIDS.forEach(x=>q[x]=teamQ(x));const m=TIDS.reduce((a,x)=>a+q[x],0)/TIDS.length;
+ if(sp()==='C'&&C.rostV!==27){C.rostV=27;const q={};TIDS.forEach(x=>q[x]=teamQ(x));const m=TIDS.reduce((a,x)=>a+q[x],0)/TIDS.length;
   if(C.str){const b=rosterStr();TIDS.forEach(x=>C.str[x]=clamp(b[x]+gauss()*.02,.22,.8))}try{save()}catch(e){}}}
 /* team strength from the roster: stars weigh more than depth. Teams without a 2026-27 list (Boston) sit at the league average. */
 const RW=[1.7,1.45,1.25,1.05,.9,.75,.6,.5];
