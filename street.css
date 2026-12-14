@@ -469,3 +469,5 @@ body[data-theme=face] .btn.pri,body[data-theme=face] .btn.pri:not(.campGo):not(.
 .pxtag.nmd.d0{background:#ff5a4e33;color:#ff9b92}.pxtag.nmd.d1{background:#ff8a3d33;color:#ffb27a}.pxtag.nmd.d2{background:#ffd23f26;color:#ffd23f}.pxtag.nmd.d3,.pxtag.nmd.d4{background:#38d17a2e;color:#7fe7a8}
 .injh{font:700 12px var(--cond,sans-serif);letter-spacing:.12em;color:var(--mute,#9aa3b5);margin:12px 0 6px}
 .injc .kv small{display:inline}.injg{color:#ff8a78}
+.injsel{width:100%;margin:2px 0 8px;padding:10px 12px;border-radius:12px;background:#141a26;color:#fff;border:2px solid #2c3548;font:600 15px system-ui,sans-serif}
+.injtm{font:700 13px var(--cond,sans-serif);letter-spacing:.08em;color:#ffd23f;margin:10px 0 4px;text-transform:uppercase}
