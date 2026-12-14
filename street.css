@@ -860,3 +860,30 @@ body.bk-gm .gbody>.gnav:first-child{display:none}
 .trate small{font:800 11px system-ui;letter-spacing:.12em;color:#a9b0c2}.trate b{font:800 14px system-ui;color:#fff}
 .tdc .stars.sm{font-size:13px;margin-top:2px}
 .trow .stars.sm{margin-right:2px}
+/* ===== polish round B · pass 1 ===== */
+/* GM screens uppercase their small text: help lines and pick details read better in normal case */
+.thow,.thint,.tchk small,.tpart small,.tdc span,.trow small,.pkr small,.tpk>span,.tleg,.tsec small,.trate b,.sl-hd p,.rwarn span,.tdd small{text-transform:none!important}
+.thd{flex-wrap:wrap}.thd>span{font-size:11px;padding:5px 9px}
+.thd h2{font-size:30px}
+/* pick rows on the team tab: same rhythm as the roster rows above */
+.pkc .pkr{min-height:52px}
+.ghd small{text-transform:none}
+/* ===== pass 2 ===== */
+/* trades live inside the normal GM frame now: no extra indent for the back button */
+.gbody .thd{padding-left:0}
+.ghead span{min-width:0}.ghead small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+/* ===== pass 3 ===== */
+.gbody .thd h2{text-shadow:none;font-family:Impact,var(--disp),sans-serif;letter-spacing:.02em}
+.gbody .thd small{color:var(--tc1,#8f96a8);filter:brightness(1.6)}
+/* trade steps: a thin rule above each numbered step groups it with its content */
+.gbody .tstep{padding-top:14px;border-top:1px solid #ffffff12}
+.gbody .tstep:first-of-type{border-top:0;padding-top:0}
+/* ===== pass 4 ===== */
+/* sim shortcuts: one row of equal secondary buttons under the main play button */
+.glinks{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px!important;margin-top:10px}
+.glinks button{text-decoration:none!important;background:#ffffff0f!important;border:1px solid #ffffff26!important;border-radius:12px;padding:10px 4px!important;font:800 12.5px system-ui!important;letter-spacing:.02em;color:#fff;white-space:nowrap}
+.glinks button:active{background:#ffffff24!important}
+.gtr b{font-size:13.5px!important}
+/* ===== pass 5 ===== */
+.gsub3{display:grid!important;grid-template-columns:1fr 1fr;width:100%!important}
+.gsub3{max-width:none!important;justify-self:stretch}.gsub3 button{width:100%}

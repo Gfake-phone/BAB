@@ -1,5 +1,5 @@
 // Service worker: caches every file on first launch so the game runs offline.
-const V = 'hoopbuilder-v173';
+const V = 'hoopbuilder-v174';
 const FILES = ['./arena3pt/index.html','./arena3pt/three.module.min.js','./arena3pt/addons/loaders/GLTFLoader.js','./arena3pt/addons/utils/SkeletonUtils.js','./arena3pt/player_glb.js','./', './index.html','./street.css','./street/wall.svg','./street/tags.svg','./street/drip.svg','./street/spray.svg','./street/splat.svg','./street/crown.svg','./street/piece_hoop.svg','./street/piece_23.svg','./street/piece_nyc.svg','./street/slap.svg','./street/cardtag.svg','./street/titleblob.svg','./street/grain.svg', './data.js', './cdata.js', './i18n.js', './avatar.js','./tattoo.js','./tattoo2.js','./avatar2.js','./i18n2.js', './mg.js', './mg3d.js','./mg2d.js', './mgpx.js','./mgdef.js', './app.js','./nba26.js', './bab.js', './roster.js', './croster.js','./lfa.js','./mgnew.js','./inj.js','./col2.js','./gm.js','./back.js','./slots.js','./roles.js','./trade.js','./picks.js', './home.js','./awards.js','./league.js','./zones.js','./draftshow.js','./goat.js','./feedback.js','./fluid.js','./role3d.js','./upgrades.js','./colseason.js','./nbaseason.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
