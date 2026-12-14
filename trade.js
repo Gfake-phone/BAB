@@ -12,7 +12,10 @@
   const u=[];if(qa)u.push(mv(qa,A,B));if(qb)u.push(mv(qb,B,A));const a1=[gmQ(me),gmQ(x)];u.reverse().forEach(f=>f());C.gm.rot=rot;
   return{me:[b0[0],a1[0]],x:[b0[1],a1[1]]}}
  /* what a package is worth: the best piece counts most, extra pieces less and less */
- const V=vs=>vs.slice().sort((a,b)=>b-a).reduce((s,v,i)=>s+v*[1,.45,.25,.15,.1,.1][i],0);
+ /* stars: half-star steps, drawn as a filled overlay */
+ window.starsH=(v,cls)=>{const s=Math.max(.5,Math.min(5,Math.round(v*2)/2));return`<span class="stars${cls?' '+cls:''}" style="--v:${s/5*100}%" aria-label="${s} / 5">★★★★★</span>`};
+ const valStars=v=>1+(v-62)/(92-62)*4;
+ const V=vs=>vs.slice().sort((a,b)=>b-a).reduce((s,v,i)=>s+(i?[0,.5,.3,.2,.15,.1][i]*Math.max(0,v-62):v),0);
  const prOf=(tr,p)=>tr.pp&&tr.pp[p.id]!=null?tr.pp[p.id]:p.p;
  const valsA=(tr,qa)=>(qa?[gmVal(qa)]:[]).concat((tr.pa||[]).map(pkGet).filter(Boolean).map(p=>pkVal(p,prOf(tr,p))));
  const valsB=(qb,pb)=>(qb?[gmVal(qb)]:[]).concat(pb.map(pkGet).filter(Boolean).map(p=>pkVal(p)));
@@ -40,7 +43,7 @@
  window.gtrSide=function(s){ui.gtr.side=s;render()};
  window.gtrClear=function(){ui.gtr={x:ui.gtr.x,a:null,b:null,side:'a',pa:[],pb:[],pp:{}};ui.gmsg=null;render()};
  const chips=(x,l,k,tr)=>l.length?`<div class="tpks">${l.map(p=>`<div class="tpk"><i class="pkb r${p.r}"><b>${String(pkYear(p.y)).slice(2)}</b><small>${p.r===1?'1°':'2°'}</small></i><span>${pkName(p)}${p.o!==x?' · '+p.o:''}${k==='b'&&p.p?' · '+pkProtTxt(p.p):''}</span>${k==='a'&&!p.p?`<select onchange="gtrProt('${p.id}',this.value)">${PK_PROT.map(v=>`<option value="${v}"${prOf(tr,p)===v?' selected':''}>${v?GL('Prot. top '+v,'Top-'+v+' prot.'):GL('Senza protezione','Unprotected')}</option>`).join('')}</select>`:k==='a'&&p.p?`<span class="tpp">${pkProtTxt(p.p)}</span>`:''}<button onclick="gtrPk('${k}','${p.id}')">✕</button></div>`).join('')}</div>`:'';
- const card=(x,q,lab,k,l,tr)=>`<div class="tcol">${q?`<div class="tdc" style="--c1:${T[x].c1}"><small>${lab}</small>${gmJer(x,q.num)}<b>${esc(gmLast(q.n).toUpperCase())}</b><span>${esc(roleTxt(q))} · ${faAge(q)} ${GL('anni','yrs')}</span><span>${money(+q.s||0)} · ${q.y}${GL('a','y')}</span><em>${faO(q)}</em><button onclick="gtrPick('${k}',${nm(q.n)})" aria-label="${GL('Togli','Remove')}">✕</button></div>`
+ const card=(x,q,lab,k,l,tr)=>`<div class="tcol">${q?`<div class="tdc" style="--c1:${T[x].c1}"><small>${lab}</small>${gmJer(x,q.num)}<b>${esc(gmLast(q.n).toUpperCase())}</b><span>${esc(roleTxt(q))} · ${faAge(q)} ${GL('anni','yrs')}</span><span>${money(+q.s||0)} · ${q.y}${GL('a','y')}</span>${starsH(valStars(gmVal(q)),'sm')}<em>${faO(q)}</em><button onclick="gtrPick('${k}',${nm(q.n)})" aria-label="${GL('Togli','Remove')}">✕</button></div>`
   :`<button class="tdc empty${l.length?' slim':''}${(ui.gtr.side||'a')===k?' on':''}" onclick="gtrSide('${k}')"><small>${lab}</small><i>＋</i><span>${k==='a'?GL('Un tuo giocatore e/o pick','Your player and/or picks'):GL('Un loro giocatore e/o pick','Their player and/or picks')}</span></button>`}${chips(x,l,k,tr)}</div>`;
  const delta=(v,lab)=>{const d=Math.round(v[1])-Math.round(v[0]);return`<div class="tdd"><small>${lab}</small><b>${Math.round(v[0])} → ${Math.round(v[1])}</b><em class="${d>0?'up':d<0?'dn':''}">${d>0?'+'+d:d===0?'=':d}</em></div>`};
  scGmTrade=function(){const g=C.gm,me=g.team,gs=C.gs,open=gs.stage!=='reg'||gs.day<gs.dl;try{pkInit()}catch(e){}
@@ -58,6 +61,8 @@
     <div class="${aOK?'y':'n'}"><i>${aOK?'✓':'✕'}</i><span><b>${GL(`Il GM di ${gmCity(x)}`,`${gmCity(x)}'s GM`)}</b><small>${aOK?GL('Accetterebbe','Would accept'):gap>6?GL('Rifiuta: vuole molto di più','Says no: wants much more'):GL('Rifiuta per poco: aggiungi una pick o togli una protezione','Close: add a pick or drop a protection')}</small></span></div>
     <div class="${open?'y':'n'}"><i>${open?'✓':'✕'}</i><span><b>Deadline</b><small>${open?GL('Si può ancora scambiare','Trading is still open'):GL('Riapre in estate','Reopens in the summer')}</small></span></div></div>
     ${s?`<div class="tdds">${delta(s.me,gmCity(me))}${delta(s.x,gmCity(x))}</div>`:''}`;
+   {const dm=s?s.me[1]-s.me[0]:0,dx=s?s.x[1]-s.x[0]:0,mine=3+(V(vb)-V(va))/3+dm*.5,their=3+(V(va)-V(vb))/3+dx*.5,lab=v=>v>=4.5?GL('Colpo!','Steal!'):v>=3.5?GL('Buon affare','Good deal'):v>=2.5?GL('Equo','Fair'):v>=1.5?GL('Ci perdi','You lose out'):GL('Pessimo','Bad');
+    verdict=`<div class="trate"><div><small>${GL('PER TE','FOR YOU')}</small>${starsH(mine)}<b>${lab(mine)}</b></div><div><small>${GL('PER','FOR')} ${esc(gmCity(x).toUpperCase())}</small>${starsH(their)}<b>${lab(their)}</b></div></div>`+verdict}
    cta=`<button class="gcta${ok?'':' off'}" ${ok?`onclick="gmTrade2()"`:'disabled'}>${ok?GL('PROPONI SCAMBIO','PROPOSE TRADE')+' ⇄':GL('SCAMBIO NON POSSIBILE','TRADE NOT POSSIBLE')}</button>`}
   else cta=`<p class="thint">${!hasA?GL('Ora tocca un tuo giocatore o una tua pick qui sotto.','Now tap one of your players or picks below.'):GL(`Ora tocca un giocatore o una pick di ${gmCity(x)}. Quelli col segno verde accetterebbero.`,`Now tap a ${gmCity(x)} player or pick. Green-marked ones would say yes.`)}</p>`;
   const deal=`<div class="tstep"><b>2</b>${GL('Lo scambio','The deal')}${hasA||hasB?`<button onclick="gtrClear()">${GL('Azzera','Clear')}</button>`:''}</div>
@@ -66,10 +71,10 @@
   const mk=(okk)=>`<i class="tmk ${okk?'y':'n'}">${okk?'✓':'✕'}</i>`;
   const list=faAllQ(lx).filter(q=>!q.tw).sort((a,b)=>faO(b)-faO(a)).map(q=>{let mark='';
    if(side==='b'&&va.length){const okk=accV(va,valsB(q,tr.pb))&&capS(me,qa,x,q)&&rosterOK(me,x,qa,q);mark=mk(okk)}
-   return`<button class="trow${sel===q.n?' sel':''}${q.inj>0?' inj':''}" onclick="gtrPick('${side}',${nm(q.n)})">${gmJer(lx,q.num)}<span><b>${esc(gmLast(q.n).toUpperCase())}</b><small>${esc(roleTxt(q))} · ${faAge(q)} ${GL('anni','yrs')} · ${money(+q.s||0)} · ${q.y}${GL('a','y')}${q.inj>0?' · '+GL('infortunato','injured'):''}</small></span>${mark}<em>${faO(q)}</em></button>`}).join('');
+   return`<button class="trow${sel===q.n?' sel':''}${q.inj>0?' inj':''}" onclick="gtrPick('${side}',${nm(q.n)})">${gmJer(lx,q.num)}<span><b>${esc(gmLast(q.n).toUpperCase())}</b><small>${esc(roleTxt(q))} · ${faAge(q)} ${GL('anni','yrs')} · ${money(+q.s||0)} · ${q.y}${GL('a','y')}${q.inj>0?' · '+GL('infortunato','injured'):''}</small></span>${mark}${starsH(valStars(gmVal(q)),'sm')}<em>${faO(q)}</em></button>`}).join('');
   const plist=pkOwned(lx).map(p=>{const on=(side==='a'?tr.pa:tr.pb).includes(p.id);let mark='';
    if(side==='b'&&va.length&&!on)mark=mk(accV(va,valsB(qb,tr.pb.concat([p.id])))&&capS(me,qa,x,qb));
-   return pkRow(p,lx,{sel:on,on:`gtrPk('${side}','${p.id}')`,mark})}).join('');
+   return pkRow(p,lx,{sel:on,on:`gtrPk('${side}','${p.id}')`,mark,tail:starsH(valStars(pkVal(p,side==='a'?prOf(tr,p):p.p)),'sm')})}).join('');
   const tabs=`<div class="tstep"><b>3</b>${GL('Scegli giocatori e pick','Pick players and picks')}</div><div class="ttabs"><button class="${side==='a'?'on':''}" style="--c1:${T[me].c1}" onclick="gtrSide('a')">${GL('COSA DAI','YOU GIVE')}<small>${esc(gmCity(me))}${hasA?' · ✓':''}</small></button><button class="${side==='b'?'on':''}" style="--c1:${T[x].c1}" onclick="gtrSide('b')">${GL('COSA RICEVI','YOU GET')}<small>${esc(gmCity(x))}${hasB?' · ✓':''}</small></button></div>
    ${side==='b'&&va.length?`<p class="tleg"><i class="tmk y">✓</i> ${GL('accetterebbe','would accept')} <i class="tmk n">✕</i> ${GL('rifiuterebbe o non valido','no, or not valid')}</p>`:''}
    <div class="tsec">${GL('GIOCATORI','PLAYERS')}</div><div class="tlist">${list}</div>

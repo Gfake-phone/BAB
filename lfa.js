@@ -61,7 +61,11 @@ function faDeal(o,tw){if(tw)return{s:0,y:1,tw:1};
  const s=Math.min(.35*164.961,o>=88?38+(o-88)*2.5:o>=84?24+(o-84)*3.5:o>=80?12+(o-80)*3:o>=76?5+(o-76)*2.4:o>=72?2.8+(o-72)*.6:o>=68?1.6+(o-68)*.25:1.4)*capK();
  return{s:Math.round(s*100)/100,y:o>=80?ri(2,4):o>=75?ri(1,3):ri(1,2),tw:0}}
 function faInit(){if(!faOn())return;if(!C.lfa||C.lfaV!==C.rostV){C.lfa=faParse(NBA26_FA);C.lfaV=C.rostV;C.falog=[];C.lprosp=null}
- if(!C.lprosp){C.lprosp=[];for(let i=0;i<24;i++)C.lprosp.push(faProspect())}}
+ if(!C.lprosp){C.lprosp=[];for(let i=0;i<LP_N;i++)C.lprosp.push(faProspect())}
+ /* older saves had a small college pool: grow it to full draft classes */
+ while(C.lprosp.length<LP_N)C.lprosp.push(faProspect())}
+/* college pool sized so that each summer about 58-60 players enter the draft (two full rounds) */
+const LP_N=150,LP_CLASS=()=>ri(56,60);
 const _riLF=rostInit;rostInit=function(){const r=_riLF.apply(this,arguments);try{faInit()}catch(e){}return r};
 const faAllQ=x=>{const R_=T[x][sp()];return R_.E.concat(R_.L)};
 const faStd=x=>faAllQ(x).filter(q=>!q.tw).length,faTwN=x=>faAllQ(x).filter(q=>q.tw).length;
@@ -81,13 +85,19 @@ function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
  TIDS.forEach(x=>faAllQ(x).forEach(dev));C.lfa.forEach(dev);
  /* 0c) college: a year older and better; the finished class enters the draft */
  const grads=[];C.lprosp=C.lprosp.filter(q=>{if(q.nw){delete q.nw;return true}q.a++;q.cy--;const o=faO(q);if(o<q.pot)faSetO(q,Math.min(q.pot,o+ri(1,4)));if(q.cy<=0){grads.push(q);return false}return true});
- while(C.lprosp.length<18)C.lprosp.push(faProspect());
+ /* early entrants fill the class up to two full rounds: the best underclassmen declare */
+ const want=LP_CLASS();if(grads.length<want){const early=C.lprosp.filter(q=>!q.nw).sort((a,b)=>(faO(b)+b.pot*.5)-(faO(a)+a.pot*.5)).slice(0,want-grads.length);early.forEach(q=>{C.lprosp.splice(C.lprosp.indexOf(q),1);grads.push(q)})}
+ while(C.lprosp.length<LP_N)C.lprosp.push(faProspect());
  /* draft order and pick owners (traded picks, protections) come from picks.js when it is loaded */
  const ord0=typeof draftOrd==='function'?draftOrd():TIDS.slice().sort((a,b)=>(C.str[a]||.5)-(C.str[b]||.5)),slots=typeof pkSlots==='function'?pkSlots(ord0,si,log):ord0.map((x,i)=>({w:x,o:x,n:i+1}));
  if(grads.length){grads.sort((a,b)=>(faO(b)+b.pot*.5)-(faO(a)+a.pot*.5));const ord=slots;let pk=0,num=0;const drafted=[];
-  grads.forEach(q=>{delete q.cy;let done=false;for(let k=0;k<ord.length&&!done;k++){const sl=ord[pk%ord.length],x=sl.w;pk++;const p=sl.n,cap=x===me?14:15;
+  grads.forEach(q=>{delete q.cy;let done=false;for(let k=0;k<ord.length&&!done&&pk<ord.length;k++){const sl=ord[pk%ord.length],x=sl.w;pk++;const p=sl.n,cap=x===me?14:15;
     /* every team uses its pick: if the roster is full, the least useful standard contract is cut */
-    if(faStd(x)>=cap){const w=faWorst(x,q,drafted);if(w){faRemove(x,w);w.tw=0;C.lfa.push(w);log.push({si,t:x,n:w.n,o:faO(w),k:'rel',a:w.a})}}
+    if(faStd(x)>=cap){const w=faWorst(x,q,drafted);
+     /* 2nd round: the least useful player is cut, and that can be the rookie himself (his rights go to free agency) */
+     const rv=faO(q)+Math.max(0,(q.pot||0)-faO(q))*.5,wv=w?faO(w)+(faAge(w)<=25&&w.pot?Math.max(0,w.pot-faO(w))*.5:0)-(faAge(w)>=32?(faAge(w)-31)*.8:0):-1;
+     if(p>30&&w&&rv<wv){Object.assign(q,faRookie(p));C.lfa.push(q);done=true;num++;log.push({si,t:x,n:q.n,o:faO(q),k:'dr',p,a:q.a,via:sl.o!==x?sl.o:undefined});log.push({si,t:x,n:q.n,o:faO(q),k:'rel',a:q.a});continue}
+     if(w){faRemove(x,w);w.tw=0;C.lfa.push(w);log.push({si,t:x,n:w.n,o:faO(w),k:'rel',a:w.a})}}
     if(faStd(x)<cap){faAdd(x,q,faRookie(p));drafted.push(q);done=true;num++;log.push({si,t:x,n:q.n,o:faO(q),k:'dr',p,a:q.a,y:q.y,s:q.s,via:sl.o!==x?sl.o:undefined})}}
    if(!done){C.lfa.push(q);log.push({si,t:'FA',n:q.n,o:faO(q),k:'und',a:q.a})}})}
  if(typeof pkAfterDraft==='function')pkAfterDraft(si,log);

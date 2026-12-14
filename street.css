@@ -852,3 +852,11 @@ body.bk-gm .gbody>.gnav:first-child{display:none}
 .tpk .tpp{order:5;width:100%;font:600 11px system-ui;color:#ffb347}
 .tpk>button{width:22px;height:22px;border-radius:50%;border:0;background:#0006;color:#fff;font:700 11px system-ui}
 .pkl{margin:4px 0;color:#d6dae3}
+/* ===== trade stars ===== */
+.stars{font-size:22px;letter-spacing:2px;line-height:1;background:linear-gradient(90deg,#ffd23f var(--v),#ffffff2e var(--v));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap}
+.stars.sm{font-size:11px;letter-spacing:0;flex:none}
+.trate{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 4px}
+.trate>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;background:linear-gradient(180deg,#ffd23f14,#ffffff06);border:1px solid #ffd23f33}
+.trate small{font:800 11px system-ui;letter-spacing:.12em;color:#a9b0c2}.trate b{font:800 14px system-ui;color:#fff}
+.tdc .stars.sm{font-size:13px;margin-top:2px}
+.trow .stars.sm{margin-right:2px}

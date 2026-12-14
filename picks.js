@@ -25,8 +25,8 @@ function GLp(a,b){return typeof GL==='function'?GL(a,b):(P.lang==='it'?a:b)}
 const pkName=p=>`${pkYear(p.y)} · ${p.r===1?GLp('1° giro','1st rd'):GLp('2° giro','2nd rd')}`;
 /* value on the same scale as gmVal(player) */
 function pkVal(p,prot){const pr=prot!=null?prot:p.p,n=pkProjN(p),yrs=Math.max(0,p.y-C.si);
- if(p.r===2)return 56-(n-31)*.2-yrs*.5;
- const base=84-(n-1)*.55,mean=75;let v=mean+(base-mean)*Math.pow(.62,yrs)-yrs*.6;
+ if(p.r===2)return 60-(n-31)*.12-yrs*.4;
+ const base=82-(n-1)*.5,mean=71;let v=mean+(base-mean)*Math.pow(.62,yrs)-yrs*.6;
  if(pr){if(n<=pr&&yrs===0)v=Math.min(v,66);else v-=pr/14*(yrs?2.5:1.5)}return v}
 /* slot owners for one draft: 30 first-round + 30 second-round, protections applied */
 function pkSlots(ord,si,log){if(!pkOn())return ord.map((x,i)=>({w:x,o:x,n:i+1}));pkInit();const out=[];
@@ -61,7 +61,8 @@ function pkCard(x,title){const own=pkOwned(x),owed=pkOwed(x);return`<div class="
  const _rd=render;render=function(){try{if(C&&pkOn()&&!C.picks)pkInit()}catch(e){}return _rd.apply(this,arguments)};
  /* GM: picks in the team tab, draft news after the offseason */
  if(typeof gmTabTeam==='function'){const _t=gmTabTeam;gmTabTeam=function(){const h=_t.apply(this,arguments);try{pkInit();return h+`<div class="ghd">${GLp('PICK DEL DRAFT','DRAFT PICKS')}<small>${GLp('scambiabili','tradable')}</small></div>`+pkCard(C.gm.team,'')}catch(e){console.error(e);return h}}}
- if(typeof gmOffseason==='function'){const _o=gmOffseason;gmOffseason=function(){const si=C.si,r=_o.apply(this,arguments);try{const me=C.gm.team;(C.falog||[]).filter(e=>e.si===si&&e.k==='dr'&&e.t===me).forEach(e=>gmNews(GLp(`🎓 Draft ${pkYear(si)}: con la pick #${e.p}${e.via?' (via '+e.via+')':''} scegli ${e.n}`,`🎓 ${pkYear(si)} draft: with pick #${e.p}${e.via?' (via '+e.via+')':''} you take ${e.n}`)));
+ if(typeof gmOffseason==='function'){const _o=gmOffseason;gmOffseason=function(){const si=C.si,r=_o.apply(this,arguments);try{const me=C.gm.team;{const top=(C.falog||[]).filter(e=>e.si===si&&e.k==='dr').sort((a,b)=>a.p-b.p).slice(0,3);if(top.length)gmNews(GLp(`🎓 Draft ${pkYear(si)}: `,`🎓 ${pkYear(si)} draft: `)+top.map(e=>`#${e.p} ${e.n} (${e.t})`).join(' · '))}
+   (C.falog||[]).filter(e=>e.si===si&&e.k==='dr'&&e.t===me).forEach(e=>gmNews(GLp(`🎓 Draft ${pkYear(si)}: con la pick #${e.p}${e.via?' (via '+e.via+')':''} scegli ${e.n}`,`🎓 ${pkYear(si)} draft: with pick #${e.p}${e.via?' (via '+e.via+')':''} you take ${e.n}`)));
    (C.pklog||[]).filter(e=>e.si===si&&(e.a===me||e.b===me)&&!/^🔁/.test(e.txt)).forEach(e=>gmNews(e.txt));save()}catch(e){console.error(e)}return r}}
  /* Hoop Builder: the team you land on at the draft is the one that owns that pick */
  if(typeof doDraft==='function'){const _d=doDraft;doDraft=function(){const r=_d.apply(this,arguments);try{if(pkOn()&&C.draft&&C.draft.k<=60){pkInit();const k=C.draft.k,rd=k<=30?1:2,orig=C.draft.t,y=Math.min(...C.picks.map(p=>p.y)),pk=C.picks.find(p=>p.y===y&&p.r===rd&&p.o===orig);
