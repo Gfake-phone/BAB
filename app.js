@@ -313,7 +313,7 @@ function pendCard(p){return p.t==='ev'?evCard(p):p.t==='cup'?cupCard():p.t==='as
 
 /* ---------- All-Star weekend ---------- */
 function asbStart(){const S=C.S,rt=rates(myRole(),C.cur),st=agg(S.L,rt),sc=score(st,S.w/Math.max(1,S.g),25);
- S.asb={sel:S.inj===0&&st.gp>=20&&sc>48+gauss()*3,st:'pick',q:[],aw:[],dp:0};S.pend={t:'asb'}}
+ S.asb={sel:S.inj===0&&st.gp>=20&&sc>51+gauss()*3,st:'pick',q:[],aw:[],dp:0};S.pend={t:'asb'}}
 function asbPick(ch){const A=C.S.asb;if(A.st!=='pick')return;A.ch=ch;A.q=[];if(ch==='both'||ch==='tp')A.q.push('tp');if(ch==='both'||ch==='dk')A.q.push('dk');if(A.sel)A.q.push('asg');asbNext()}
 function asbNext(){const A=C.S.asb,x=A.q.shift();if(!x){A.st='done';save();render();return}
  if(x==='tp'){A.st='tp';A.tp={r:1,ph:'shoot',ent:[{n:C.name,me:1}].concat(rivals(7,'tp').map(n=>({n,me:0})))};save();render()}
@@ -374,10 +374,17 @@ function asbCard(){const A=C.S.asb;let h=`<section class="card alert asb"><div c
  return h+'</section>'}
 
 /* end of season */
-function calcTier(h){const a=h.aw,lg=legacy(),n=C.hist.filter(z=>z.k==='nba').length,top=a.some(z=>['mvp','allNba1'].includes(z)),mvps=C.aw.mvp||0;let x=0;
- if(a.includes('allStar')||h.ovr>=80||h.ppg>=22)x=1;
- if(lg>=30&&(top||a.includes('allNba2')||(h.ovr>=88&&h.ppg>=26)))x=2;
- if(n>=8&&((x>=1&&lg>=110)||(x===2&&mvps>=2&&lg>=75)))x=3;return x}
+function calcTier(h){const a=h.aw,lg=legacy(),N=C.hist.filter(z=>z.k==='nba'),n=N.length,prev=C.tier||0,mvps=C.aw.mvp||0,
+  hs=N.includes(h)?N:N.concat([h]),cnt=k=>hs.reduce((s,z)=>s+((z.aw||[]).filter(x=>x===k).length),0),
+  allNba=cnt('allNba1')+cnt('allNba2'),allStars=cnt('allStar'),top=a.includes('mvp')||a.includes('allNba1');let x=0;
+ /* Star: an All-Star season at a high level, or elite numbers; once a star you keep it with a slightly lower bar */
+ if((a.includes('allStar')&&h.ovr>=81)||(h.ovr>=86&&h.ppg>=22)||(prev>=1&&h.ovr>=80&&(a.includes('allStar')||h.ppg>=19)))x=1;
+ /* Superstar: must already be a star, elite overall, a top-5 season, and a track record of All-NBA honours */
+ if(x>=1&&prev>=1&&h.ovr>=88&&lg>=55&&allStars>=2&&(top||(a.includes('allNba2')&&h.ppg>=26))&&allNba>=2)x=2;
+ else if(x>=1&&prev>=2&&h.ovr>=86&&(top||a.includes('allNba2')||a.includes('allNba3')))x=2;
+ /* Hall of Fame: long, decorated career */
+ if(n>=10&&((x>=1&&lg>=140&&allStars>=6)||(x===2&&mvps>=2&&lg>=100)))x=3;else if(prev===3&&x>=1)x=3;
+ return x}
 function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(myRole(),C.cur),P_=S.post;
  const st=agg(S.L,rt),po=P_&&P_.PL.length?agg(P_.PL,rt):null,wp=S.w/S.n,aw=[];let dp=0;
  const vals={ppg:st.ppg,rpg:st.rpg,apg:st.apg,w:S.w},goals=S.goals.map((g,i)=>[g[0],g[1],vals[g[0]],vals[g[0]]>=g[1],goalLv(S,i)]),met=goals.filter(g=>g[3]).length;dp+=goalDp(S,goals.map(g=>g[3]));
@@ -392,8 +399,8 @@ function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(myRole(),C.c
  else{const sc=score(st,wp,25),gp=st.gp,prev=[...C.hist].reverse().find(h=>h.k==='nba'),rookie=!prev;
   if(P_.champ)aw.push('nbaChamp');if(P_.champ&&R()<(o>=84?.85:o>=76?.45:.15))aw.push('fmvp');
   if(gp>=65&&wp>.55&&sc>70+Math.min(C.aw.mvp||0,8)*1.4+gauss()*4)aw.push('mvp');
-  const an=sc+gauss()*1.5;if(gp>=65){if(an>62)aw.push('allNba1');else if(an>57)aw.push('allNba2');else if(an>53)aw.push('allNba3')}
-  if(S.asb?S.asb.sel:(gp>=45&&sc>48+gauss()*3))aw.push('allStar');
+  const an=sc+gauss()*1.5;if(gp>=65){if(an>64)aw.push('allNba1');else if(an>59)aw.push('allNba2');else if(an>55)aw.push('allNba3')}
+  if(S.asb?S.asb.sel:(gp>=45&&sc>51+gauss()*3))aw.push('allStar');
   if(S.cup&&S.cup.st==='champ'){aw.push('cup');dp++;if(S.cup.mvp)aw.push('cupMvp')}
   if(S.asb&&S.asb.aw){S.asb.aw.forEach(a=>aw.push(a));dp+=S.asb.dp||0}if(rookie&&sc>36+gauss()*4)aw.push('roy');if(rookie&&gp>=40){const rs=sc+gauss()*2.5;if(aw.includes('roy')||rs>28)aw.push('allRook1');else if(rs>21)aw.push('allRook2')}
   const ds=st.spg*3+st.bpg*3+st.rpg*.3+defR(C.pos,C.cur)*1.2;if(gp>=65&&ds>24+gauss()*2)aw.push('dpoy');

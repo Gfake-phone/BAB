@@ -64,7 +64,7 @@ render();
 /* ---------- depth chart: you only start if you are among the best at your position on your team ---------- */
 function myDepth(S){let list=null,mo;
  try{if(S.k==='col'&&CP[S.team]){const pl=CP[S.team][sp()];const all=pl.E.map(p=>({o:ovr('E',p.r),pos:'E'})).concat(pl.L.map(p=>({o:ovr('L',p.r),pos:'L'}))).sort((a,b)=>b.o-a.o).slice(0,9);list=all.filter(p=>p.pos===C.pos).map(p=>p.o);mo=oC()}
-  else if(S.k==='nba'&&T[S.team]){const pl=T[S.team][sp()];mo=oCv();const all=pl.E.map(q=>Object.assign(q,{g:q.g||'E'})).concat(pl.L.map(q=>Object.assign(q,{g:q.g||'L'})));const asg=typeof nbaAssign==='function'?nbaAssign(all,{o:mo,g:C.pos}):new Map(all.map(q=>[q,q.g]));list=all.filter(q=>asg.get(q)===C.pos).map(p=>ovr(C.pos,p.r))}}catch(e){}
+  else if(S.k==='nba'&&T[S.team]){const pl=T[S.team][sp()];mo=oCv();const all=typeof nbaAll==='function'?nbaAll(S.team,1):pl.E.concat(pl.L);const asg=typeof nbaAssign==='function'?nbaAssign(all,{o:mo,g:C.pos}):new Map(all.map(q=>[q,q.g]));list=all.filter(q=>asg.get(q)===C.pos).map(p=>ovr(C.pos,p.r))}}catch(e){}
  if(!list)return null;const slots=C.pos==='E'?3:2;return{rank:list.filter(o=>o>mo+.5).length,slots}}
 function applyDepth(S,fresh){const d=myDepth(S);if(!d)return;const was=S.starter;
  let st=d.rank<d.slots;if(S.k==='nba'&&C.nba&&C.nba.c&&C.nba.c.st)st=true;S.starter=st;S.depth=d.rank;

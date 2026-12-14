@@ -139,23 +139,22 @@ function streetSVG(){
 function hmIntro(){
  const hm=document.querySelector('.hm'),sv=hm&&hm.querySelector('.hm-art');if(!hm||!sv)return;
  if(document.body.classList.contains('noanim')||window.__hmIntro)return;window.__hmIntro=1;
- hm.classList.add('intro');const T0=performance.now(),E=t=>1-Math.pow(1-t,3);
- const gcr=sv.querySelector('#gcr'),ball=sv.querySelector('.bb'),pow=sv.querySelector('.pow'),net=sv.querySelector('.net');
- if(gcr)gcr.setAttribute('width','0');
+ // hide everything, wait two frames so layout/raster are done, then start all CSS + JS on the same frame
+ hm.classList.add('introPre');let T0=0;const E=t=>1-Math.pow(1-t,3);
+ const ball=sv.querySelector('.bb'),pow=sv.querySelector('.pow'),net=sv.querySelector('.net');
  // ball path (scene coords): in from bottom-left, arc into the rim, drop through the net, two bounces to its spot
  const H=[114,156],q=(a,b,c,t)=>(1-t)*(1-t)*a+2*(1-t)*t*b+t*t*c;
  const seg=[[0,.48,t=>[q(-24,128,180,t),q(236,52,131,t)]],[.48,.60,t=>[180,131+46*t*t]],[.60,.80,t=>[180+(150-180)*t,177-34*Math.sin(Math.PI*t)]],[.80,1,t=>[150+(H[0]-150)*t,177+(H[1]-177)*t-18*Math.sin(Math.PI*t)]]];
  let swished=0;
- function f(now){const el=(now-T0)/1000;if(!document.body.contains(sv))return;
-  if(gcr){const k=Math.min(1,Math.max(0,(el-.7)/.6));gcr.setAttribute('width',(200*E(k)).toFixed(1))}
+ function f(now){if(!T0){T0=now;hm.classList.add('intro');hm.classList.remove('introPre')}const el=(now-T0)/1000;if(!document.body.contains(sv))return;
   const bt=(el-.85)/1.05;
   if(bt>=.6&&!sv.__loop){if(ball)ball.style.display='none';hoopLoop(sv,true)}
   if(ball&&!sv.__loop){if(bt<0)ball.style.opacity='0';else if(bt<1){ball.style.opacity='1';const sg=seg.find(x=>bt>=x[0]&&bt<=x[1]),[x,y]=sg[2]((bt-sg[0])/(sg[1]-sg[0]));ball.setAttribute('transform',`translate(${(x-H[0]).toFixed(1)} ${(y-H[1]).toFixed(1)}) rotate(${(bt*540).toFixed(0)} ${H[0]} ${H[1]})`)}
    else{ball.removeAttribute('transform');ball.style.opacity=''}}
   if(!swished&&bt>=.5){swished=1;pow&&pow.classList.add('go');net&&net.classList.add('go');try{if(SND.ctx&&SND.ctx.state==='running')snd('swish')}catch(e){}}
   if(el<2.2)requestAnimationFrame(f);else hm.classList.remove('intro'),hm.classList.add('introDone')}
- requestAnimationFrame(f)}
-(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);if(ui.screen==='home'&&!ui.sets)setTimeout(()=>{hmIntro();const sv=document.querySelector('.hm-art');if(sv&&!sv.__loop&&!document.querySelector('.hm.intro')){const b=sv.querySelector('.bb');if(b)b.style.display='none';hoopLoop(sv,false)}},0);return o}})();
+ requestAnimationFrame(()=>requestAnimationFrame(f))}
+(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);if(ui.screen==='home'&&!ui.sets)setTimeout(()=>{hmIntro();const sv=document.querySelector('.hm-art');if(sv&&!sv.__loop&&!document.querySelector('.hm.intro,.hm.introPre')){const b=sv.querySelector('.bb');if(b)b.style.display='none';hoopLoop(sv,false)}},0);return o}})();
 
 /* ---- 2D street baller on the home scene: dribbles to a spot, shoots, chases the ball, repeats ---- */
 function hoopLoop(sv,fromIntro){
