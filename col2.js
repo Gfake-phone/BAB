@@ -58,15 +58,20 @@ function lvTick(now){if(!document.getElementById('lv'))return;const dt=LV.last?M
   if(LV.t>=2400){while(LV.i<LV.ev.length){const e=LV.ev[LV.i++];e.side?LV.b+=e.p:LV.a+=e.p;e.sc=e.side?LV.b:LV.a;LV.log.unshift(e)}LV.done=true;ch=1;try{snd&&snd(LV.r.win?'cheer':'groan',.7)}catch(e){}}
   if(ch&&!LV.done)try{snd&&snd('bounce',.25)}catch(e){}lvDraw(true)}
  LV.raf=requestAnimationFrame(lvTick)}
-function lvSet(sp){if(sp==='skip'){LV.t=2399.9;LV.sp=99999}else LV.sp=sp;lvDraw()}
+function lvFinish(){LV.t=2400;while(LV.i<LV.ev.length){const e=LV.ev[LV.i++];e.side?LV.b+=e.p:LV.a+=e.p;e.sc=e.side?LV.b:LV.a;LV.log.unshift(e)}if(!LV.done){LV.done=true;try{snd&&snd(LV.r.win?'cheer':'groan',.7)}catch(e){}}}
+/* skip ends the game at once; speed buttons only change the speed */
+function lvSet(sp){if(sp==='skip'){lvFinish()}else LV.sp=sp;lvDraw()}
 function lvClose(){cancelAnimationFrame(LV.raf);const e=document.getElementById('lv');if(e)e.remove();document.body.classList.remove('lvon');render()}
 function lvClock(){const tt=LV.t,h=tt<1200?1:2,rem=LV.done?0:(h===1?1200-tt:2400-tt),m=Math.floor(rem/60),s=Math.floor(rem%60);return LV.done?t('lvFin'):`${t('lvH',{h})} · ${m}:${String(s).padStart(2,'0')}`}
-function lvDraw(fast){const e=document.getElementById('lv');if(!e)return;const S=C.S,r=LV.r,me=S.team,op=r.o,P_=S.post,isConf=r.lv==='conf',it=P.lang==='it';
+function lvDraw(fast){const e=document.getElementById('lv');if(!e)return;
+ if(fast&&!LV.done&&e.querySelector('.lvctl')){const tmp=document.createElement('div');tmp.innerHTML=lvHTML();['.lvbox','.lvpl'].forEach(q=>{const a=e.querySelector(q),b=tmp.querySelector(q);if(a&&b&&a.innerHTML!==b.innerHTML)a.innerHTML=b.innerHTML});return}
+ e.innerHTML=lvHTML()}
+function lvHTML(){const S=C.S,r=LV.r,me=S.team,op=r.o,P_=S.post,isConf=r.lv==='conf',it=P.lang==='it';
  const title=(typeof rName==='function'?rName(r,'col'):'')||'',kick=isConf?(it?'TORNEO ':'')+(COL[me]?COL[me].cf:'')+(it?'':' TOURNAMENT'):'NCAA',seedMe=isConf?'':(P_.seed||''),seedOp=isConf?'':Math.max(1,17-(P_.seed||8));
  const nm=x=>esc(x),cr=x=>typeof crest==='function'?crest(x,40):'';const lead=LV.a>LV.b?0:LV.b>LV.a?1:-1;
  const plays=LV.log.slice(0,5).map(ev=>{const who=ev.side?op:me,n=ev.me?C.name.split(' ').slice(-1)[0]+' ('+t('lvYou')+')':who;return`<div class="lvp ${ev.side?'th':'us'}"><b>${ev.sc}</b><span>${esc(t(ev.p===3?'lv3':ev.p===2?'lv2':'lv1',{n}))}</span></div>`}).join('');
- const btn=(lab,sp)=>`<button class="${LV.sp===sp&&!LV.done?'on':''}" onclick="lvSet(${typeof sp==='string'?`'${sp}'`:sp})">${lab}</button>`;
- e.innerHTML=`<div class="lvin"><div class="lvk">${esc(kick)} · ${esc(title)}</div><div class="lvbox"><div class="lvtop"><span>${t('lvNeutral')}</span>${LV.done?`<b class="fin">${t('lvFin')}</b>`:`<b class="live">● ${t('lvT')}</b>`}</div>
+ const btn=(lab,sp)=>`<button type="button" class="${LV.sp===sp&&!LV.done?'on':''}" onclick="lvSet(${typeof sp==='string'?`'${sp}'`:sp})">${lab}</button>`;
+ return`<div class="lvin"><div class="lvk">${esc(kick)} · ${esc(title)}</div><div class="lvbox"><div class="lvtop"><span>${t('lvNeutral')}</span>${LV.done?`<b class="fin">${t('lvFin')}</b>`:`<b class="live">● ${t('lvT')}</b>`}</div>
  <div class="lvsc"><div class="lvtm ${lead===0?'ld':''}">${cr(me)}<small>${seedMe}</small><b>${LV.a}</b><span>${nm(me)}</span></div><div class="lvvs">VS<small>${lvClock()}</small></div><div class="lvtm r ${lead===1?'ld':''}">${cr(op)}<small>${seedOp}</small><b>${LV.b}</b><span>${nm(op)}</span></div></div>
  <div class="lvbar"><i style="width:${(LV.t/2400*100).toFixed(1)}%"></i></div></div>
  ${LV.done?`<button class="btn pri big full" onclick="lvClose()">${t('lvGo')}</button>`:`<div class="lvctl">${btn(t('lvSl'),12)}${btn(t('lvS'),30)}${btn('❚❚',0)}${btn(t('lvF'),110)}${btn(t('lvSk'),'skip')}</div>`}
