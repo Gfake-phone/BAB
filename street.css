@@ -1000,3 +1000,19 @@ body.noanim .tw,body.noanim .thglow{animation:none}
 .ofb{display:grid;grid-template-columns:1fr 2fr;gap:6px;margin-top:10px}
 .ofb button{border:0;border-radius:12px;padding:11px 4px;font:800 14px system-ui}
 .ofno{background:#ffffff14;color:#ff9fae}.ofok{background:#fff;color:#0b0d14}
+/* ===== illustrated team art ===== */
+.thsc.thimg{background:var(--c1,#14101e)}
+.thsc.thimg img{position:absolute;top:0;right:0;height:100%;width:72%;object-fit:cover;object-position:center;
+ -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 34%);mask-image:linear-gradient(90deg,transparent 0%,#000 34%)}
+/* GM team pick: big art, text on the team colour at left */
+.gthero.thsc-on .thsc.thimg img{width:68%}
+.gthero.thsc-on .thscrim{background:linear-gradient(90deg,var(--c1) 0%,color-mix(in srgb,var(--c1) 85%,transparent) 30%,transparent 58%),linear-gradient(0deg,#0008 0%,transparent 40%)!important}
+/* GM header: the art fills the strip, darkened for the tabs */
+.gtop.thsc-on .thsc.thimg img{width:62%}
+.gtop.thsc-on .thsc.thimg{background:color-mix(in srgb,var(--c1) 45%,#0b0d14)}
+/* matchup boxes and career header: the art behind everything */
+.gvb.thsc-on .thsc.thimg img,.ofc .thsc.thimg img{width:100%;-webkit-mask-image:none;mask-image:none}
+.gvb.thsc-on .thscrim{background:linear-gradient(0deg,color-mix(in srgb,var(--c1) 92%,#000) 0%,color-mix(in srgb,var(--c1) 55%,transparent) 55%,#0003 100%)!important}
+.head.thsc-on .thsc.thimg img{width:64%}
+.sl-card.thsl .thsc.thimg img{width:58%}
+.thsc.thimg img{object-position:50% 28%}

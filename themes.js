@@ -50,7 +50,10 @@ function thInk(x){const t=T[x];if(!t||typeof gmLum!=='function')return'#fff';con
 /* ---- full illustrated scene: sky, stars, glow, two skyline layers with lit windows, the landmark, ground stripes ---- */
 const _thC={};
 function thRng(x){let h=2166136261;for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%10000)/10000}}
-function thScene(x,v){const k=x+':'+(v||'');if(_thC[k])return _thC[k];const t=T[x];if(!t||!THM[x])return'';const r=thRng(x),c1=t.c1,c2=t.c2,c3=typeof gmC3==='function'?gmC3(x):'#fff',lm=thInk(x),id='th'+x+(v||'');
+/* the user's illustrated team art (teams/XXX.jpg) is the scene; the drawn skyline stays as fallback */
+const TH_IMG=new Set(['ATL','BOS','BKN','CHA','CHI','CLE','DAL','DEN','DET','GSW','HOU','IND','LAC','LAL','MEM','MIA','MIL','MIN','NOP','NYK','OKC','ORL','PHI','PHX','POR','SAC','SAS','TOR','UTA','WAS']);
+function thScene(x,v){if(TH_IMG.has(x)&&T[x])return`<div class="thsc thimg ${v||''}" aria-hidden="true"><img src="teams/${x}.jpg" alt="" loading="lazy" decoding="async"></div>`;return thSceneSvg(x,v)}
+function thSceneSvg(x,v){const k=x+':'+(v||'');if(_thC[k])return _thC[k];const t=T[x];if(!t||!THM[x])return'';const r=thRng(x),c1=t.c1,c2=t.c2,c3=typeof gmC3==='function'?gmC3(x):'#fff',lm=thInk(x),id='th'+x+(v||'');
  const W=360,H=160,night=typeof gmLum==='function'?gmLum(c1)<.18:true;let s='';
  /* stars */
  for(let i=0;i<26;i++)s+=`<circle class="tw" style="animation-delay:${(r()*4).toFixed(2)}s" cx="${(r()*W).toFixed(0)}" cy="${(r()*70).toFixed(0)}" r="${(r()*1.1+.4).toFixed(1)}" fill="#fff" opacity="${(r()*.5+.25).toFixed(2)}"/>`;
