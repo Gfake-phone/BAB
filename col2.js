@@ -50,7 +50,7 @@ function lvEvents(us,them,myPts){const ev=[];const add=(side,tot)=>{let rem=tot;
  ev.forEach(e=>e.t=R()*2400);ev.sort((a,b)=>a.t-b.t);
  /* keep the end honest: the last basket goes to the winner */
  let mine=0;ev.filter(e=>e.side===0).forEach(e=>{if(mine<myPts&&R()<.45){e.me=1;mine+=e.p}});return ev}
-function lvOpen(r){const S=C.S,isConf=r.lv==='conf',[us,them]=lvScore(r.win),ln=S.post&&S.post.PL&&S.post.PL[S.post.PL.length-1],my=ln?ln.pts:0;
+function lvOpen(r){const S=C.S,isConf=r.lv==='conf',g=r.gl&&r.gl[r.gl.length-1],[us,them]=g?[g.us,g.th]:lvScore(r.win),ln=S.post&&S.post.PL&&S.post.PL[S.post.PL.length-1],my=g?g.pts:ln?ln.pts:0;
  Object.assign(LV,{r,us,them,ev:lvEvents(us,them,my),i:0,t:0,sp:110,a:0,b:0,log:[],last:0,raf:0,done:false});
  const el=document.createElement('div');el.id='lv';el.className='lv';document.body.appendChild(el);document.body.classList.add('lvon');lvDraw();LV.raf=requestAnimationFrame(lvTick)}
 function lvTick(now){if(!document.getElementById('lv'))return;const dt=LV.last?Math.min(.1,(now-LV.last)/1000):0;LV.last=now;
@@ -63,7 +63,7 @@ function lvFinish(){LV.t=2400;while(LV.i<LV.ev.length){const e=LV.ev[LV.i++];e.s
 function lvSet(sp){if(sp==='skip'){lvFinish()}else LV.sp=sp;lvDraw()}
 function lvClose(){cancelAnimationFrame(LV.raf);const e=document.getElementById('lv');if(e)e.remove();document.body.classList.remove('lvon');render()}
 function lvClock(){const tt=LV.t,h=tt<1200?1:2,rem=LV.done?0:(h===1?1200-tt:2400-tt),m=Math.floor(rem/60),s=Math.floor(rem%60);return LV.done?t('lvFin'):`${t('lvH',{h})} · ${m}:${String(s).padStart(2,'0')}`}
-function lvDraw(fast){const e=document.getElementById('lv');if(!e)return;
+function lvDraw(fast){const e=document.getElementById('lv');if(!e)return;if(!C||!C.S){cancelAnimationFrame(LV.raf);e.remove();return}
  if(fast&&!LV.done&&e.querySelector('.lvctl')){const tmp=document.createElement('div');tmp.innerHTML=lvHTML();['.lvbox','.lvpl'].forEach(q=>{const a=e.querySelector(q),b=tmp.querySelector(q);if(a&&b&&a.innerHTML!==b.innerHTML)a.innerHTML=b.innerHTML});return}
  e.innerHTML=lvHTML()}
 function lvHTML(){const S=C.S,r=LV.r,me=S.team,op=r.o,P_=S.post,isConf=r.lv==='conf',it=P.lang==='it';

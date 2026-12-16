@@ -32,17 +32,17 @@ function awVote(key,title,ai,me,won,near){let items=ai.slice(0,5).map(p=>Object.
  items.sort((a,b)=>b.s-a.s);items=items.slice(0,5);if(!items.some(i=>i.me)&&(won))items[items.length-1]=Object.assign({},me,{s:items[items.length-2].s-.5}),items.sort((a,b)=>b.s-a.s);
  return{type:'vote',key,ti:title,rows:awShares(items,3.2),mine:!!won}}
 function awBuild(){const res=C.last;if(!res||res.bal)return false;const col=res.k==='col',aw=res.aw||[],me={n:C.name,t:res.t,me:1},gp=res.gp||0,wp=res.w/Math.max(1,res.w+res.l),sc=score(res,wp,col?20:25),
-  prev=col?null:C.hist.slice(0,-1).reverse().find(h=>h.k==='nba'),rookie=!col&&!prev,lg=awLeague(res.k),seq=[],sum={ind:[],teams:[],tm:[]};
- const mvpS=p=>p.o*.55+(p.tm-.5)*40+gauss()*3,tm=x=>col?x:awTeamLab(x);
+  prev=col?null:C.hist.slice(0,-1).reverse().find(h=>h.k==='nba'),rookie=!col&&!prev,lg=(typeof awPool==='function'?awPool(res.k,res.si):awLeague(res.k)),seq=[],sum={ind:[],teams:[],tm:[]};
+ const mvpS=p=>p.sc!=null?p.sc:p.o*.55+(p.tm-.5)*40+gauss()*3,tm=x=>col?x:awTeamLab(x);
  const vote=(key,ai,near,title)=>{const b=awVote(key,title||awl(key),ai,me,aw.includes(key),near);seq.push(b);sum.ind.push({k:key,ti:b.ti,n:b.rows[0].n,t:b.rows[0].t,me:b.rows[0].me});return b};
  if(!col){
   vote('mvp',awTop(lg,mvpS,6),gp>=50&&sc>60);
-  vote('dpoy',awTop(lg,p=>defR(p.pos,p.r)*4+p.o*.25+gauss()*2.5,6),gp>=50&&(res.spg*3+res.bpg*3+res.rpg*.3)>=14);
+  vote('dpoy',awTop(lg,p=>p.ds!=null?p.ds:defR(p.pos,p.r)*4+p.o*.25+gauss()*2.5,6),gp>=50&&(res.spg*3+res.bpg*3+res.rpg*.3)>=14);
   vote('clutch',awTop(lg,p=>p.r[9]*2+p.o*.3+gauss()*3,6),gp>=50&&C.cur[9]>=8&&res.ppg>=18);
   vote('mip',awTop(lg.filter(p=>p.o>=66&&p.o<=84),p=>gauss()*5+R()*4,6),!!prev&&res.ppg-prev.ppg>=3);
   if(rookie)vote('roy',awTop(lg.filter(p=>p.o<=74),p=>p.o+gauss()*4,6),sc>30);
   /* scoring leaders */
-  const ppgAI=awTop(lg,p=>rates(p.pos,p.r).pts*(1+gauss()*.035),5),won=aw.includes('scoring');
+  const ppgAI=awTop(lg,p=>p.ppg!=null?p.ppg:rates(p.pos,p.r).pts*(1+gauss()*.035),5),won=aw.includes('scoring');
   ppgAI.forEach((p,i)=>{if(won&&p.s>=res.ppg-.3)p.s=res.ppg-.3-i*.4-R()*.3;if(!won&&i===0&&p.s<res.ppg+.3)p.s=res.ppg+.3+R()*1.2});
   let rows=ppgAI.slice(0,4).map(p=>({n:p.n,t:p.t,v:Math.round(p.s*10)/10,me:0}));if(won||(gp>=50&&res.ppg>=20))rows.push({n:me.n,t:me.t,v:Math.round(res.ppg*10)/10,me:1});
   rows.sort((a,b)=>b.v-a.v);rows=rows.slice(0,5);seq.push({type:'vote',key:'scoring',ti:awl('scoring'),rows,ppg:1,mine:won});sum.ind.push({k:'scoring',ti:awl('scoring'),n:rows[0].n,t:rows[0].t,me:rows[0].me});

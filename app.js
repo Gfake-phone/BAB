@@ -273,7 +273,8 @@ function makeRound(r,lv){const S=C.S,P_=S.post;
 function postGame(force,km){const S=C.S,P_=S.post,r=P_.rounds[P_.idx],ef=effR(),o=ovrS(ef),out=S.inj>0,isC=S.k==='col';
  const e=clamp(S.ts+tMod()+(out?0:(o+fitO(C.pos,ef)-(isC?62:70))*.012*((S.min+2)/36)+attrEdge(ef,S.min+2)),.1,.95),clt=!out&&(r.a===r.need-1||r.b===r.need-1)?(ef[9]-5.5)*.008:0,p=clamp(.5+(e-r.str)*(isC?1.4:1.3)+clt,.08,.92);
  const win=force!=null?force:R()<p;
- if(!out){const ln=gline(rates(myRole(),ef),S.min+2,isC?1.05:1);if(km&&win)ln.pts+=2;P_.PL.push(ln)}else S.inj--;
+ let ln=null;if(!out){ln=gline(rates(myRole(),ef),S.min+2,isC?1.05:1);if(km&&win)ln.pts+=2;P_.PL.push(ln)}else S.inj--;
+ {/* the real score of this game: the live view replays exactly this */const b=isC?71:108,hi=Math.round(b+gauss()*8),lo=hi-ri(1,15);r.gl=(r.gl||[]).concat([{us:win?hi:lo,th:win?lo:hi,win:win?1:0,pts:ln?ln.pts:0}])}
  tickMods();
  if(r.need===1&&!win&&r.tries>1){r.tries--;r.second=1;return}
  win?r.a++:r.b++}
@@ -404,21 +405,26 @@ function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(myRole(),C.c
   out:P_.out,seed:P_.seed0||P_.seed||0,conf:P_.conf,rounds:P_.rounds.map(r=>({ri:r.ri,o:r.o,a:r.a,b:r.b,need:r.need,win:r.win,lv:r.lv})),champ:P_.champ,goals,met};
  if(isC){const sc=score(st,wp,20),col=COL[S.team];res.year=C.cyear;
   if(P_.cchamp)aw.push('confChamp');if(P_.champ)aw.push('ncaaChamp');if(P_.champ&&R()<.55+(o-70)*.02)aw.push('mop');
-  if(sc>56+gauss()*3)aw.push('ncaaPoy');{const sa=sc+gauss()*3;if(sa>52)aw.push('allAmerican');else if(sa>46)aw.push('allAm2');else if(sa>41)aw.push('allAm3')}if(sc>40+gauss()*3)aw.push('confPoy');if(C.cyear===1&&sc>38+gauss()*3)aw.push('foy');
+  const pool=awPool('col',C.si),rkSc=pool.filter(p=>p.sc>sc).length,rkCf=pool.filter(p=>p.sc>sc&&COL[p.t]&&COL[p.t].cf===col.cf).length;res.rk=rkSc+1;
+  if(rkSc===0&&st.gp>=20)aw.push('ncaaPoy');if(rkSc<5)aw.push('allAmerican');else if(rkSc<10)aw.push('allAm2');else if(rkSc<15)aw.push('allAm3');if(rkCf===0)aw.push('confPoy');if(C.cyear===1&&sc>38+gauss()*3)aw.push('foy');
   let bonus=(aw.includes('ncaaPoy')?3:0)+(aw.includes('allAmerican')?1.5:aw.includes('allAm2')?1:aw.includes('allAm3')?.5:0)+(aw.includes('foy')?1:0);const far=P_.rounds.filter(r=>r.win&&r.lv!=='conf').length;bonus+=far>=4?1.5:far>=2?.5:0;if(P_.cchamp)bonus+=.75;if(P_.champ)bonus+=1.5;
+  /* draft stock moves with your numbers: where your stat line ranks among all college players */
+  bonus+=rkSc<3?7:rkSc<10?5:rkSc<25?3:rkSc<50?1.5:rkSc<100?0:rkSc<200?-1.5:-3;
   dp+=(aw.includes('ncaaPoy')?1:0)+(aw.includes('allAmerican')?1:0);res.cf=col.cf;
   aw.forEach(a=>C.aw[a]=(C.aw[a]||0)+1);C.dp+=dp;res.dp=dp;res.dev=develop();res.proj=stockPick(bonus);C.proj=res.proj}
  else{const sc=score(st,wp,25),gp=st.gp,prev=[...C.hist].reverse().find(h=>h.k==='nba'),rookie=!prev;
   if(P_.champ)aw.push('nbaChamp');if(P_.champ&&R()<(o>=84?.85:o>=76?.45:.15))aw.push('fmvp');
-  if(gp>=65&&wp>.55&&sc>70+Math.min(C.aw.mvp||0,8)*1.4+gauss()*4)aw.push('mvp');
-  const an=sc+gauss()*1.5;if(gp>=65){if(an>64)aw.push('allNba1');else if(an>59)aw.push('allNba2');else if(an>55)aw.push('allNba3')}
-  if(S.asb?S.asb.sel:(gp>=45&&sc>51+gauss()*3))aw.push('allStar');
+  /* awards follow the numbers: your stat line is ranked against every player in the league */
+  const pool=awPool('nba',C.si),rkSc=pool.filter(p=>p.sc>sc).length,best=pool.reduce((m,p)=>Math.max(m,p.sc),0);
+  if(gp>=65&&wp>.5&&rkSc===0&&sc>=best+Math.min(C.aw.mvp||0,8)*.4)aw.push('mvp');
+  if(gp>=65){if(rkSc<5)aw.push('allNba1');else if(rkSc<10)aw.push('allNba2');else if(rkSc<15)aw.push('allNba3')}
+  if(S.asb?S.asb.sel:(gp>=45&&rkSc<24))aw.push('allStar');
   if(S.cup&&S.cup.st==='champ'){aw.push('cup');dp++;if(S.cup.mvp)aw.push('cupMvp')}
   if(S.asb&&S.asb.aw){S.asb.aw.forEach(a=>aw.push(a));dp+=S.asb.dp||0}if(rookie&&sc>36+gauss()*4)aw.push('roy');if(rookie&&gp>=40){const rs=sc+gauss()*2.5;if(aw.includes('roy')||rs>28)aw.push('allRook1');else if(rs>21)aw.push('allRook2')}
-  const ds=st.spg*3+st.bpg*3+st.rpg*.3+defR(C.pos,C.cur)*1.2;if(gp>=65&&ds>24+gauss()*2)aw.push('dpoy');
-  {const ad=ds+gauss()*1.2;if(gp>=65){if(aw.includes('dpoy')||ad>22)aw.push('allDef1');else if(ad>19)aw.push('allDef2')}}
+  const ds=st.spg*3+st.bpg*3+st.rpg*.3+defR(C.pos,C.cur)*1.2,rkDs=pool.filter(p=>p.ds>ds).length;if(gp>=65&&rkDs===0)aw.push('dpoy');
+  if(gp>=65){if(rkDs<5)aw.push('allDef1');else if(rkDs<10)aw.push('allDef2')}
   if(gp>=65&&C.cur[9]*1.6+st.ppg*.35+wp*5>29+gauss()*1.5)aw.push('clutch');
-  if(prev&&st.ppg-prev.ppg>=5&&o-prev.ovr>=4&&R()<.65)aw.push('mip');if(gp>=65&&st.ppg>31+gauss()*1.5)aw.push('scoring');
+  if(prev&&st.ppg-prev.ppg>=5&&o-prev.ovr>=4&&R()<.65)aw.push('mip');if(gp>=65&&st.ppg>pool.reduce((m,p)=>Math.max(m,p.ppg),0))aw.push('scoring');
   dp+=(aw.includes('mvp')?2:0)+(aw.some(a=>a.startsWith('allNba'))?1:0)+(aw.includes('allStar')?1:0)+(aw.includes('roy')?1:0);
   aw.forEach(a=>C.aw[a]=(C.aw[a]||0)+1);C.hist.push(Object.assign({},res));
   res.tierB=C.tier;C.tier=calcTier(res);res.tierA=C.tier;C.hist.pop();
