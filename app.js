@@ -418,7 +418,7 @@ function finishSeason(){const S=C.S,isC=S.k==='col',o=oC(),rt=rates(myRole(),C.c
   const pool=awPool('nba',C.si),rkSc=pool.filter(p=>p.sc>sc).length,best=pool.reduce((m,p)=>Math.max(m,p.sc),0);
   if(gp>=65&&wp>.5&&rkSc===0&&sc>=best+Math.min(C.aw.mvp||0,8)*.4)aw.push('mvp');
   if(gp>=65){if(rkSc<5)aw.push('allNba1');else if(rkSc<10)aw.push('allNba2');else if(rkSc<15)aw.push('allNba3')}
-  if(S.asb?S.asb.sel:(gp>=45&&rkSc<24))aw.push('allStar');
+  if(S.asb?S.asb.sel:(gp>=45&&rkSc<24+Math.floor((C.fame||0)/12)))aw.push('allStar');
   if(S.cup&&S.cup.st==='champ'){aw.push('cup');dp++;if(S.cup.mvp)aw.push('cupMvp')}
   if(S.asb&&S.asb.aw){S.asb.aw.forEach(a=>aw.push(a));dp+=S.asb.dp||0}if(rookie&&sc>36+gauss()*4)aw.push('roy');if(rookie&&gp>=40){const rs=sc+gauss()*2.5;if(aw.includes('roy')||rs>28)aw.push('allRook1');else if(rs>21)aw.push('allRook2')}
   const ds=st.spg*3+st.bpg*3+st.rpg*.3+defR(C.pos,C.cur)*1.2,rkDs=pool.filter(p=>p.ds>ds).length;if(gp>=65&&rkDs===0)aw.push('dpoy');

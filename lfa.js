@@ -90,7 +90,7 @@ function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
  while(C.lprosp.length<LP_N)C.lprosp.push(faProspect());
  /* draft order and pick owners (traded picks, protections) come from picks.js when it is loaded */
  const ord0=typeof draftOrd==='function'?draftOrd():TIDS.slice().sort((a,b)=>(C.str[a]||.5)-(C.str[b]||.5)),slots=typeof pkSlots==='function'?pkSlots(ord0,si,log):ord0.map((x,i)=>({w:x,o:x,n:i+1}));
- if(grads.length){grads.sort((a,b)=>(faO(b)+b.pot*.5)-(faO(a)+a.pot*.5));const ord=slots;let pk=0,num=0;const drafted=[];
+ if(grads.length){grads.sort((a,b)=>(faO(b)+b.pot*.5)-(faO(a)+a.pot*.5));if(typeof draftReorder==='function'){const ng=draftReorder(grads,slots);grads.length=0;ng.forEach(q=>grads.push(q))}const ord=slots;let pk=0,num=0;const drafted=[];
   grads.forEach(q=>{delete q.cy;let done=false;for(let k=0;k<ord.length&&!done&&pk<ord.length;k++){const sl=ord[pk%ord.length],x=sl.w;pk++;const p=sl.n,cap=x===me?14:15;
     /* every team uses its pick: if the roster is full, the least useful standard contract is cut */
     if(faStd(x)>=cap){const w=faWorst(x,q,drafted);

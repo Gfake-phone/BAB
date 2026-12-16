@@ -1125,3 +1125,38 @@ body.noanim .gcta:after,body.noanim .actions .btn.pri:after{animation:none;displ
 .head .seg u{background:linear-gradient(90deg,#fff,var(--c2,#fff));box-shadow:0 0 10px #ffffff80;transition:width .6s cubic-bezier(.2,.9,.25,1)}
 .head.thsc-on small{text-shadow:0 2px 8px #000c}
 #app.ent .head .seg u{animation:barIn .9s cubic-bezier(.2,.9,.25,1) both .25s;transform-origin:left}
+/* ===== sim systems: chemistry, owner, training, scouting, press, rivalry ===== */
+.s5grid{display:grid;gap:10px;margin:14px 0}
+.s5c{position:relative;padding:13px 14px;border-radius:16px;background:linear-gradient(160deg,#ffffff0d,#ffffff05);border:1px solid #ffffff1f;overflow:hidden}
+.s5c.dim{opacity:.75}
+.s5h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.s5h b{font:800 14px Impact,var(--disp),sans-serif;letter-spacing:.06em;color:#fff}
+.s5v{font:800 22px Impact,var(--disp),sans-serif;color:#fff}
+.s5bar{height:8px;border-radius:9px;background:#ffffff14;overflow:hidden;margin-bottom:8px}.s5bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.s5n{display:block;font:600 12px/1.4 system-ui;color:#a9b0c2;text-transform:none}
+.s5why{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.s5why span{font:700 11.5px system-ui;padding:4px 8px;border-radius:999px;background:#ffffff10;color:#dfe3ec;text-transform:none}
+.s5why .up{background:#3ddc9722;color:#7df0b8}.s5why .dn{background:#ff5d7322;color:#ff9fae}
+.s5goal{display:grid;gap:5px;margin-bottom:6px}.s5goal span{font:700 13px system-ui;color:#fff;text-transform:none}.s5goal em{font-style:normal;margin-left:4px}.s5goal .ok{color:#3ddc97}.s5goal .no{color:#ff5d73}
+.s5chips{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px}
+.s5chips button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff08;color:#c8cdd8;font:700 10.5px system-ui;text-transform:none}
+.s5chips button i{font-style:normal;font-size:18px}.s5chips button.on{background:var(--tc1,#3b82f6);border-color:#fff;color:#fff}
+.s5pts{font:800 12px system-ui;background:#ffd23f;color:#14101e;border-radius:999px;padding:3px 9px}
+.s5list{display:grid;gap:5px;margin-top:8px}
+.s5pr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#ffffff08}.s5pr.k{background:#3ddc9714}
+.s5pr span{flex:1;display:flex;flex-direction:column;min-width:0}.s5pr b{font:800 14px Impact,var(--disp),sans-serif;color:#fff}.s5pr small{font:600 11.5px system-ui;color:#a9b0c2;text-transform:none}
+.s5pr em{font-style:normal;font:800 15px Impact,var(--disp),sans-serif;color:#fff;min-width:56px;text-align:right}
+.s5pr button{border:0;border-radius:999px;padding:6px 11px;background:#fff;color:#0b0d14;font:800 12px system-ui}.s5pr button[disabled]{opacity:.35}
+.s5ok{font-style:normal;color:#3ddc97;font-weight:800}
+.s5post{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;padding:7px 0;border-top:1px solid #ffffff10}.s5post:first-of-type{border-top:0}
+.s5post b{font:800 12px system-ui;color:#7cc4ff}.s5post span{font:600 13px system-ui;color:#fff;text-transform:none}.s5post small{font:700 11px system-ui;color:#ff8fa3}
+.s5c.riv{background:linear-gradient(120deg,color-mix(in srgb,var(--c1,#ff5d73) 30%,transparent),#ffffff06)}
+.s5ppl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.s5pp{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;background:#ffffff10;font:700 12px system-ui;color:#fff;text-transform:none}
+.pers{font-style:normal}
+/* press / owner modal */
+.s5m{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;background:#0009;backdrop-filter:blur(6px);animation:s5f .25s ease both}
+.s5mi{width:min(520px,100%);margin:0 8px calc(env(safe-area-inset-bottom,0px) + 10px);padding:18px 16px 14px;border-radius:22px;background:linear-gradient(180deg,#1b1f2e,#11131c);border:1px solid #ffffff26;box-shadow:0 20px 50px #000a;animation:s5u .4s cubic-bezier(.2,1.2,.3,1) both}
+.s5mi>small{font:800 11px system-ui;letter-spacing:.16em;color:#ffd23f}.s5mi h3{margin:6px 0 14px;font:800 20px/1.25 system-ui;color:#fff;text-transform:none}
+.s5mi button{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;margin-bottom:7px;padding:12px 14px;border-radius:14px;border:1px solid #ffffff22;background:#ffffff0a;color:#fff}
+.s5mi button b{font:800 14.5px system-ui;text-transform:none}.s5mi button small{font:600 12px system-ui;color:#a9b0c2;text-transform:none}
+.s5mi button:active{transform:scale(.98);background:#ffffff1a}
+@keyframes s5f{from{opacity:0}}@keyframes s5u{from{transform:translateY(40px);opacity:0}}
+body.noanim .s5m,body.noanim .s5mi{animation:none}
