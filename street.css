@@ -1016,3 +1016,27 @@ body.noanim .tw,body.noanim .thglow{animation:none}
 .head.thsc-on .thsc.thimg img{width:64%}
 .sl-card.thsl .thsc.thimg img{width:58%}
 .thsc.thimg img{object-position:50% 28%}
+/* ===== team art, round 2: show much more of each picture ===== */
+.thsc.thimg img{width:100%!important;-webkit-mask-image:none!important;mask-image:none!important;object-position:62% 38%}
+/* GM team pick: taller card, the picture fills it; only a soft shade under the text */
+.gthero.thsc-on{min-height:330px!important;justify-content:flex-end}
+.gthero.thsc-on .thscrim{background:linear-gradient(0deg,color-mix(in srgb,var(--c1) 92%,#000) 0%,color-mix(in srgb,var(--c1) 70%,transparent) 30%,transparent 56%),linear-gradient(90deg,#0007 0%,transparent 45%)!important}
+.gthero.thsc-on .gth-tx{max-width:100%}
+/* GM header: picture clearly visible behind the name, darker only where the tabs are */
+.gtop.thsc-on .thsc.thimg{background:var(--c1)}
+.gtop.thsc-on .thscrim{background:linear-gradient(90deg,#0b0d14b0 0%,#0b0d1440 55%,transparent 100%),linear-gradient(0deg,#0b0d14e0 0%,#0b0d1480 38%,transparent 70%)!important}
+/* matchup boxes: picture in full, shade only at the bottom behind record and conference */
+.gvb.thsc-on .thscrim{background:linear-gradient(0deg,#000c 0%,#0007 42%,transparent 70%)!important}
+/* save slots, offers, career header: picture across the whole card, shade on the text side */
+.sl-card.thsl .thscrim{background:linear-gradient(90deg,#0b0d14e8 0%,#0b0d1499 40%,#0b0d1420 75%,transparent 100%)!important}
+.ofc .thscrim{background:linear-gradient(180deg,#0b0d1499 0%,#0b0d14d8 45%,#0b0d14f0 100%)!important}
+.ofc{min-height:220px}
+.head.thsc-on .thscrim{background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 85%,#000) 0%,color-mix(in srgb,var(--c1) 35%,transparent) 48%,transparent 75%)!important}
+/* GM header: lighter shade so the picture reads through */
+.gtop.thsc-on .thscrim{background:linear-gradient(90deg,#0b0d1499 0%,#0b0d1420 50%,transparent 100%),linear-gradient(0deg,#0b0d14d8 0%,#0b0d1460 34%,transparent 60%)!important}
+/* offers: the team's picture as an open banner on top, the deal below it */
+.ofc{padding-top:96px!important}
+.ofc .thsc.thimg img{object-position:60% 30%}
+.ofc .thscrim{background:linear-gradient(180deg,transparent 0%,#0b0d1430 22%,#0b0d14d0 46%,#0b0d14f2 64%)!important}
+.ofh b,.ofh small{text-shadow:0 2px 8px #000c}
+.gtop.thsc-on .ghead b,.gtop.thsc-on .ghead small,.gtop.thsc-on .ghead h1{text-shadow:0 2px 8px #000d}
