@@ -6,7 +6,7 @@ function awFormH(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt
 function awPool(k,si){const col=k==='col',key=k+':'+si;if(_awp.key===key&&_awp.v)return _awp.v;const out=[];
  (col?Object.keys(CP):TIDS).forEach(x=>{const Pl=col?(CP[x]&&CP[x][sp()]):T[x][sp()];if(!Pl)return;
   const L=['E','L'].flatMap(pos=>(Pl[pos]||[]).filter(q=>!q.tw).map(q=>({q,pos,o:ovr(pos,q.r)}))).sort((a,b)=>b.o-a.o);
-  const str=col?(.5+((COL[x]&&COL[x].p)||3)*.05-.15):(C.str&&C.str[x]!=null?C.str[x]:.5),wp=clamp(.5+(str-.5)*1.4,.15,.85);
+  const gr=!col&&C.mode==='gm'&&C.gs&&C.gs.rec&&C.gs.rec[x],str=col?(.5+((COL[x]&&COL[x].p)||3)*.05-.15):gr&&(gr.w+gr.l)?gr.w/(gr.w+gr.l):(C.str&&C.str[x]!=null?C.str[x]:.5),wp=gr&&(gr.w+gr.l)?str:clamp(.5+(str-.5)*1.4,.15,.85);
   L.forEach((p,i)=>{const min=i<2?34:i<5?30:i<8?21:i<10?13:6,role=(p.q.pl&&p.q.pl!=='?'?p.q.pl.split('/')[0]:'')||p.pos,rt=rates(ROLES[role]?role:p.pos,p.q.r);
    const form=1+(awFormH(p.q.n+':'+si)-.5)*.16,f=min/36*(col?1.05:1)*form,st={ppg:rt.pts*f,rpg:rt.reb*f,apg:rt.ast*f,spg:rt.stl*f,bpg:rt.blk*f};
    out.push({n:p.q.n,t:x,pos:p.pos,o:p.o,r:p.q.r,tm:str,min,...st,sc:score(st,wp,col?20:25),ds:st.spg*3+st.bpg*3+st.rpg*.3+defR(p.pos,p.q.r)*1.2})})});
