@@ -1228,3 +1228,10 @@ body.noanim .s5m,body.noanim .s5mi{animation:none}
 .gopt.gmo{flex-direction:row!important;justify-content:flex-start!important;min-height:0!important}
 /* step banners: text colour picked for the team colour (white on black Brooklyn, dark on gold Indiana…) */
 .gbanner{color:var(--tink,#0b0d14)!important}
+/* GM step 1: same option cards as the Hoop Builder setup */
+.gmw .gmcard{margin-top:16px}
+.gmw .gmcard h3,.gmw .gmcard .opt b,.gmw .gmcard .opt small{text-transform:none!important;letter-spacing:normal}
+.gmw .gmcard h3{text-transform:uppercase!important;letter-spacing:.04em}
+.gmw .gmcard .opt{min-height:120px;display:flex;flex-direction:column;justify-content:flex-start}
+.gmw .gmcard .opt small{font:500 12.5px/1.4 system-ui!important;color:var(--mute,#a9b0c2)!important}
+.gmw .gmcard .opt b{font:700 16px system-ui!important;color:#fff!important}
