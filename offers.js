@@ -57,19 +57,19 @@ window.ctrTxt=q=>{const y=+q.y||0;if(y<=0)return GL('in scadenza','expiring');co
  window.gblkNo=function(i){ui.goff.list.splice(i,1);render()};
  /* ---- edit an offer: change what you give and what you get, see live if they would still say yes ---- */
  const okTheir=(myV,thV)=>thV<=myV-2.6+TRN()*.55;
- window.gedOpen=function(i){const o=ui.goff&&ui.goff.list[i],b=ui.gblk;if(!o)return;ui.gedit={i,x:o.x,p:o.p.slice(),k:o.k.slice(),mp:b.p.slice(),mk:b.k.slice(),side:'b'};render();window.scrollTo(0,0)};
- window.gedTog=function(k,id){const e=ui.gedit,l=e[k],j=l.indexOf(id);if(j>=0)l.splice(j,1);else l.push(id);render()};
- window.gedSide=function(s){ui.gedit.side=s;render()};
- window.gedClose=function(){ui.gedit=null;render()};
- window.gedSend=function(){const e=ui.gedit,me=C.gm.team,v=gedEval();if(!v.ok){ui.gmsg=v.why;render();return}
-  execPk(me,e.x,v.outP,v.outK,v.inP,v.inK);C.gm.offK=null;ui.goff=null;ui.gedit=null;ui.gblk={p:[],k:[]};
+ window.gedOpen=function(i){const o=ui.goff&&ui.goff.list[i],b=ui.gblk;if(!o)return;ui.goed={i,x:o.x,p:o.p.slice(),k:o.k.slice(),mp:b.p.slice(),mk:b.k.slice(),side:'b'};render();window.scrollTo(0,0)};
+ window.gedTog=function(k,id){const e=ui.goed,l=e[k],j=l.indexOf(id);if(j>=0)l.splice(j,1);else l.push(id);render()};
+ window.gedSide=function(s){ui.goed.side=s;render()};
+ window.gedClose=function(){ui.goed=null;render()};
+ window.gedSend=function(){const e=ui.goed,me=C.gm.team,v=gedEval();if(!v.ok){ui.gmsg=v.why;render();return}
+  execPk(me,e.x,v.outP,v.outK,v.inP,v.inK);C.gm.offK=null;ui.goff=null;ui.goed=null;ui.gblk={p:[],k:[]};
   if(C.gm.tr<11&&C.gm.trN%3===0){C.gm.tr++;gmNews(GL(`🤝 Abilità scambi salita a ${GR[C.gm.tr]}`,`🤝 Trade skill up to ${GR[C.gm.tr]}`))}
   ui.gmsg=GL('Controfferta accettata: scambio fatto!','Counter-offer accepted: trade done!');save();render();window.scrollTo(0,0)};
- function gedEval(){const e=ui.gedit,me=C.gm.team,x=e.x,outP=e.mp.map(n=>fq(me,n)).filter(Boolean),outK=e.mk.map(pkGet).filter(p=>p&&p.w===me),inP=e.p.map(n=>fq(x,n)).filter(Boolean),inK=e.k.map(pkGet).filter(p=>p&&p.w===x);
+ function gedEval(){const e=ui.goed,me=C.gm.team,x=e.x,outP=e.mp.map(n=>fq(me,n)).filter(Boolean),outK=e.mk.map(pkGet).filter(p=>p&&p.w===me),inP=e.p.map(n=>fq(x,n)).filter(Boolean),inK=e.k.map(pkGet).filter(p=>p&&p.w===x);
   const myV=V(outP.map(gmVal).concat(outK.map(p=>pkVal(p)))),thV=V(inP.map(gmVal).concat(inK.map(p=>pkVal(p))));
   const has=(outP.length||outK.length)&&(inP.length||inK.length),cap=capPk(me,outP,x,inP),ros=rosterPk(me,outP,x,inP),acc=okTheir(myV,thV);
   return{outP,outK,inP,inK,myV,thV,has,cap,ros,acc,ok:has&&cap&&ros&&acc,why:!has?GL('Serve almeno un pezzo per parte.','Each side needs at least one piece.'):!cap?GL('Stipendi fuori dalle regole del cap.','Salaries break the cap rules.'):!ros?GL('Una squadra supererebbe 15 contratti.','A team would go over 15 contracts.'):GL(`${gmCity(x)} rifiuta: chiedi meno o offri di più.`,`${gmCity(x)} say no: ask for less or offer more.`)}}
- function scEdit(){const e=ui.gedit,me=C.gm.team,x=e.x,t=T[x],v=gedEval(),mine=3+(v.thV-v.myV)/3;
+ function scEdit(){const e=ui.goed,me=C.gm.team,x=e.x,t=T[x],v=gedEval(),mine=3+(v.thV-v.myV)/3;
   const pRow=(tm,q,k,on)=>`<button class="trow chk${on?' sel':''}" onclick="gedTog('${k}',${JSON.stringify(q.n).replace(/"/g,'&quot;')})"><i class="tck">${on?'✓':''}</i>${gmJer(tm,q.num)}<span><b>${esc(gmLast(q.n).toUpperCase())} ${typeof persTag==='function'?persTag(q):''}</b><small>${esc(roleTxt(q))} · ${faAge(q)} ${GL('anni','yrs')} · ${money(+q.s||0)} · ${ctrTxt(q)}</small></span><em>${faO(q)}</em></button>`;
   const kRow=(tm,p,k,on)=>pkRow(p,tm,{sel:on,on:`gedTog('${k}','${p.id}')`,mark:`<i class="tck">${on?'✓':''}</i>`});
   const side=e.side,lx=side==='a'?me:x,pk=side==='a'?'mp':'p',kk=side==='a'?'mk':'k',sp_=side==='a'?e.mp:e.p,sk_=side==='a'?e.mk:e.k;
@@ -83,9 +83,9 @@ window.ctrTxt=q=>{const y=+q.y||0;if(y<=0)return GL('in scadenza','expiring');co
    <div class="ttabs"><button class="${side==='a'?'on':''}" style="--c1:${T[me].c1}" onclick="gedSide('a')">${GL('COSA DAI','YOU GIVE')}<small>${esc(gmCity(me))}</small></button><button class="${side==='b'?'on':''}" style="--c1:${t.c1}" onclick="gedSide('b')">${GL('COSA RICEVI','YOU GET')}<small>${esc(gmCity(x))}</small></button></div>
    <div class="tsec">${GL('GIOCATORI','PLAYERS')}</div><div class="tlist">${faAllQ(lx).filter(q=>!q.tw).sort((a,b)=>faO(b)-faO(a)).map(q=>pRow(lx,q,pk,sp_.includes(q.n))).join('')}</div>
    <div class="tsec">${GL('PICK DEL DRAFT','DRAFT PICKS')}</div><div class="tlist">${pkOwned(lx).map(p=>kRow(lx,p,kk,sk_.includes(p.id))).join('')}</div>`}
- window.gtrMode=function(m){ui.gedit=null;ui.gtm=m;ui.gmsg=null;render();window.scrollTo(0,0)};
+ window.gtrMode=function(m){ui.goed=null;ui.gtm=m;ui.gmsg=null;render();window.scrollTo(0,0)};
 
- function scBlock(){if(ui.gedit)return`<div class="thd"><div><small>${GL('MERCATO','MARKET')}</small><h2>${GL('CONTROFFERTA','COUNTER-OFFER')}</h2></div></div>`+scEdit();const me=C.gm.team,gs=C.gs,open=gs.stage!=='reg'||gs.day<gs.dl,b=ui.gblk=ui.gblk||{p:[],k:[]};
+ function scBlock(){if(ui.goed)return`<div class="thd"><div><small>${GL('MERCATO','MARKET')}</small><h2>${GL('CONTROFFERTA','COUNTER-OFFER')}</h2></div></div>`+scEdit();const me=C.gm.team,gs=C.gs,open=gs.stage!=='reg'||gs.day<gs.dl,b=ui.gblk=ui.gblk||{p:[],k:[]};
   b.p=b.p.filter(n=>fq(me,n));b.k=b.k.filter(id=>{const p=pkGet(id);return p&&p.w===me});
   const rows=faAllQ(me).filter(q=>!q.tw).sort((a,b)=>faO(b)-faO(a)).map(q=>{const on=b.p.includes(q.n);return`<button class="trow chk${on?' sel':''}" onclick="gblkTog('p',${JSON.stringify(q.n).replace(/"/g,'&quot;')})"><i class="tck">${on?'✓':''}</i>${gmJer(me,q.num)}<span><b>${esc(gmLast(q.n).toUpperCase())} ${typeof persTag==='function'?persTag(q):''}</b><small>${esc(roleTxt(q))} · ${faAge(q)} ${GL('anni','yrs')} · ${money(+q.s||0)} · ${ctrTxt(q)}</small></span>${starsH(1+(gmVal(q)-62)/30*4,'sm')}<em>${faO(q)}</em></button>`}).join('');
   const pks=pkOwned(me).map(p=>pkRow(p,me,{sel:b.k.includes(p.id),on:`gblkTog('k','${p.id}')`,mark:`<i class="tck">${b.k.includes(p.id)?'✓':''}</i>`})).join('');

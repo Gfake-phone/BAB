@@ -60,7 +60,7 @@
  function ownCard(){const o=ownInit(),col=o.trust>=60?'#3ddc97':o.trust>=30?'#ffd23f':'#ff5d73',job=C.gm.rules.job===0;
   return`<div class="s5c own"><div class="s5h"><b>🏢 ${L('PROPRIETARIO','OWNER')}</b><span class="s5v" style="color:${col}">${o.trust}</span></div><div class="s5bar"><i style="width:${o.trust}%;background:${col}"></i></div>
    <div class="s5goal"><span>🎯 ${goalTxt(o.goal)}</span>${o.fin!=='none'?`<span>💵 ${goalTxt(o.fin)} <em class="${payroll(C.gm.team)<=SCAP('tax')?'ok':'no'}">${payroll(C.gm.team)<=SCAP('tax')?'✓':'✕'}</em></span>`:''}</div>
-   <small class="s5n">${job?L('Fiducia sotto 15 a fine stagione = licenziato.','Trust under 15 at season end = fired.'):L('Posto di lavoro protetto (opzioni).','Job protected (options).')}</small></div>`}
+   <small class="s5n">${job?((C.gm.rules.safe||0)>C.gm.hist.length?L(`🛡️ Al sicuro ancora per ${(C.gm.rules.safe||0)-C.gm.hist.length} stagion${(C.gm.rules.safe||0)-C.gm.hist.length>1?'i':'e'}.`,`🛡️ Safe for ${(C.gm.rules.safe||0)-C.gm.hist.length} more season(s).`):L('Fiducia sotto 15 a fine stagione = licenziato.','Trust under 15 at season end = fired.')):L('Posto di lavoro protetto (opzioni).','Job protected (options).')}</small></div>`}
  const OWNQ=[
   [L('Il proprietario vuole vendere più biglietti. Come rispondi?','The owner wants to sell more tickets. Your answer?'),[[L('Giocheremo più veloci e spettacolari','We\'ll play faster and flashier'),8,-2],[L('Vincere è l\'unico spettacolo','Winning is the only show'),3,2],[L('Non è il mio lavoro','Not my job'),-12,0]]],
   [L('"Perché il monte ingaggi è così alto?"','"Why is payroll so high?"'),[[L('Taglierò dove serve','I\'ll cut where needed'),6,-3],[L('Per vincere bisogna spendere','You have to spend to win'),1,2],[L('Fidati di me','Trust me'),-4,1]]],
@@ -162,7 +162,7 @@
  if(typeof gmOffseason==='function'){const _o=gmOffseason;window.gmOffseason=gmOffseason=function(){const g=C.gm,me=g.team;let verdict=null;
   try{const o=ownInit(),ok=goalMet(o.goal),fin=o.fin==='none'||goalMet('tax');o.trust=clamp(o.trust+(ok?18:-18)+(fin?4:-8),0,100);verdict={ok,fin,t:o.trust};
    gmNews(L(`🏢 Il proprietario: obiettivo ${ok?'raggiunto':'mancato'} (${goalTxt(o.goal)}). Fiducia ${o.trust}`,`🏢 Owner: goal ${ok?'met':'missed'} (${goalTxt(o.goal)}). Trust ${o.trust}`));
-   if(g.rules.job===0&&o.trust<15){g.fired=1;gmNews(L('🏢 Il proprietario ha perso la fiducia: sei licenziato.','🏢 The owner has lost faith: you are fired.'));save();render();return}}catch(e){console.error(e)}
+   if(g.rules.job===0&&o.trust<15&&g.hist.length+1>(g.rules.safe||0)){g.fired=1;gmNews(L('🏢 Il proprietario ha perso la fiducia: sei licenziato.','🏢 The owner has lost faith: you are fired.'));save();render();return}}catch(e){console.error(e)}
   /* young players grow with development training and leaders around them */
   let grow=0;try{const days=g.trnD||{},tot=Object.values(days).reduce((a,b)=>a+b,0)||1,dev=Object.keys(days).reduce((a,k)=>a+days[k]/tot*(TRN[k]?TRN[k][4]:0),0),ld=gmRot(me).slice(0,8).filter(q=>persOf(q)==='leader').length+gmRot(me).slice(0,8).filter(q=>persOf(q)==='mentor').length*1.5;
    faAllQ(me).forEach(q=>{if(faAge(q)<=24&&R()<dev*.35+Math.min(2,ld)*.1){faSetO(q,faO(q)+1);grow++}});if(grow)gmNews(L(`🏋️ Allenamento e leader: ${grow} giovani migliorano di +1`,`🏋️ Training and leaders: ${grow} young players +1`))}catch(e){}
