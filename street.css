@@ -1160,3 +1160,17 @@ body.noanim .gcta:after,body.noanim .actions .btn.pri:after{animation:none;displ
 .s5mi button:active{transform:scale(.98);background:#ffffff1a}
 @keyframes s5f{from{opacity:0}}@keyframes s5u{from{transform:translateY(40px);opacity:0}}
 body.noanim .s5m,body.noanim .s5mi{animation:none}
+/* ===== offer editor ===== */
+.ofb.three{grid-template-columns:1fr 1fr 1.6fr}
+.ofed{background:#ffd23f26;color:#ffe08a;border:1px solid #ffd23f66!important}
+.ofok.off{opacity:.4;animation:none}
+.ged{padding-top:14px!important}
+.ged .thscrim{background:linear-gradient(180deg,#0b0d14b0,#0b0d14f0 60%)!important}
+.gedrow{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:start;margin:8px 0}
+.gedrow>small{font:800 11px system-ui;letter-spacing:.12em;color:#a9b0c2;padding-top:6px}
+.gedrow>div{display:flex;flex-wrap:wrap;gap:5px}
+.gedc{padding:5px 9px;border-radius:999px;background:#ffffff18;color:#fff;font:700 12.5px system-ui;text-transform:none}.gedc b{color:#ffd23f}.gedc.empty{opacity:.5}
+.gedv{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:9px 12px;border-radius:12px;font:700 13px system-ui;text-transform:none}
+.gedv i{font-style:normal;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+.gedv.y{background:#3ddc9722;color:#bdf0d2}.gedv.y i{background:#3ddc97;color:#08140d}
+.gedv.n{background:#ff5d7322;color:#ffc2cc}.gedv.n i{background:#ff5d73;color:#fff}
