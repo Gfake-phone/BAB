@@ -1241,3 +1241,12 @@ body.noanim .s5m,body.noanim .s5mi{animation:none}
 .gmrule span{display:flex;flex-direction:column;gap:2px}
 .gmw .gmrule b{font:700 15px system-ui!important;color:#fff!important;text-transform:none!important}
 .gmw .gmrule small{font:500 12.5px/1.4 system-ui!important;color:var(--mute,#a9b0c2)!important;text-transform:none!important}
+/* GM step 1: one GM card in the classic style + rules you can switch off (GM and sandbox together) */
+.gopt.gmain{cursor:default}
+.gsub.gsmall{margin:14px 0 2px;font-size:12px;letter-spacing:.14em;opacity:.8}
+.gopt.grt{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;text-align:left;padding:14px 16px!important}
+.gopt.grt>span{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gopt.grt>em{font-style:normal;flex:none;font:800 13px system-ui;letter-spacing:.06em;padding:7px 12px;border-radius:999px;background:#ffffff14;color:#8f96a8}
+.gopt.grt.on>em{background:var(--tc1,#c4524f);color:var(--tink,#fff)}
+.gopt.grt:not(.on){opacity:.7}
+.gopt.grt b{font-size:19px!important}
