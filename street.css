@@ -1235,3 +1235,9 @@ body.noanim .s5m,body.noanim .s5mi{animation:none}
 .gmw .gmcard .opt{min-height:120px;display:flex;flex-direction:column;justify-content:flex-start}
 .gmw .gmcard .opt small{font:500 12.5px/1.4 system-ui!important;color:var(--mute,#a9b0c2)!important}
 .gmw .gmcard .opt b{font:700 16px system-ui!important;color:#fff!important}
+.gmrules{display:grid;gap:8px}
+.gmrule{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--sf2,#ffffff0a);border:1.5px solid var(--ln,#ffffff1a)}
+.gmrule i{font-style:normal;font-size:20px;flex:none;width:34px;height:34px;border-radius:10px;background:#ffffff12;display:flex;align-items:center;justify-content:center}
+.gmrule span{display:flex;flex-direction:column;gap:2px}
+.gmw .gmrule b{font:700 15px system-ui!important;color:#fff!important;text-transform:none!important}
+.gmw .gmrule small{font:500 12.5px/1.4 system-ui!important;color:var(--mute,#a9b0c2)!important;text-transform:none!important}
