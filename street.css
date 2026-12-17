@@ -1195,3 +1195,36 @@ body.noanim .s5m,body.noanim .s5mi{animation:none}
 .cp .pers{position:static;margin-top:2px;padding:0 4px}
 .plg .plr{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #ffffff10}.plg .plr:first-of-type{border-top:0}
 .plg .plr small{font:600 12px system-ui;color:#c8cdd8;text-transform:none}
+/* ===== fixes from the iPhone screenshots ===== */
+/* standings: your row readable on any team colour (Brooklyn black, Lakers purple…) */
+.gtr.gme,.gsr.gme{background:linear-gradient(90deg,var(--tc1),color-mix(in srgb,var(--tc1) 70%,#0b0d14))!important;box-shadow:inset 0 0 0 2px #fff,0 0 14px color-mix(in srgb,var(--tc2) 50%,transparent)!important}
+.gtr.gme *,.gsr.gme *{color:var(--tink,#fff)!important}
+.gtr.gme .gcr,.gtr.gme .gcr *{color:revert!important}
+/* GM step 1: mode cards like the Hoop Builder home tiles */
+.gopt.gmo{display:flex!important;align-items:center;gap:14px;text-align:left;padding:18px 16px!important;border-radius:20px!important;border:2px solid #ffffff30!important;opacity:.72;transition:opacity .25s,transform .2s,box-shadow .3s;color:#14101e}
+.gopt.gmo.std{background:linear-gradient(120deg,#ffe066,#ffb627 55%,#ff8a3d)!important}
+.gopt.gmo.sb{background:linear-gradient(120deg,#8be9fd,#5b8cff 55%,#8b5cf6)!important;color:#fff}
+.gopt.gmo.on{opacity:1;border-color:#fff!important;box-shadow:0 0 0 3px #0b0d14,0 0 26px color-mix(in srgb,#fff 40%,transparent),0 10px 28px #0008;transform:scale(1.01)}
+.gopt.gmo:before{display:none!important}
+.gopt.gmo>i{font-style:normal;font-size:30px;width:56px;height:56px;border-radius:16px;background:#ffffff55;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 0 0 2px #fff8}
+.gopt.gmo>span{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gopt.gmo b{font:800 24px/1 Impact,var(--disp),sans-serif!important;color:inherit!important;letter-spacing:.02em}
+.gopt.gmo small{font:600 13.5px/1.35 system-ui!important;color:inherit!important;opacity:.85;text-transform:none!important}
+.gopt.gmo>em{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:#fff;color:#0b0d14;display:flex;align-items:center;justify-content:center;font:800 16px system-ui;opacity:0;transition:opacity .2s}
+.gopt.gmo.on>em{opacity:1}
+/* GM step 3: show what each rookie changes */
+.gbsum{display:grid;grid-template-columns:1fr .7fr 1.3fr;gap:6px;margin:4px 0 12px}
+.gbsum>div{padding:10px 12px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff1a;display:flex;flex-direction:column;gap:2px}
+.gbsum small{font:800 10.5px system-ui;letter-spacing:.12em;color:#8f96a8}.gbsum b{font:800 20px Impact,var(--disp),sans-serif;color:#fff}.gbsum b i{font-style:normal;color:#ffd23f}
+.gbsum.on>div:first-child{border-color:#ffd23f66;background:#ffd23f12}
+.gbld{transition:background-color .3s,border-color .3s}
+.gbld.on{background:linear-gradient(90deg,color-mix(in srgb,var(--tc1,#3b82f6) 30%,#15181f),#15181f)!important;border-color:#ffd23f88!important}
+.gbld span s{display:block;text-decoration:line-through;opacity:.55;font-size:.8em}
+.gbld span u{display:block;text-decoration:none;color:#ffd23f}.gbld span u i{font-style:normal;color:#7df0b8;font-size:.75em;margin-left:4px}
+/* setup steps: the fixed buttons at the bottom never cover the last card */
+.gmw.gms .gbody,.gmw .gbody:has(~ .gfoot){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 250px)!important}
+.gmw .gbody:has(~ .gfoot){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}
+.gmw:has(.gfoot>:nth-child(2)) .gbody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 230px)!important}
+.gopt.gmo{flex-direction:row!important;justify-content:flex-start!important;min-height:0!important}
+/* step banners: text colour picked for the team colour (white on black Brooklyn, dark on gold Indiana…) */
+.gbanner{color:var(--tink,#0b0d14)!important}
