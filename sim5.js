@@ -10,13 +10,23 @@
  const isGM=()=>C&&C.mode==='gm'&&C.gm&&C.gm.team&&C.gm.stage!=='setup'&&C.gs;
 
  /* ================= 1 · PERSONALITY & CHEMISTRY ================= */
- const PERS={leader:['👑',L('Leader','Leader')],pro:['🎯',L('Professionista','Professional')],calm:['😌',L('Tranquillo','Easygoing')],ego:['💰',L('Egocentrico','Diva')],hot:['🔥',L('Testa calda','Hothead')]};
- window.persOf=q=>{const n=q&&(q.n||q.name)||'',v=hsh('p:'+n);return v<.15?'leader':v<.5?'pro':v<.7?'calm':v<.85?'ego':'hot'};
- const persTag=q=>{const p=PERS[persOf(q)];return`<i class="pers ${persOf(q)}" title="${p[1]}">${p[0]}</i>`};
+ /* character traits: each one has a real effect */
+ const PERS={leader:['👑',L('Leader','Leader'),L('+6 chimica in rotazione (max 2)','+6 chemistry in the rotation (max 2)')],
+  mentor:['🧠',L('Mentore','Mentor'),L('+2 chimica, i giovani crescono di più in estate','+2 chemistry, young players grow more in summer')],
+  pro:['🎯',L('Professionista','Professional'),L('Affidabile: nessun problema di spogliatoio','Reliable: no locker-room issues')],
+  clutch:['❄️',L('Clutch','Clutch'),L('Più forte ai playoff (+0,4 squadra ciascuno)','Better in the playoffs (+0.4 team each)')],
+  calm:['😌',L('Tranquillo','Easygoing'),L('Accetta qualsiasi ruolo','Accepts any role')],
+  ego:['💰',L('Egocentrico','Diva'),L('In panchina perde chimica e chiede la cessione','On the bench he costs chemistry and asks out')],
+  hot:['🔥',L('Testa calda','Hothead'),L('−3 chimica, ma si carica nelle serie vincenti','−3 chemistry, but fired up on winning streaks')]};
+ window.persOf=q=>{const n=q&&(q.n||q.name)||'',v=hsh('p:'+n);return v<.12?'leader':v<.2?'mentor':v<.45?'pro':v<.55?'clutch':v<.7?'calm':v<.85?'ego':'hot'};
+ window.PERS=PERS;
+ const persTag=q=>{const k=persOf(q),p=PERS[k];return`<i class="pers ${k}" title="${p[1]}: ${p[2]}"><u>${p[0]}</u><s>${p[1]}</s></i>`};
  window.persTag=persTag;
+ window.persLegend=()=>`<div class="s5c plg"><div class="s5h"><b>${L('TRATTI DI CARATTERE','CHARACTER TRAITS')}</b></div>${Object.keys(PERS).map(k=>`<div class="plr"><i class="pers ${k}"><u>${PERS[k][0]}</u><s>${PERS[k][1]}</s></i><small>${PERS[k][2]}</small></div>`).join('')}</div>`;
  /* chemistry 0-100 for a rotation (array of players, best first), plus the reasons behind it */
  function chemOf(rot,ctx){let v=55;const why=[],top=rot.slice(0,8);
   const ld=top.filter(q=>persOf(q)==='leader').length;if(ld){v+=Math.min(2,ld)*6;why.push([+Math.min(2,ld)*6,L(`${ld} leader in rotazione`,`${ld} leader(s) in the rotation`)])}
+  const mt=top.filter(q=>persOf(q)==='mentor').length;if(mt){v+=Math.min(2,mt)*2;why.push([Math.min(2,mt)*2,L(`${mt} mentore`,`${mt} mentor(s)`)])}
   rot.slice(5).forEach(q=>{if(persOf(q)==='ego'&&(ovrQ(q)>=77)){v-=7;why.push([-7,L(`${lastN(q.n)} vuole più minuti`,`${lastN(q.n)} wants more minutes`)])}});
   const hot=top.filter(q=>persOf(q)==='hot').length;if(hot){const d=ctx.streak>=3?2:-3*Math.min(2,hot);v+=d;why.push([d,d>0?L('Le teste calde sono cariche','Hotheads are fired up'):L(`${hot} teste calde`,`${hot} hothead(s)`)])}
   if(ctx.wp!=null){const d=Math.round((ctx.wp-.5)*30);if(d){v+=d;why.push([d,d>0?L('Si vince: morale alto','Winning: morale up'):L('Si perde: morale basso','Losing: morale down')])}}
@@ -31,7 +41,7 @@
  function carChemUnused(){const S=C.S;if(!S||S.k!=='nba'||!T[S.team])return null;const all=nbaAll(S.team,1).filter(q=>!q.tw).map(q=>({n:q.n,pl:q.pl,g:q.g,o:ovr(q.g||'E',q.r),r:q.r})).sort((a,b)=>b.o-a.o),gp=S.w+S.l;
   let st=0;for(let i=S.log.length-1;i>=0&&S.log[i].win;i--)st++;return chemOf(all,{wp:gp>=5?S.w/gp:null,streak:st,adj:(C.chemAdj||0)+((C.rel||50)-50)*.15})}
  /* strength effects */
- if(typeof gmQ==='function'){const _q=gmQ;gmQ=function(x){let v=_q.apply(this,arguments);try{if(isGM()&&x===C.gm.team){v+=(gmChemC()-55)*.035+trnQ()}}catch(e){}return v}}
+ if(typeof gmQ==='function'){const _q=gmQ;gmQ=function(x){let v=_q.apply(this,arguments);try{if(isGM()&&x===C.gm.team){v+=(gmChemC()-55)*.035+trnQ();if(C.gs.stage==='post')v+=Math.min(3,gmRot(x).slice(0,8).filter(q=>persOf(q)==='clutch').length)*.4}}catch(e){}return v}}
  let _gc={k:'',v:55};const gmChemC=()=>{const k=C.si+':'+C.gs.day+':'+(C.tlog||[]).length+':'+(C.gm.rot||[]).join(',')+':'+(C.gm.chemAdj||0);if(_gc.k!==k){_gc={k,v:55};_gc.v=gmChem().v}return _gc.v};
  /* career: chemistry is the game's existing team chemistry (roster.js); personalities, press and rivalries feed it through chemAdd */
  const chemNudge=d=>{try{const S=C.S;if(S&&S.k==='nba'&&typeof chemAdd==='function')chemAdd(S.team,d)}catch(e){}};
@@ -154,7 +164,7 @@
    gmNews(L(`🏢 Il proprietario: obiettivo ${ok?'raggiunto':'mancato'} (${goalTxt(o.goal)}). Fiducia ${o.trust}`,`🏢 Owner: goal ${ok?'met':'missed'} (${goalTxt(o.goal)}). Trust ${o.trust}`));
    if(g.rules.job===0&&o.trust<15){g.fired=1;gmNews(L('🏢 Il proprietario ha perso la fiducia: sei licenziato.','🏢 The owner has lost faith: you are fired.'));save();render();return}}catch(e){console.error(e)}
   /* young players grow with development training and leaders around them */
-  let grow=0;try{const days=g.trnD||{},tot=Object.values(days).reduce((a,b)=>a+b,0)||1,dev=Object.keys(days).reduce((a,k)=>a+days[k]/tot*(TRN[k]?TRN[k][4]:0),0),ld=gmRot(me).slice(0,8).filter(q=>persOf(q)==='leader').length;
+  let grow=0;try{const days=g.trnD||{},tot=Object.values(days).reduce((a,b)=>a+b,0)||1,dev=Object.keys(days).reduce((a,k)=>a+days[k]/tot*(TRN[k]?TRN[k][4]:0),0),ld=gmRot(me).slice(0,8).filter(q=>persOf(q)==='leader').length+gmRot(me).slice(0,8).filter(q=>persOf(q)==='mentor').length*1.5;
    faAllQ(me).forEach(q=>{if(faAge(q)<=24&&R()<dev*.35+Math.min(2,ld)*.1){faSetO(q,faO(q)+1);grow++}});if(grow)gmNews(L(`🏋️ Allenamento e leader: ${grow} giovani migliorano di +1`,`🏋️ Training and leaders: ${grow} young players +1`))}catch(e){}
   g.devG=0;g.trnD={};g.chemAdj=(g.chemAdj||0)*.4;g.unh={};
   const r=_o.apply(this,arguments);try{g.devG=grow}catch(e){}return r}}
@@ -163,11 +173,13 @@
  if(typeof gmTabSeason==='function'){const _ts=gmTabSeason;gmTabSeason=function(){const h=_ts.apply(this,arguments);try{if(!isGM())return h;const gs=C.gs,rv=rivOf();let nx=null;if(rv&&gs.stage==='reg')for(let d=gs.day;d<gs.days.length;d++){if(gs.days[d].some(([a,b])=>(a===C.gm.team&&b===rv)||(b===C.gm.team&&a===rv))){nx=d-gs.day;break}}
    const grid=`<div class="s5grid">${ownCard()}${trnCard()}${rivCard(nx)}${feedCard()}</div>`,i=h.indexOf('<div class="ghd"');return i>0?h.slice(0,i)+grid+h.slice(i):h+grid}catch(e){console.error(e);return h}}}
  if(typeof gmTabTeam==='function'){const _tt=gmTabTeam;gmTabTeam=function(){const h=_tt.apply(this,arguments);try{if(!isGM())return h;const c=gmChem();
-   const tags=gmRot(C.gm.team).slice(0,10).map(q=>`<span class="s5pp">${persTag(q)}${esc(lastN(q.n))}</span>`).join('');
-   return h+`<div class="ghd">${L('SPOGLIATOIO','LOCKER ROOM')}</div>${chemCard(c,'🧪 '+L('CHIMICA','CHEMISTRY'))}<div class="s5ppl">${tags}</div><div class="ghd">${L('SCOUTING','SCOUTING')}</div>${scCard()}`}catch(e){console.error(e);return h}}}
+   const map={};faAllQ(C.gm.team).forEach(q=>{map[esc(gmLast(q.n).toUpperCase())]=q});
+   const hh=h.replace(/(<div class="gpr[^"]*"[^>]*>[\s\S]*?<b>)([^<]+)(<\/b>)/g,(m0,a,nmx,b)=>map[nmx]?a+nmx+' '+persTag(map[nmx])+b:m0);
+   return hh+`<div class="ghd">${L('SPOGLIATOIO','LOCKER ROOM')}</div>${chemCard(c,'🧪 '+L('CHIMICA','CHEMISTRY'))}${persLegend()}<div class="ghd">${L('SCOUTING','SCOUTING')}</div>${scCard()}`}catch(e){console.error(e);return h}}}
  if(typeof scSeason==='function'){const _ss=scSeason;scSeason=function(){let h=_ss.apply(this,arguments);try{const S=C.S;if(!S||(ui.stab||0)!==0||S.post)return h;const rv=rivOf();let nx=null;if(rv)for(let i=S.g;i<S.n;i++)if(S.opp[i]===rv){nx=i-S.g;break}
    const extra=`<div class="s5grid car">${rivCard(nx)}<div class="s5c fame"><div class="s5h"><b>⭐ ${L('FAMA','FAME')}</b><span class="s5v">${Math.round(C.fame||0)}</span></div><div class="s5bar"><i style="width:${C.fame||0}%;background:#ffd23f"></i></div><small class="s5n">${L('Cresce con punti, premi, rivalità vinte e conferenze stampa. Più fama = più voti per l\'All-Star.','Grows with points, awards, rivalry wins and pressers. More fame = more All-Star votes.')}</small></div>${feedCard()}</div>`;
    const i=h.lastIndexOf('<div class="actions');return i>0?h.slice(0,i)+extra+h.slice(i):h+extra}catch(e){console.error(e);return h}}}
- if(typeof tabTeam==='function'){const _tb=tabTeam;tabTeam=function(){const h=_tb.apply(this,arguments);try{const S=C.S;if(!S||S.k!=='nba')return h;const all=nbaAll(S.team,1).filter(q=>!q.tw).sort((a,b)=>ovr(b.g||'E',b.r)-ovr(a.g||'E',a.r)).slice(0,10);
-   return h+`<section class="card"><div class="mmk">${L('SPOGLIATOIO','LOCKER ROOM')}</div><div class="s5ppl">${all.map(q=>`<span class="s5pp">${persTag(q)}${esc(lastN(q.n))}</span>`).join('')}</div><p class="small mute">👑 ${L('leader','leader')} · 🎯 ${L('professionista','pro')} · 😌 ${L('tranquillo','easygoing')} · 💰 ${L('egocentrico','diva')} · 🔥 ${L('testa calda','hothead')}</p></section>`}catch(e){return h}}}
+ if(typeof tabTeam==='function'){const _tb=tabTeam;tabTeam=function(){const h=_tb.apply(this,arguments);try{const S=C.S;if(!S||S.k!=='nba')return h;const map={};nbaAll(S.team,1).forEach(q=>{map[esc(q.n)]=q});
+   const hh=h.replace(/(<div class="kv[^"]*"><span>(?:<b>)?)([^<]+?)((?:<\/b>)? <small)/g,(m0,a,nmx,b)=>map[nmx]?a+nmx+' '+persTag(map[nmx])+b:m0).replace(/(<div class="cp[^"]*"[^>]*>[\s\S]*?<small>)([^<]+)(<\/small>)/g,(m0,a,ln,b)=>{const q=Object.values(map).find(z=>lastN(z.n)===ln);return q?a+ln+' '+persTag(q).replace('<s>','<s hidden>')+b:m0});
+   return hh+persLegend()}catch(e){return h}}}
 })();

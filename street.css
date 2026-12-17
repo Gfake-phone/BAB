@@ -1174,3 +1174,24 @@ body.noanim .s5m,body.noanim .s5mi{animation:none}
 .gedv i{font-style:normal;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
 .gedv.y{background:#3ddc9722;color:#bdf0d2}.gedv.y i{background:#3ddc97;color:#08140d}
 .gedv.n{background:#ff5d7322;color:#ffc2cc}.gedv.n i{background:#ff5d73;color:#fff}
+/* ===== multi-asset direct trades ===== */
+.tdh{display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 45%,#15181f),#15181f);border:1px solid #ffffff1f}
+.tdh small{font:800 10.5px system-ui;letter-spacing:.14em;color:#ffffffb0}.tdh b{font:800 15px Impact,var(--disp),sans-serif;color:#fff}
+.tdm{position:relative;display:flex;align-items:center;gap:7px;padding:7px 26px 7px 7px;border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--c1) 22%,#15181f),#15181f);border:1px solid color-mix(in srgb,var(--c1) 55%,#fff 8%)}
+.tdm .gjer{width:28px;height:32px;flex:none}.tdm span{flex:1;display:flex;flex-direction:column;min-width:0}.tdm b{font:800 13.5px Impact,var(--disp),sans-serif;color:#fff;line-height:1.1}
+.tdm small{font:600 10.5px system-ui;color:#c8cdd8;text-transform:none;line-height:1.3}
+.tdm em{font-style:normal;flex:none;width:30px;height:28px;border-radius:8px;background:#fff;color:#0b0d14;display:flex;align-items:center;justify-content:center;font:800 15px Impact,var(--disp),sans-serif}
+.tdm>button{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;border:0;background:#0007;color:#fff;font:700 10px system-ui}
+.tdadd{border:2px dashed #ffffff33;background:#ffffff05;color:#c8cdd8;border-radius:12px;padding:10px 6px;font:700 12px system-ui;text-transform:none}
+.tdadd.on{border-color:#fff;color:#fff;background:#ffffff0d}
+.tdeal{align-items:start!important}
+/* character traits next to names */
+.pers{font-style:normal;display:inline-flex;align-items:center;gap:3px;vertical-align:middle;padding:1px 6px 1px 4px;border-radius:999px;background:#ffffff14;font:700 10px system-ui;letter-spacing:0;text-transform:none;color:#e6e9f0;line-height:1.4;white-space:nowrap}
+.pers u{text-decoration:none;font-size:11px}.pers s{text-decoration:none}
+.pers.leader{background:#ffd23f26;color:#ffe08a}.pers.mentor{background:#7cc4ff22;color:#b8dcff}.pers.pro{background:#ffffff14}.pers.clutch{background:#9be7ff22;color:#c9f3ff}
+.pers.calm{background:#3ddc9718;color:#a8f0cd}.pers.ego{background:#ff9f1c22;color:#ffc77a}.pers.hot{background:#ff5d7326;color:#ffb0bc}
+.trow .pers s,.tdm .pers s,.gpr .pers s,.ofp .pers s{display:none}
+.trow .pers,.tdm .pers,.gpr .pers,.ofp .pers{padding:1px 4px}
+.cp .pers{position:static;margin-top:2px;padding:0 4px}
+.plg .plr{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #ffffff10}.plg .plr:first-of-type{border-top:0}
+.plg .plr small{font:600 12px system-ui;color:#c8cdd8;text-transform:none}
