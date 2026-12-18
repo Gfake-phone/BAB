@@ -75,7 +75,8 @@ function faRemove(x,q){const R_=T[x][sp()];['E','L'].forEach(p=>{const i=R_[p].i
 function faPick(x,maxO,fit){const R_=T[x][sp()],nE=R_.E.length,nL=R_.L.length,need=nL<6?'L':nE<7?'E':null;
  let pool=C.lfa.filter(q=>(maxO==null||faO(q)<=maxO)&&(!fit||fit(q)));if(need){const pp=pool.filter(q=>(q.g||q.ps[0])===need);if(pp.length)pool=pp}
  if(!pool.length)return null;pool.sort((a,b)=>faO(b)-faO(a));return pool[R()<.55?0:ri(0,Math.min(4,pool.length-1))]}
-function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
+function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[],gmFA=C.mode==='gm'&&C.gm&&C.gm.rules&&C.gm.rules.fa!==0;
+ C.lfa&&C.lfa.forEach(q=>{delete q.bird});
  C.capY=(C.capY||0)+1;
  /* 0) everyone ages a year; veterans over 30 rated 75 or less may retire */
  TIDS.forEach(x=>faAllQ(x).forEach(q=>{q.a=faAge(q)+1;const o=faO(q);if(R()<faRetP(q.a,o)){faRemove(x,q);const nb=faProspect();nb.nw=1;C.lprosp.push(nb);log.push({si,t:x,n:q.n,o,k:'ret',a:q.a,nn:nb.n})}}));
@@ -103,7 +104,8 @@ function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
  if(typeof pkAfterDraft==='function')pkAfterDraft(si,log);
  /* 1) contracts run down */
  TIDS.forEach(x=>{const rank=new Map(plist(x).map((p,i)=>[p.q,i]));
-  faAllQ(x).forEach(q=>{if(q.y==null)return;q.y--;if(q.y>0){if(!q.tw&&q.s)q.s=Math.round(q.s*1.065*100)/100;return}const o=faO(q),rk=rank.get(q);
+  faAllQ(x).forEach(q=>{if(q.y==null)return;q.y--;if(q.y>0){if(q.sN){q.s=q.sN;delete q.sN}else if(!q.tw&&q.s)q.s=Math.round(q.s*1.065*100)/100;return}const o=faO(q),rk=rank.get(q);
+   if(gmFA&&x===C.gm.team){faRemove(x,q);q.bird=x;q.birdSi=si;q.tw=0;q.fy=0;C.lfa.push(q);log.push({si,t:x,n:q.n,o,k:'left'});return}
    if(R()<(rk<3?.92:rk<8?.82:q.tw?.5:.55)){const tw=q.tw&&(o<74||faStd(x)>=(x===me?14:15));
     if(tw){Object.assign(q,faDeal(o,1));log.push({si,t:x,n:q.n,o,k:'tw',y:1});return}
     /* Bird rights: the team can go over the cap to keep him, but the deeper into the tax/aprons, the lower the offer */
@@ -114,24 +116,7 @@ function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
     else if(faAge(q)<=25&&after<SCAP('ap2')&&R()<.75){Object.assign(q,{s:ask,y:d.y,tw:0});log.push({si,t:x,n:q.n,o,k:'re',y:q.y,s:q.s})}
     else{faRemove(x,q);q.tw=0;q.fy=0;C.lfa.push(q);log.push({si,t:x,n:q.n,o,k:'left',ofr:offer,ask})}}
    else{faRemove(x,q);q.tw=0;q.fy=0;C.lfa.push(q);log.push({si,t:x,n:q.n,o,k:'rel'})}})});
- /* 2) everyone fills to 14 (often 15) standard + up to 3 two-way; your team keeps one standard spot for you */
- const order=shuffle(TIDS.slice());
- const mle={};
- /* a free agent signs if the team can pay at least 85% of his ask; late in the summer short-handed teams fill with players on (near) minimum deals */
- const sign=(x,late)=>{const room=faRoom(x,mle[x]),fit=q=>late||faAsk(q)*.85<=room+1e-6;const q=faPick(x,null,fit);if(!q)return false;
-  const ask=faAsk(q),p0=payroll(x);let sal=Math.round(Math.min(ask,room)*100)/100;if(late)sal=Math.max(SCAP('min'),Math.min(sal,SCAP('min')*1.5));
-  C.lfa.splice(C.lfa.indexOf(q),1);const d=faDeal(faO(q));d.s=sal;if(sal>SCAP('min')+.01&&p0+sal>SCAP('cap'))mle[x]=1;delete q.fy;faAdd(x,q,d);log.push({si,t:x,n:q.n,o:faO(q),k:'sig',y:d.y,s:d.s});return true};
- for(let round=0;round<8;round++)order.forEach(x=>{const min=x===me?13:14;if(faStd(x)<min)sign(x)});
- order.forEach(x=>{const min=x===me?13:14;let g=0;while(faStd(x)<min&&g++<6&&sign(x,1));});
- order.forEach(x=>{const cap=x===me?14:15;if(faStd(x)<cap&&R()<.5)sign(x)});
- order.forEach(x=>{while(faTwN(x)<3&&R()<.75){const q=faPick(x,73);if(!q)break;C.lfa.splice(C.lfa.indexOf(q),1);faAdd(x,q,faDeal(faO(q),1));log.push({si,t:x,n:q.n,o:faO(q),k:'tw'})}});
- /* 3) full teams may swap their worst standard contract for a better free agent */
- order.forEach(x=>{if(R()>.35||!C.lfa.length)return;const std=faAllQ(x).filter(q=>!q.tw&&!(C.mode==='gm'&&C.gm&&x===C.gm.team&&log.some(e=>e.k==='dr'&&e.n===q.n))).sort((a,b)=>faO(a)-faO(b)),w=std[0],room=w?faRoom(x,mle[x]):0,best=C.lfa.filter(q=>faAsk(q)*.85<=room).sort((a,b)=>faO(b)-faO(a))[0];
-  if(w&&best&&faO(best)>=faO(w)+3){faRemove(x,w);w.tw=0;C.lfa.push(w);log.push({si,t:x,n:w.n,o:faO(w),k:'rel'});C.lfa.splice(C.lfa.indexOf(best),1);const d=faDeal(faO(best));d.s=Math.round(Math.min(faAsk(best),room)*100)/100;if(d.s>SCAP('min')+.01)mle[x]=1;delete best.fy;faAdd(x,best,d);log.push({si,t:x,n:best.n,o:faO(best),k:'sig',y:d.y,s:d.s})}});
- C.lfa.forEach(q=>q.fy=(q.fy||0)+1);
- /* 4) the market keeps its best 160; the rest leave the league */
- C.lfa.sort((a,b)=>faO(b)-faO(a));if(C.lfa.length>160)C.lfa.length=160;
- TIDS.forEach(x=>{const R_=T[x][sp()],by=(a,b)=>faO(b)-faO(a);R_.E.sort(by);R_.L.sort(by)});
+ if(!gmFA)lfaFill(si,log,me);
  C.falog=(C.falog||[]).filter(e=>e.si>=si-1).concat(log)}
 const _fsLF=finishSeason;finishSeason=function(){const si=C.si;const r=_fsLF.apply(this,arguments);try{lgFreeAgency(si);save()}catch(e){console.error(e)}return r};
 
@@ -167,3 +152,26 @@ const _gfaC=genFA;genFA=function(){const L=_gfaC.apply(this,arguments);try{if(!f
   let room=Math.max(SCAP('min'),roomOf(f.t));if(f.sal>room){const alt=TIDS.filter(x=>x!==me&&!L.some(o=>o!==f&&o.t===x)).map(x=>[x,roomOf(x)]).sort((a,b)=>b[1]-a[1])[0];
    if(alt&&alt[1]>room){f.t=alt[0];room=alt[1]}f.sal=f.base=Math.round(Math.min(f.sal,room)*10)/10}f.cap=Math.round(room*10)/10});}catch(e){console.error(e)}return L};
 const _fmC=faMod;faMod=function(i,k,d){const f=C.fa&&C.fa[i];if(f&&k==='sal'&&d>0&&f.cap!=null&&f.sal>=f.cap-.05){ui.faMsg=t('capNoRoom');render();return}return _fmC.apply(this,arguments)};
+/* steps 2–4 of the summer: AI teams fill their rosters, two-way deals, swaps, market trim.
+   gm=true when the GM ran his own free agency: his team only gets minimum deals to reach 13. */
+function lfaFill(si,log,me,gm){const skip=x=>gm&&x===C.gm.team;
+ /* 2) everyone fills to 14 (often 15) standard + up to 3 two-way; your team keeps one standard spot for you */
+ const order=shuffle(TIDS.slice());
+ const mle={};
+ /* a free agent signs if the team can pay at least 85% of his ask; late in the summer short-handed teams fill with players on (near) minimum deals */
+ const sign=(x,late)=>{const room=faRoom(x,mle[x]),fit=q=>late||faAsk(q)*.85<=room+1e-6;const q=faPick(x,null,fit);if(!q)return false;
+  const ask=faAsk(q),p0=payroll(x);let sal=Math.round(Math.min(ask,room)*100)/100;if(late)sal=Math.max(SCAP('min'),Math.min(sal,SCAP('min')*1.5));
+  C.lfa.splice(C.lfa.indexOf(q),1);const d=faDeal(faO(q));d.s=sal;if(sal>SCAP('min')+.01&&p0+sal>SCAP('cap'))mle[x]=1;delete q.fy;faAdd(x,q,d);log.push({si,t:x,n:q.n,o:faO(q),k:'sig',y:d.y,s:d.s});return true};
+ for(let round=0;round<8;round++)order.forEach(x=>{if(skip(x))return;const min=x===me?13:14;if(faStd(x)<min)sign(x)});
+ order.forEach(x=>{const min=x===me?13:14;let g=0;while(faStd(x)<min&&g++<6&&sign(x,1));});
+ order.forEach(x=>{if(skip(x))return;const cap=x===me?14:15;if(faStd(x)<cap&&R()<.5)sign(x)});
+ order.forEach(x=>{if(skip(x))return;while(faTwN(x)<3&&R()<.75){const q=faPick(x,73);if(!q)break;C.lfa.splice(C.lfa.indexOf(q),1);faAdd(x,q,faDeal(faO(q),1));log.push({si,t:x,n:q.n,o:faO(q),k:'tw'})}});
+ /* 3) full teams may swap their worst standard contract for a better free agent */
+ order.forEach(x=>{if(skip(x)||R()>.35||!C.lfa.length)return;const std=faAllQ(x).filter(q=>!q.tw&&!(C.mode==='gm'&&C.gm&&x===C.gm.team&&log.some(e=>e.k==='dr'&&e.n===q.n))).sort((a,b)=>faO(a)-faO(b)),w=std[0],room=w?faRoom(x,mle[x]):0,best=C.lfa.filter(q=>faAsk(q)*.85<=room).sort((a,b)=>faO(b)-faO(a))[0];
+  if(w&&best&&faO(best)>=faO(w)+3){faRemove(x,w);w.tw=0;C.lfa.push(w);log.push({si,t:x,n:w.n,o:faO(w),k:'rel'});C.lfa.splice(C.lfa.indexOf(best),1);const d=faDeal(faO(best));d.s=Math.round(Math.min(faAsk(best),room)*100)/100;if(d.s>SCAP('min')+.01)mle[x]=1;delete best.fy;faAdd(x,best,d);log.push({si,t:x,n:best.n,o:faO(best),k:'sig',y:d.y,s:d.s})}});
+ C.lfa.forEach(q=>q.fy=(q.fy||0)+1);
+ /* 4) the market keeps its best 160; the rest leave the league */
+ C.lfa.sort((a,b)=>faO(b)-faO(a));if(C.lfa.length>160)C.lfa.length=160;
+ TIDS.forEach(x=>{const R_=T[x][sp()],by=(a,b)=>faO(b)-faO(a);R_.E.sort(by);R_.L.sort(by)});
+ if(gm){const x=C.gm.team;let g=0;while(faStd(x)<13&&g++<8){const q=C.lfa.filter(q=>faAsk(q)<=SCAP('min')*1.6).sort((a,b)=>faO(b)-faO(a))[0];if(!q)break;C.lfa.splice(C.lfa.indexOf(q),1);const d=faDeal(faO(q));d.s=SCAP('min');d.y=1;delete q.fy;faAdd(x,q,d);log.push({si,t:x,n:q.n,o:faO(q),k:'sig',y:1,s:d.s})}}
+}
