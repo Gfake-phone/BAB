@@ -42,3 +42,11 @@
  const _rdB=render;render=function(){const r=_rdB.apply(this,arguments);try{track();show()}catch(e){}return r};
  try{track();show()}catch(e){}
 })();
+
+/* in-page confirm: native confirm()/alert() can't be shown inside the Claude viewer */
+window.askOK=function(msg,yes){document.querySelectorAll('.askok').forEach(e=>e.remove());const el=document.createElement('div');el.className='pcs askok';
+ const L=(a,b)=>typeof GL==='function'?GL(a,b):a;
+ el.innerHTML=`<div class="pcsh askb"><p>${String(msg).replace(/</g,'&lt;')}</p><button class="gcta" data-y>${L('SÌ, CONFERMA','YES, CONFIRM')}</button><button class="gcta ghost" data-n>${L('ANNULLA','CANCEL')}</button></div>`;
+ const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),220)};
+ el.onclick=e=>{if(e.target===el||e.target.closest('[data-n]'))close();else if(e.target.closest('[data-y]')){close();try{yes&&yes()}catch(err){console.error(err)}}};
+ document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'))};

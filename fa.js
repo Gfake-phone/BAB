@@ -99,7 +99,7 @@
    <div class="drchips">${[['all',L('TUTTI','ALL')],['aff',L('ALLA PORTATA','AFFORDABLE')],['mine',L('I TUOI','YOURS')+(mineN?' '+mineN:'')],['off',L('OFFERTE','OFFERS')+' '+Object.keys(f.off).length]].concat(RL.map(r=>[r,r])).map(([k,l])=>`<button class="${flt===k?'on':''}" onclick="faF('${k}')">${l}</button>`).join('')}</div>
    <div class="falist">${rows}</div>
    <button class="gcta" onclick="faNext()">${f.day<DAYS?L('AVANZA AL GIORNO','GO TO DAY')+' '+(f.day+1)+' →':L('CHIUDI LA FREE AGENCY','CLOSE FREE AGENCY')+' →'}</button>
-   ${f.day<DAYS?`<button class="gcta ghost" onclick="if(confirm('${L('Chiudere subito la free agency? Le altre squadre completeranno le rose.','Close free agency now? The other teams will fill their rosters.')}'))faEnd()">⏭ ${L('CHIUDI SUBITO','CLOSE NOW')}</button>`:''}
+   ${f.day<DAYS?`<button class="gcta ghost" onclick=\"askOK('${L('Chiudere subito la free agency? Le altre squadre completeranno le rose.','Close free agency now? The other teams will fill their rosters.')}',faEnd)\">⏭ ${L('CHIUDI SUBITO','CLOSE NOW')}</button>`:''}
    ${lg?`<div class="ghd">${L('MOVIMENTI','MOVES')}</div><div class="falog">${lg}</div>`:''}`}
 
  /* ---------- extensions in the team tab ---------- */

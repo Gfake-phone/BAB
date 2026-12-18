@@ -57,7 +57,7 @@
 
  function lotH(p){const me=C.gm.team,top=p.ord.slice(0,4);
   return`<div class="drlot"><div class="ghd">🎱 ${L('LOTTERY DEL DRAFT','DRAFT LOTTERY')}<small>${L('le prime 4 scelte','the top 4 picks')}</small></div>
-  <div class="drlotg">${[3,2,1,0].map(i=>{const x=top[i],shown=p.lot>3-i,from=p.proj.indexOf(x)+1;return`<div class="drball${shown?' on':''}${shown&&x===me?' me':''}"><em>#${i+1}</em>${shown?`${gmCrest(x,40)}<b>${esc(gmCity(x))}</b><small>${from>i+1?`▲ ${L('da','from')} #${from}`:from<i+1?`▼ ${L('da','from')} #${from}`:L('confermata','holds')}</small>`:'<b>?</b>'}</div>`}).join('')}</div>
+  <div class="drlotg">${[3,2,1,0].map(i=>{const x=top[i],shown=p.lot>3-i,from=p.proj.indexOf(x)+1;return`<div class="drball${shown?' on':''}${shown&&x===me?' drbme':''}"><em>#${i+1}</em>${shown?`${gmCrest(x,40)}<b>${esc(gmCity(x))}</b><small>${from>i+1?`▲ ${L('da','from')} #${from}`:from<i+1?`▼ ${L('da','from')} #${from}`:L('confermata','holds')}</small>`:'<b>?</b>'}</div>`}).join('')}</div>
   ${p.lot<4?`<button class="gcta" onclick="drLotNext()">${p.lot?L('…','…'):L('ESTRAI LE PALLINE','DRAW THE BALLS')}</button>`:`<button class="gcta" onclick="drGo()">${L('INIZIA IL DRAFT','START THE DRAFT')} →</button>`}</div>`}
 
  function boardH(p){const me=C.gm.team,sl=cur(p),my=p.slots.filter(s=>s.w===me);
