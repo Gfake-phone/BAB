@@ -96,7 +96,7 @@ function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
     if(faStd(x)>=cap){const w=faWorst(x,q,drafted);
      /* 2nd round: the least useful player is cut, and that can be the rookie himself (his rights go to free agency) */
      const rv=faO(q)+Math.max(0,(q.pot||0)-faO(q))*.5,wv=w?faO(w)+(faAge(w)<=25&&w.pot?Math.max(0,w.pot-faO(w))*.5:0)-(faAge(w)>=32?(faAge(w)-31)*.8:0):-1;
-     if(p>30&&w&&rv<wv){Object.assign(q,faRookie(p));C.lfa.push(q);done=true;num++;log.push({si,t:x,n:q.n,o:faO(q),k:'dr',p,a:q.a,via:sl.o!==x?sl.o:undefined});log.push({si,t:x,n:q.n,o:faO(q),k:'rel',a:q.a});continue}
+     if(p>30&&w&&rv<wv&&!(C.mode==='gm'&&C.gm&&x===C.gm.team)){Object.assign(q,faRookie(p));C.lfa.push(q);done=true;num++;log.push({si,t:x,n:q.n,o:faO(q),k:'dr',p,a:q.a,via:sl.o!==x?sl.o:undefined});log.push({si,t:x,n:q.n,o:faO(q),k:'rel',a:q.a});continue}
      if(w){faRemove(x,w);w.tw=0;C.lfa.push(w);log.push({si,t:x,n:w.n,o:faO(w),k:'rel',a:w.a})}}
     if(faStd(x)<cap){faAdd(x,q,faRookie(p));drafted.push(q);done=true;num++;log.push({si,t:x,n:q.n,o:faO(q),k:'dr',p,a:q.a,y:q.y,s:q.s,via:sl.o!==x?sl.o:undefined})}}
    if(!done){C.lfa.push(q);log.push({si,t:'FA',n:q.n,o:faO(q),k:'und',a:q.a})}})}
@@ -126,7 +126,7 @@ function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
  order.forEach(x=>{const cap=x===me?14:15;if(faStd(x)<cap&&R()<.5)sign(x)});
  order.forEach(x=>{while(faTwN(x)<3&&R()<.75){const q=faPick(x,73);if(!q)break;C.lfa.splice(C.lfa.indexOf(q),1);faAdd(x,q,faDeal(faO(q),1));log.push({si,t:x,n:q.n,o:faO(q),k:'tw'})}});
  /* 3) full teams may swap their worst standard contract for a better free agent */
- order.forEach(x=>{if(R()>.35||!C.lfa.length)return;const std=faAllQ(x).filter(q=>!q.tw).sort((a,b)=>faO(a)-faO(b)),w=std[0],room=w?faRoom(x,mle[x]):0,best=C.lfa.filter(q=>faAsk(q)*.85<=room).sort((a,b)=>faO(b)-faO(a))[0];
+ order.forEach(x=>{if(R()>.35||!C.lfa.length)return;const std=faAllQ(x).filter(q=>!q.tw&&!(C.mode==='gm'&&C.gm&&x===C.gm.team&&log.some(e=>e.k==='dr'&&e.n===q.n))).sort((a,b)=>faO(a)-faO(b)),w=std[0],room=w?faRoom(x,mle[x]):0,best=C.lfa.filter(q=>faAsk(q)*.85<=room).sort((a,b)=>faO(b)-faO(a))[0];
   if(w&&best&&faO(best)>=faO(w)+3){faRemove(x,w);w.tw=0;C.lfa.push(w);log.push({si,t:x,n:w.n,o:faO(w),k:'rel'});C.lfa.splice(C.lfa.indexOf(best),1);const d=faDeal(faO(best));d.s=Math.round(Math.min(faAsk(best),room)*100)/100;if(d.s>SCAP('min')+.01)mle[x]=1;delete best.fy;faAdd(x,best,d);log.push({si,t:x,n:best.n,o:faO(best),k:'sig',y:d.y,s:d.s})}});
  C.lfa.forEach(q=>q.fy=(q.fy||0)+1);
  /* 4) the market keeps its best 160; the rest leave the league */

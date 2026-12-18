@@ -25,7 +25,7 @@
  window.gmRecapClose=function(){if(C.gm.recap)C.gm.recap.seen=true;save();render();window.scrollTo(0,0)};
  window.gmRecapOpen=function(si){const r=C.gm.recaps&&C.gm.recaps[si];if(!r)return;C.gm.recap=Object.assign(r,{seen:false});ui.gtab='season';render();window.scrollTo(0,0)};
  function recapHTML(R){const me=C.gm.team,t=T[me],b=R.before,a=R.after,d=a.ovr-b.ovr,dw=b.prevW!=null?b.w-b.prevW:null,mine=x=>x&&x.t===me;
-  const awc=(k,p,extra)=>p?`<div class="rcaw${mine(p)?' rcme':''}">${gmCrest(p.t,34)}<span><small>${awName(k)}</small><b>${esc(p.n||'')}</b><i>${extra||p.line}</i></span>${mine(p)?'<em>⭐</em>':''}</div>`:'';
+  const awc=(k,p,extra)=>p?`<div class="rcaw${mine(p)?' rcme':''}"><i class="rctr">🏆</i>${gmCrest(p.t,34)}<span><small>${awName(k)}</small><b>${esc(p.n||'')}</b><i>${extra||p.line}</i></span>${mine(p)?'<em>⭐</em>':''}</div>`:'';
   return`<div class="rcp">
   <div class="rch thsc-on" style="--c1:${t.c1};--c2:${t.c2}">${typeof thScene==='function'?thScene(me,'slot'):''}<i class="thscrim"></i>
    <small>${L('RIEPILOGO STAGIONE','SEASON RECAP')} · ${esc(R.s)}</small><h2>${esc(gmCity(me).toUpperCase())}</h2><b>${b.w}-${b.l} · ${esc(gmResL(b.res))}</b>${b.champ?`<span class="rcch">🏆 ${L('Campioni','Champions')}: ${esc(gmCity(b.champ))}</span>`:''}</div>
@@ -36,10 +36,10 @@
   <div class="rclist">${R.grow.length?R.grow.slice(0,10).map(x=>`<div class="rcp1">${gmJer(me,x.num)}<span><b>${esc(lastN(x.n).toUpperCase())}</b><small>${x.age} ${L('anni','yrs')}</small></span><i>${x.a}</i><u>→</u><em class="${x.b>x.a?'up':'dn'}">${x.b}</em></div>`).join(''):`<p class="thow">${L('Nessun cambiamento di overall quest\'estate.','No overall changes this summer.')}</p>`}</div>
   ${R.inn.length||R.out.length?`<div class="ghd">${L('ARRIVI E PARTENZE','IN AND OUT')}</div><div class="rcio">${R.inn.map(x=>`<span class="in">＋ ${esc(lastN(x.n))} <b>${x.o}</b> <small>${esc(x.how)}</small></span>`).join('')}${R.out.map(x=>`<span class="out">－ ${esc(lastN(x.n))} <b>${x.o}</b></span>`).join('')}</div>`:''}
   <div class="ghd">${L('PREMI DELLA LEGA','LEAGUE AWARDS')}</div>
-  <div class="rcaws">${awc('mvp',R.aw.mvp)}${awc('dpoy',R.aw.dpoy,R.aw.dpoy&&R.aw.dpoy.ds)}${awc('roy',R.aw.roy)}${awc('six',R.aw.six)}${awc('sc',R.aw.sc)}${R.aw.coy?`<div class="rcaw${R.aw.coy.t===me?' rcme':''}">${gmCrest(R.aw.coy.t,34)}<span><small>${awName('coy')}</small><b>${esc(R.aw.coy.n)}</b><i>${esc(gmCity(R.aw.coy.t))} · ${R.aw.coy.w} ${L('vittorie','wins')}</i></span>${R.aw.coy.t===me?'<em>⭐</em>':''}</div>`:''}</div>
+  <div class="rcaws">${awc('mvp',R.aw.mvp)}${awc('dpoy',R.aw.dpoy,R.aw.dpoy&&R.aw.dpoy.ds)}${awc('roy',R.aw.roy)}${awc('six',R.aw.six)}${awc('sc',R.aw.sc)}${R.aw.coy?`<div class="rcaw${R.aw.coy.t===me?' rcme':''}"><i class="rctr">🏆</i>${gmCrest(R.aw.coy.t,34)}<span><small>${awName('coy')}</small><b>${esc(R.aw.coy.n)}</b><i>${esc(gmCity(R.aw.coy.t))} · ${R.aw.coy.w} ${L('vittorie','wins')}</i></span>${R.aw.coy.t===me?'<em>⭐</em>':''}</div>`:''}</div>
   <div class="ghd">ALL-NBA</div>${R.aw.all.map((tm,i)=>`<div class="rcall"><small>${i+1}° ${L('QUINTETTO','TEAM')}</small><div>${tm.map(p=>`<span class="${mine(p)?'rcme':''}">${esc(lastN(p.n))} <i>${p.t}</i></span>`).join('')}</div></div>`).join('')}
   <button class="gcta" onclick="gmRecapClose()">${L('INIZIA LA NUOVA STAGIONE','START THE NEW SEASON')} →</button></div>`}
- const _ts=gmTabSeason;gmTabSeason=function(){const R=C.gm.recap;if(R&&!R.seen)return recapHTML(R);return _ts.apply(this,arguments)};
+ const _ts=gmTabSeason;gmTabSeason=function(){const R=C.gm.recap;if(R&&!R.seen){const me=C.gm.team,won=['mvp','dpoy','sc','roy','six'].some(k=>R.aw[k]&&R.aw[k].t===me)||(R.aw.coy&&R.aw.coy.t===me);if(won&&!R.cf){R.cf=1;save();setTimeout(()=>typeof confetti==='function'&&confetti(['#ffd23f',T[me].c1,'#ffffff'],90),1300)}return recapHTML(R)}return _ts.apply(this,arguments)};
  const _th=gmTabHist;gmTabHist=function(){let h=_th.apply(this,arguments);const rs=C.gm.recaps||{},ks=Object.keys(rs).map(Number).sort((a,b)=>b-a);
   if(ks.length)h+=`<div class="ghd">${L('RIEPILOGHI','RECAPS')}</div><div class="rcbtns">${ks.map(k=>`<button onclick="gmRecapOpen(${k})">${esc(rs[k].s)} · ${rs[k].before.w}-${rs[k].before.l}</button>`).join('')}</div>`;return h};
 })();
