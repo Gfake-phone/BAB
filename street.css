@@ -1434,3 +1434,8 @@ em.tier[data-tier=dia],em.tier[data-tier=pink],em.tier[data-tier=opal]{backgroun
 .pctal span{font:600 11.5px system-ui;color:#c8cdd8;text-transform:none}
 .pctal[data-t="5"]{background:linear-gradient(90deg,#ffd23f30,#ff6bd530);border-color:#ffd23f}.pctal[data-t="5"] b{animation:rcStar 1.8s ease-in-out infinite}
 .drtal{text-decoration:none;color:#ffd23f;letter-spacing:1px;font-size:11px}
+.pcmin{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:9px 12px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff14}
+.pcmin small{font:800 10px system-ui;letter-spacing:.12em;color:#8f96a8}.pcmin b{justify-self:end;font-size:17px!important}
+.pcmin i{grid-column:1/3;height:7px;border-radius:999px;background:#ffffff12;overflow:hidden}.pcmin u{display:block;height:100%;background:linear-gradient(90deg,#4da3ff,#3ddc97);border-radius:999px;animation:barIn .8s both;transform-origin:left}
+.pcmin span{grid-column:1/3;font:600 11.5px system-ui;color:#c8cdd8;text-transform:none}.pcmin em{font-style:normal;font-weight:900}.pcmin em.pmup{color:#7df0b8}.pcmin em.pmdn{color:#ff9fae}
+.pcmin b small{font:700 11px system-ui;color:#8f96a8;letter-spacing:0}
