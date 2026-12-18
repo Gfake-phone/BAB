@@ -169,7 +169,7 @@ const gmResL=r=>({champ:GL('CAMPIONI NBA','NBA CHAMPIONS'),finals:GL('PERSE LE F
 /* offseason: contracts, draft, free agency, aging; your coach's development grade helps your young players */
 function gmOffseason(){const g=C.gm,gs=C.gs,me=g.team,r=gs.rec[me],res=gmMyResult();g.hist.push({si:C.si,s:gmSeasonL(),w:r.w,l:r.l,res,champ:gs.post&&gs.post.champ,coach:g.coach.n});
  if(g.rules.job===0&&g.hist.length>(g.rules.safe||0)){const L=g.hist.slice(-2),bad=r.w<28||(L.length===2&&L.every(h=>h.res==='miss'&&h.w<38));if(bad){g.fired=1;save();render();return}}
- lgFreeAgency(C.si);lgInjSummer();const dv=g.coach.r[0];faAllQ(me).forEach(q=>{if(faAge(q)<=25&&R()<(dv-4)/10)faSetO(q,faO(q)+1)});
+ lgFreeAgency(C.si);lgInjSummer();
  g.rot=null;C.si++;g.seasons++;gmNewSeason();gmNews(GL(`Inizia la stagione ${gmSeasonL()}`,`The ${gmSeasonL()} season begins`));save();ui.gtab='season';render();window.scrollTo(0,0)}
 
 /* ---------- trades and free agents ---------- */

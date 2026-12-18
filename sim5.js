@@ -165,7 +165,7 @@
    if(g.rules.job===0&&o.trust<15&&g.hist.length+1>(g.rules.safe||0)){g.fired=1;gmNews(L('🏢 Il proprietario ha perso la fiducia: sei licenziato.','🏢 The owner has lost faith: you are fired.'));save();render();return}}catch(e){console.error(e)}
   /* young players grow with development training and leaders around them */
   let grow=0;try{const days=g.trnD||{},tot=Object.values(days).reduce((a,b)=>a+b,0)||1,dev=Object.keys(days).reduce((a,k)=>a+days[k]/tot*(TRN[k]?TRN[k][4]:0),0),ld=gmRot(me).slice(0,8).filter(q=>persOf(q)==='leader').length+gmRot(me).slice(0,8).filter(q=>persOf(q)==='mentor').length*1.5;
-   faAllQ(me).forEach(q=>{if(faAge(q)<=24&&R()<dev*.35+Math.min(2,ld)*.1){faSetO(q,faO(q)+1);grow++}});if(grow)gmNews(L(`🏋️ Allenamento e leader: ${grow} giovani migliorano di +1`,`🏋️ Training and leaders: ${grow} young players +1`))}catch(e){}
+   window._progCtx={dev,ld};if(typeof faDev!=='function')faAllQ(me).forEach(q=>{if(faAge(q)<=24&&R()<dev*.35+Math.min(2,ld)*.1){faSetO(q,faO(q)+1);grow++}});if(grow)gmNews(L(`🏋️ Allenamento e leader: ${grow} giovani migliorano di +1`,`🏋️ Training and leaders: ${grow} young players +1`))}catch(e){}
   g.devG=0;g.trnD={};g.chemAdj=(g.chemAdj||0)*.4;g.unh={};
   const r=_o.apply(this,arguments);try{g.devG=grow}catch(e){}return r}}
 

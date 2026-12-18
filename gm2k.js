@@ -5,7 +5,7 @@
  /* 2K card tiers */
  const TIERS=[[96,'opal','GALAXY OPAL'],[93,'pink','PINK DIAMOND'],[90,'dia','DIAMOND'],[87,'ame','AMETHYST'],[84,'ruby','RUBY'],[80,'sapph','SAPPHIRE'],[75,'emer','EMERALD'],[70,'gold','GOLD'],[65,'silv','SILVER'],[0,'brnz','BRONZE']];
  const tierOf=o=>TIERS.find(t=>o>=t[0]);window.gmTier=tierOf;
- function tierPass(){if(!C||C.mode!=='gm')return;document.querySelectorAll('#app .gpr>em, #app .rcp1>em, #app .rcp1>i, #app .gtr em.ov').forEach(e=>{const v=parseInt(e.textContent,10);if(!(v>=40&&v<=99))return;const t=tierOf(v);e.classList.add('tier');e.dataset.tier=t[1]})}
+ function tierPass(){if(!C||C.mode!=='gm')return;document.querySelectorAll('#app .gpr>em, #app .rcp1>em, #app .gtr em.ov').forEach(e=>{const v=parseInt(e.textContent,10);if(!(v>=40&&v<=99))return;const t=tierOf(v);e.classList.add('tier');e.dataset.tier=t[1]})}
  const _r=render;render=function(){_r.apply(this,arguments);try{tierPass()}catch(e){}};
 
  /* team ratings from the rotation's attributes (0–11 → 2K 25–99) */
@@ -50,7 +50,8 @@
   el.innerHTML=`<div class="pcsh"><div class="pcc" data-tier="${tr_[1]}" style="--c1:${T[x]?T[x].c1:'#333'};--c2:${T[x]?T[x].c2:'#666'}">
    <div class="pcct"><span><em>${o}</em><small>${esc(roleTxt(q))}</small></span>${T[x]?gmCrest(x,40):''}</div>
    <div class="pccn"><small>#${q.num!=null?q.num:'—'} · ${tr_[2]}</small><b>${esc(q.n)}</b></div><i class="pccsh"></i></div>
-   <div class="pcsb"><div class="pcsg"><div><small>${L('ETÀ','AGE')}</small><b>${faAge(q)}</b></div><div><small>POT</small><b>${q.pot||'—'}</b></div><div><small>${L('CONTRATTO','CONTRACT')}</small><b>${q.s?money(+q.s):'—'}</b><i>${q.y?q.y+' '+L('anni','yrs'):''}</i></div></div>
+   <div class="pcsb"><div class="pcsg"><div><small>${L('ETÀ','AGE')}</small><b>${faAge(q)}</b></div><div><small>POT</small><b>${typeof progPot==='function'?progPot(q):(q.pot||'—')}</b><i>${typeof progPhaseL==='function'?progPhaseL(faAge(q)):''}</i></div><div><small>${L('CONTRATTO','CONTRACT')}</small><b>${q.s?money(+q.s):'—'}</b><i>${q.y?q.y+' '+L('anni','yrs'):''}</i></div></div>
+   ${q.pg&&typeof progWhy==='function'?`<div class="pcpg ${q.pg.d>0?'up':q.pg.d<0?'dn':''}">${L('Ultima estate','Last summer')}: <b>${q.pg.d>0?'+':''}${q.pg.d}</b> · ${progWhy(q.pg.why)}</div>`:''}
    ${pt?`<div class="pcsp">${pt}</div>`:''}
    ${st?`<div class="pcst"><div><b>${st.ppg.toFixed(1)}</b><small>PPG</small></div><div><b>${st.rpg.toFixed(1)}</b><small>RPG</small></div><div><b>${st.apg.toFixed(1)}</b><small>APG</small></div><div><b>${(st.spg||0).toFixed(1)}</b><small>SPG</small></div><div><b>${(st.bpg||0).toFixed(1)}</b><small>BPG</small></div></div>`:''}
    <div class="pcod"><div><small>${L('ATTACCO','OFFENSE')}</small><b>${off}</b></div><div><small>${L('DIFESA','DEFENSE')}</small><b>${def}</b></div></div>

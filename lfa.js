@@ -18,7 +18,7 @@ const faNorm=n=>String(n).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLow
 /* age in the current season: 2025-26 age + 1 (unknown = young player, 24) */
 function faAge(q){if(q.a==null){const a=typeof NBA26_AGE!=='undefined'&&NBA26_AGE[faNorm(q.n)];q.a=(a||23)+1}return q.a}
 /* over 30 and 75 or less: the older and weaker, the likelier to retire */
-const faRetP=(a,o)=>a>30&&o<=75?clamp(.1+(a-31)*.08+(75-o)*.012,.1,.8):0;
+const faRetP=(a,o)=>a>=36?clamp(.18+(a-36)*.2+(85-o)*.02,.1,.95):a>30&&o<=75?clamp(.1+(a-31)*.08+(75-o)*.012,.1,.8):0;
 const faO=q=>ovr(q.g||(q.ps&&q.ps[0])||'E',q.r);
 /* ---- rebirth: every retiree comes back as a new 18-19 year old in college, then enters the draft ---- */
 const FA_FN=['Marcus','Jalen','Darius','Malik','Tyrese','Isaiah','Andre','Caleb','Elijah','Jaylen','Kobe','Trey','Devin','Xavier','Jordan','Cameron','Miles','Julian','Dominic','Terrence','Quinton','Amari','Bryce','Kendrick','Desmond','Rashad','Luka','Mateo','Nikola','Theo','Oscar','Emeka','Chidi','Kofi','Yannick','Pierre','Lorenzo','Diego','Ivan','Aleksa','Tomas','Noah','Ethan','Gavin','Reggie','Cedric','Damon','Lamar','Omari','Zion','Kai','Ezra','Silas','Rocco','Dante','Matteo','Kristian','Bryson','Jace','Tariq','Ousmane','Moussa','Hakeem','Jamal','Corey','Shane','Wes','Brandon','Avery','Rowan'];
@@ -81,8 +81,8 @@ function lgFreeAgency(si){if(!faOn())return;faInit();const me=myTm(),log=[];
  TIDS.forEach(x=>faAllQ(x).forEach(q=>{q.a=faAge(q)+1;const o=faO(q);if(R()<faRetP(q.a,o)){faRemove(x,q);const nb=faProspect();nb.nw=1;C.lprosp.push(nb);log.push({si,t:x,n:q.n,o,k:'ret',a:q.a,nn:nb.n})}}));
  C.lfa=C.lfa.filter(q=>{q.a=faAge(q)+1;const o=faO(q);if(R()<faRetP(q.a,o)){const nb=faProspect();nb.nw=1;C.lprosp.push(nb);log.push({si,t:'FA',n:q.n,o,k:'ret',a:q.a,nn:nb.n});return false}return true});
  /* 0b) young players with potential grow, veterans fade */
- const dev=q=>{const o=faO(q);let d=0;if(q.pot&&q.a<=27&&o<q.pot)d=Math.min(q.pot-o,ri(0,3));else if(q.a>=36)d=-ri(1,3);else if(q.a>=33)d=-ri(0,2);if(d)faSetO(q,o+d)};
- TIDS.forEach(x=>faAllQ(x).forEach(dev));C.lfa.forEach(dev);
+ const dev=(q,x)=>{if(typeof faDev==='function'&&!q.me){faDev(q,x);return}const o=faO(q);let d=0;if(q.pot&&q.a<=27&&o<q.pot)d=Math.min(q.pot-o,ri(0,3));else if(q.a>=36)d=-ri(1,3);else if(q.a>=33)d=-ri(0,2);if(d)faSetO(q,o+d)};
+ TIDS.forEach(x=>faAllQ(x).forEach(q=>dev(q,x)));C.lfa.forEach(q=>dev(q,null));
  /* 0c) college: a year older and better; the finished class enters the draft */
  const grads=[];C.lprosp=C.lprosp.filter(q=>{if(q.nw){delete q.nw;return true}q.a++;q.cy--;const o=faO(q);if(o<q.pot)faSetO(q,Math.min(q.pot,o+ri(1,4)));if(q.cy<=0){grads.push(q);return false}return true});
  /* early entrants fill the class up to two full rounds: the best underclassmen declare */
