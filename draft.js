@@ -34,6 +34,10 @@
  const avail=p=>p.cls.filter(n=>!p.picks.includes(n)).map(byN).filter(Boolean);
  function aiPick(p,sl){let best=null,bv=-1e9;avail(p).forEach(q=>{const v=prV(q)+(H(sl.w+q.n)-.5)*3;if(v>bv){bv=v;best=q}});return best}
  function myView(q){const k=knows(q.n),e=faO(q)+scOff(q.n);return{k,o:k?faO(q):e,lo:clamp(e-6,40,99),hi:clamp(e+6,40,99),v:k?prV(q):e+(q.pot||0)*.5}}
+ function needs(){const c={};RL.forEach(r=>c[r]=0);faAllQ(C.gm.team).forEach(q=>rolesOf(q).forEach(r=>c[r]++));const m=Math.min(...RL.map(r=>c[r]));return RL.filter(r=>c[r]<=Math.max(m,2))}
+ const scI=()=>{const g=C.gm;if(!g.sc||g.sc.si!==C.si){const keep=g.sc?g.sc.s:{};g.sc={si:C.si,pts:6+Math.max(0,(g.coach?g.coach.r[0]:5)-5),s:keep||{}}}return g.sc};
+ const board=p=>avail(p).sort((a,b)=>prV(b)-prV(a)).map(q=>q.n);
+ const grade=d=>d>=8?'A+':d>=3?'A':d>=-2?'B':d>=-7?'C':'D';
  function myBest(p){return avail(p).sort((a,b)=>myView(b).v-myView(a).v)[0]}
  const cur=p=>p.slots[p.picks.length],mine=sl=>sl&&sl.w===C.gm.team,over=p=>p.picks.length>=p.slots.length||!avail(p).length;
  let timer=null;const stop=()=>{clearTimeout(timer);timer=null};
@@ -44,8 +48,10 @@
  window.drLotNext=function(){const p=P();if(!p)return;p.lot++;if(p.lot>=4){p.lot=4}save();paint(true);if(p.lot<4)timer=setTimeout(drLotNext,900)};
  window.drGo=function(){const p=P();stop();p.ph='draft';save();paint(true);timer=setTimeout(()=>step(),500)};
  window.drFast=function(){stop();step(true);save();paint(true)};
- window.drPick=function(n){const p=P();if(!p||!mine(cur(p))||p.picks.includes(n))return;const sl=cur(p);p.picks.push(n);p.last={n,t:sl.w,k:sl.n,me:1};save();paint(true);
+ window.drPick=function(n){const p=P();if(!p||!mine(cur(p))||p.picks.includes(n))return;const sl=cur(p);p.gr=p.gr||{};p.gr[n]=sl.n-(p.cls.map(byN).filter(Boolean).sort((a,b)=>prV(b)-prV(a)).findIndex(q=>q.n===n)+1);p.picks.push(n);p.last={n,t:sl.w,k:sl.n,me:1};save();paint(true);
   if(typeof confetti==='function')confetti([T[C.gm.team].c1,T[C.gm.team].c2,'#ffffff'],60);timer=setTimeout(()=>step(),1300)};
+ window.drF=function(f){ui.drf=f;paint(true)};
+ window.drScout=function(n){gmScout(n)};
  window.drAuto=function(){const p=P(),q=myBest(p);if(q)drPick(q.n)};
  window.drEnd=function(){const p=P();stop();p.ph='done';save();gmOffseason()};
 
@@ -60,11 +66,13 @@
    <div><small>${L('LE TUE PICK','YOUR PICKS')}</small><b>${myLeft.length?myLeft.join(' · '):L('finite','none left')}</b></div></div>`;
   const last=p.last?`<div class="drlast${p.last.me?' drme':''}" key="${p.picks.length}">${gmCrest(p.last.t,34)}<span><small>${L('Con la pick','With pick')} #${p.last.k}, ${esc(gmCity(p.last.t))} ${L('sceglie','selects')}</small><b>${esc(p.last.n)}</b></span></div>`:'';
   let body;
-  if(p.ph==='end'||over(p))body=`<p class="thow">${L('Il draft è finito. Ecco i tuoi rookie:','The draft is over. Your rookies:')} <b>${p.slots.filter((s,i)=>s.w===me&&p.picks[i]).map(s=>esc(p.picks[s.n-1])).join(', ')||'—'}</b></p><button class="gcta" onclick="drEnd()">${L('VAI ALL\'OFFSEASON','GO TO THE OFFSEASON')} →</button>`;
+  if(p.ph==='end'||over(p))body=`<div class="ghd">${L('IL TUO DRAFT','YOUR DRAFT')}</div><div class="drgr">${p.slots.filter(s=>s.w===me&&p.picks[s.n-1]).map(s=>{const n=p.picks[s.n-1],q=byN(n),d=p.gr&&p.gr[n]!=null?p.gr[n]:0,g=grade(d);return`<div><em>#${s.n}</em><span><b>${esc(n)}</b><small>${q?esc(roleTxt(q))+' · POT '+(knows(n)?q.pot:'?'):''} · ${d>2?L('affare','steal')+' (+'+d+')':d<-4?L('azzardo','reach')+' ('+d+')':L('scelta giusta','fair value')}</small></span><i class="g${g[0]}">${g}</i></div>`}).join('')||`<p class="thow">${L('Non avevi scelte quest\'anno.','You had no picks this year.')}</p>`}</div><button class="gcta" onclick="drEnd()">${L('VAI ALL\'OFFSEASON','GO TO THE OFFSEASON')} →</button>`;
   else if(mine(sl))body=`<div class="drturn">⏱ ${L('TOCCA A TE','YOU ARE ON THE CLOCK')} · #${sl.n}</div>
-   <div class="drlist">${avail(p).sort((a,b)=>myView(b).v-myView(a).v).slice(0,20).map(q=>{const v=myView(q);return`<button class="drp${v.k?' k':''}" onclick='drPick(${JSON.stringify(q.n)})'><span><b>${esc(q.n)}</b><small>${esc(roleTxt(q))} · ${q.a||19} ${L('anni','yrs')}${q.col&&typeof COL!=='undefined'&&COL[q.col]?' · '+esc(COL[q.col].n||q.col):''}</small></span><em>${v.k?v.o:v.lo+'–'+v.hi}</em><i>POT ${v.k?q.pot:'?'}</i></button>`}).join('')}</div>
+   ${(()=>{const sc=scI(),nd=needs(),f=ui.drf||'all';return`<div class="drneed">🎯 ${L('Ti servono','You need')}: <b>${nd.join(' · ')}</b>${sc?` · 🔭 ${sc.pts} ${L('punti scouting','scouting pts')}`:''}</div>
+   <div class="drchips">${['all','need'].concat(RL).map(k=>`<button class="${f===k?'on':''}" onclick="drF('${k}')">${k==='all'?L('TUTTI','ALL'):k==='need'?L('BISOGNI','NEEDS'):k}</button>`).join('')}</div>`})()}
+   <div class="drlist">${(()=>{const nd=needs(),f=ui.drf||'all',bb=board(p),sc=scI();return avail(p).filter(q=>f==='all'||(f==='need'?rolesOf(q).some(r=>nd.includes(r)):rolesOf(q).includes(f))).sort((a,b)=>myView(b).v-myView(a).v).slice(0,20).map(q=>{const v=myView(q),need=rolesOf(q).some(r=>nd.includes(r));return`<div class="drrow"><button class="drp${v.k?' k':''}" onclick='drPick(${JSON.stringify(q.n)})'><span><b>${esc(q.n)}${need?' <u>🎯</u>':''}</b><small>${esc(roleTxt(q))} · ${q.a||19} ${L('anni','yrs')}${q.col&&typeof COL!=='undefined'&&COL[q.col]?' · '+esc(COL[q.col].n||q.col):''}</small></span><em>${v.k?v.o:v.lo+'–'+v.hi}</em><i>POT ${v.k?q.pot:'?'}<br><small>BB #${bb.indexOf(q.n)+1}</small></i></button>${!v.k&&sc&&sc.pts>0?`<button class="drsc" onclick='drScout(${JSON.stringify(q.n)})'>🔭</button>`:''}</div>`}).join('')||`<p class="thow">${L('Nessun prospetto per questo filtro.','No prospects for this filter.')}</p>`})()}</div>
    <button class="gcta ghost" onclick="drAuto()">🤖 ${L('SCEGLI TU PER ME','PICK FOR ME')}</button>`;
-  else body=`<button class="gcta ghost" onclick="drFast()">⏩ ${my.some(s=>s.n>p.picks.length)?L('VAI ALLA MIA PICK','SKIP TO MY PICK'):L('SIMULA IL RESTO','SIM THE REST')}</button>`;
+  else body=`${(()=>{const nx=my.find(s=>s.n>p.picks.length);return nx?`<div class="drwait">${L('Il tuo turno tra','Your pick in')} <b>${nx.n-p.picks.length-1}</b> ${L('scelte','picks')}</div>`:''})()}<button class="gcta ghost" onclick="drFast()">⏩ ${my.some(s=>s.n>p.picks.length)?L('VAI ALLA MIA PICK','SKIP TO MY PICK'):L('SIMULA IL RESTO','SIM THE REST')}</button>`;
   const recent=p.picks.map((n,i)=>({n,sl:p.slots[i]})).slice(-8).reverse();
   return head+last+body+`<div class="ghd">${L('ULTIME SCELTE','LATEST PICKS')}</div><div class="drlog">${recent.map(r=>`<div class="${r.sl.w===me?'drme':''}"><em>#${r.sl.n}</em>${gmCrest(r.sl.w,22)}<b>${esc(r.n)}</b></div>`).join('')}</div>`}
 
