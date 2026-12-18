@@ -94,7 +94,7 @@
  function scCard(){const sc=scInit(),L_=(C.lprosp||[]).filter(q=>!q.nw).sort((a,b)=>prV(b)-prV(a)).slice(0,24);
   return`<div class="s5c scout"><div class="s5h"><b>🔭 ${L('SCOUTING DEL DRAFT','DRAFT SCOUTING')}</b><span class="s5pts">${sc.pts} ${L('punti','pts')}</span></div>
    <small class="s5n">${L('Senza scouting vedi una stima che può sbagliare di ±8. Al draft sceglierai in base a quello che sai.','Without scouting you see an estimate that can be off by ±8. At the draft you pick by what you know.')}</small>
-   <div class="s5list">${L_.map(q=>{const k=knows(q),o=faO(q),e=o+scOff(q);return`<div class="s5pr${k?' k':''}"><span><b>${esc(q.n)}</b><small>${esc(roleTxt(q))} · ${q.a||19} ${L('anni','yrs')} · ${k?'POT '+q.pot:'POT ?'}</small></span>
+   <div class="s5list">${L_.map(q=>{const k=knows(q),o=faO(q),e=o+scOff(q);return`<div class="s5pr${k?' k':''}"><span><b>${esc(q.n)}</b><small>${esc(roleTxt(q))} · ${q.a||19} ${L('anni','yrs')} · ${k?'POT '+q.pot:'POT ?'}${typeof progTal==='function'?' · <u class="drtal">'+(k?progStars(progTal(q)):'?')+'</u>':''}</small></span>
     <em>${k?o:`${clamp(e-6,40,99)}–${clamp(e+6,40,99)}`}</em>${k?'<i class="s5ok">✓</i>':`<button onclick="gmScout(${JSON.stringify(q.n).replace(/"/g,'&quot;')})" ${sc.pts?'':'disabled'}>${L('Scouta','Scout')}</button>`}</div>`}).join('')}</div></div>`}
 
  /* ================= 4 · PRESS, FAME & SOCIAL ================= */

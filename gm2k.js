@@ -51,6 +51,7 @@
    <div class="pcct"><span><em>${o}</em><small>${esc(roleTxt(q))}</small></span>${T[x]?gmCrest(x,40):''}</div>
    <div class="pccn"><small>#${q.num!=null?q.num:'—'} · ${tr_[2]}</small><b>${esc(q.n)}</b></div><i class="pccsh"></i></div>
    <div class="pcsb"><div class="pcsg"><div><small>${L('ETÀ','AGE')}</small><b>${faAge(q)}</b></div><div><small>POT</small><b>${typeof progPot==='function'?progPot(q):(q.pot||'—')}</b><i>${typeof progPhaseL==='function'?progPhaseL(faAge(q)):''}</i></div><div><small>${L('CONTRATTO','CONTRACT')}</small><b>${q.s?money(+q.s):'—'}</b><i>${q.y?q.y+' '+L('anni','yrs'):''}</i></div></div>
+   ${typeof progTal==='function'?(t_=>`<div class="pctal" data-t="${t_}"><small>${L('TALENTO','TALENT')}</small><b>${progStars(t_)}</b><span>${progTalL(t_)} · ${L('aiuta la crescita e rallenta il declino','boosts growth, slows decline')}</span></div>`)(progTal(q)):''}
    ${q.pg&&typeof progWhy==='function'?`<div class="pcpg ${q.pg.d>0?'up':q.pg.d<0?'dn':''}">${L('Ultima estate','Last summer')}: <b>${q.pg.d>0?'+':''}${q.pg.d}</b> · ${progWhy(q.pg.why)}</div>`:''}
    ${pt?`<div class="pcsp">${pt}</div>`:''}
    ${st?`<div class="pcst"><div><b>${st.ppg.toFixed(1)}</b><small>PPG</small></div><div><b>${st.rpg.toFixed(1)}</b><small>RPG</small></div><div><b>${st.apg.toFixed(1)}</b><small>APG</small></div><div><b>${(st.spg||0).toFixed(1)}</b><small>SPG</small></div><div><b>${(st.bpg||0).toFixed(1)}</b><small>BPG</small></div></div>`:''}
